@@ -67,7 +67,7 @@ def is_direct(name: str) -> bool:
 
 def clean(text: str) -> str:
     """Strip punctuation and politeness, but keep numbers such as 1.5 and 10:30 intact."""
-    text = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", text.replace("\u2019", "'"), flags=re.I)
+    text = re.sub(r"(?<=[a-z0-9])-(?=[a-z])", " ", text.replace("\u2019", "'"), flags=re.I)
     text = re.sub(r"(?!(?<=\d)[.:](?=\d))[^\w\s']", "", text).strip()
     text = re.sub(r"^(?:(?:hey|okay|ok|please|cipher|can you|could you)\s+)+", "", text, flags=re.I)
     return re.sub(r"\s+(?:please|for me)$", "", text, flags=re.I)
