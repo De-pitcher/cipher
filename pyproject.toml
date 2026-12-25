@@ -1,0 +1,25 @@
+[project]
+name = "cipher"
+version = "0.1.0"
+description = "Local, offline, push-to-talk voice assistant for Windows"
+requires-python = ">=3.11,<3.14" # kokoro-onnx does not support 3.14 yet
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "kokoro-onnx>=0.6.1",
+    "numpy>=2.0.2",
+    "ollama>=0.5",
+    "piper-tts>=1.9.2",
+    "psutil>=6.0",
+    "pynput>=1.7.7",
+    "sounddevice>=0.5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

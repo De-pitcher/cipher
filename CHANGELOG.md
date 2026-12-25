@@ -1,0 +1,23 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-25
+
+### Added
+
+- Push-to-talk loop: hold a key, speak, and hear a spoken reply. Pressing the key again interrupts it.
+- Offline speech-to-text with faster-whisper (`base.en`).
+- Local LLM with tool calling through Ollama (`qwen3:4b-instruct`).
+- Fast path that runs common commands without the LLM.
+- Offline text-to-speech with Piper, or optionally Kokoro.
+- Tools: open allowlisted apps, system information, and date and time.
+- Automatic loading of tools from `cipher/tools/`.
+- Text mode (`--text`) and silent mode (`--mute`).
+- Setup script, and speech and LLM benchmarks.
+
+[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/De-pitcher/cipher/releases/tag/v0.1.0

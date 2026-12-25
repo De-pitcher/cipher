@@ -1,0 +1,31 @@
+[hotkey]
+key = "ctrl_r"            # hold to talk; any pynput Key name (ctrl_r, f9, pause, ...)
+
+[stt]
+model = "base.en"         # tiny.en | base.en | small.en
+threads = 4               # physical cores; more just adds heat on a 15 W CPU
+
+[llm]
+model = "qwen3:4b-instruct"
+threads = 4
+context = 4096
+max_tokens = 160          # spoken replies should be short
+keep_alive = "30m"        # how long the model stays in RAM when idle
+max_history = 12          # messages kept before the oldest half is dropped
+
+[tts]
+engine = "piper"          # piper | kokoro
+threads = 4               # kokoro only
+piper_voice = "en_US-lessac-medium"
+kokoro_model = "kokoro-v1.0.onnx"
+kokoro_voice = "af_heart"
+
+# The ONLY things open_app may launch. Spoken name = target.
+[apps]
+notepad = "notepad.exe"
+calculator = "calc.exe"
+"file explorer" = "explorer.exe"
+settings = "ms-settings:"
+chrome = "chrome.exe"
+edge = "msedge.exe"
+"task manager" = "taskmgr.exe"
