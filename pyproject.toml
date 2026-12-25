@@ -1,7 +1,7 @@
 [project]
 name = "cipher"
 version = "0.1.0"
-description = "Local, offline, push-to-talk voice assistant for Windows"
+description = "Local voice control layer for your computer"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.14" # kokoro-onnx does not support 3.14 yet

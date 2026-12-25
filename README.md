@@ -1,6 +1,12 @@
 # Cipher
 
-A local, offline, push-to-talk voice assistant for Windows.
+A local voice control layer for your computer. Hold a key, say what you want, and Cipher does it.
+
+**Today (Windows):** opens apps, reports system info and the time, and answers questions, fully
+offline on an ordinary laptop CPU.
+
+**Where it's going:** controlling the desktop by voice, and starting and supervising AI agents,
+such as "open a terminal in my project and have an agent fix the failing test". See the roadmap.
 
 [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 

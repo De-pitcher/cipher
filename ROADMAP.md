@@ -1,29 +1,53 @@
 # Roadmap
 
+**Goal:** control your computer by voice, including starting and supervising AI agents that do
+the heavy work.
+
+> "Open a terminal in cipher and have an agent fix the failing timer test."
+> "What is the agent doing?" ... "Cipher: it finished. Two files changed, tests pass."
+
+Cipher is the voice layer, not another agent. A small local model understands the request and
+picks one action; established agents and Windows itself carry it out.
+
 Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets, not promises.
 
-## 0.2.0 - Everyday controls
+## 0.2.0 - Foundations
 
-- [ ] Timers that announce when they finish
-- [ ] Volume: set, up, down, mute
-- [ ] Screen brightness
-
-## 0.3.0 - Files
-
-- [ ] Find files by name in allowed folders (read-only)
-- [ ] Open a file that was found
 - [ ] Spoken confirmation step for tools that change anything
-- [ ] Move and delete files, only behind that confirmation; deletes go to the Recycle Bin
+- [ ] Background jobs that can speak when they finish
+- [ ] Timers (the first background job)
+- [ ] Volume and screen brightness
 
-## 0.4.0 - Hands-free
+## 0.3.0 - Agents by voice
+
+- [ ] List of known projects in `config.toml` (spoken name = folder)
+- [ ] Open a terminal in a known project
+- [ ] Start a coding agent there with a dictated task, after reading the task back
+- [ ] One adapter per agent CLI, starting with Claude Code
+- [ ] "What is it doing?", "stop it", and a spoken summary when it finishes
+- [ ] Vocabulary hints so speech-to-text gets project and technical names right
+
+## 0.4.0 - Desktop control
+
+- [ ] Switch, minimize, arrange and close windows
+- [ ] Dictate text into the active window
+- [ ] Press buttons and menus by name through Windows UI Automation
+
+## 0.5.0 - Files
+
+- [ ] Find and open files in allowed folders
+- [ ] Move and delete files, only with confirmation; deletes go to the Recycle Bin
+
+## 0.6.0 - Hands-free
 
 - [ ] Wake word (candidate: openWakeWord), with push-to-talk kept as an option
 - [ ] Detect the end of speech automatically
 
-## 0.5.0 - Screen
+## Later
 
-- [ ] Read text from a screenshot with Windows' built-in OCR
-- [ ] Evaluate a small local vision model; expected to be slow on a CPU-only laptop
+- [ ] Routines: one phrase that runs several approved actions
+- [ ] Read the screen with Windows' built-in OCR, then evaluate a small vision model
+- [ ] macOS and Linux, by moving OS-specific tools behind a common interface
 
 ## Ongoing
 
@@ -32,6 +56,11 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 
 ## Principles
 
-- Works offline, with no paid services.
-- Model output never reaches a shell. Tools act only on allowlisted targets.
-- A new skill is one new file in `cipher/tools/`; the core loop stays unchanged.
+- **The core is offline and free.** Agents that use the cloud are optional and off by default.
+- **Misheard speech must be harmless.** Anything that changes files, spends money or is hard to
+  undo is read back and confirmed first.
+- **Model output never reaches a shell.** Tools act only on allowlisted targets. A dictated task
+  is passed to an agent as data, never as part of a command line.
+- **Agents keep their own permission prompts.** Cipher never turns them off.
+- **Agent output is only read aloud.** It can never trigger a Cipher action.
+- **A new skill is one new file** in `cipher/tools/`; the core loop stays small.
