@@ -73,6 +73,10 @@ class Speaker:
         self._texts.join()
         self._audio.join()
 
+    def idle(self) -> bool:
+        # Texts first: a sentence joins the audio queue before it leaves the text queue.
+        return not self._texts.unfinished_tasks and not self._audio.unfinished_tasks
+
     def _synth_loop(self) -> None:
         while True:
             epoch, text = self._texts.get()

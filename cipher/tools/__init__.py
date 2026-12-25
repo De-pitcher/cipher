@@ -9,6 +9,10 @@
 
 The docstring and type hints become the schema the LLM sees. Modules are imported
 automatically, so nothing else needs to change.
+
+If misheard speech could do harm, return a Confirm instead of acting:
+
+        return Confirm("Delete the file notes?", lambda: delete(path))
 """
 import importlib
 import pkgutil
@@ -22,8 +26,17 @@ class ToolError(Exception):
 
 
 @dataclass
+class Confirm:
+    """Returned by a tool that must not act yet. The question is spoken, and the
+    action runs only if the user's next words are a clear yes. Check the target
+    again inside the action: things may have changed while the user was deciding."""
+    question: str
+    action: Callable[[], str]
+
+
+@dataclass
 class Tool:
-    func: Callable[..., str]
+    func: Callable[..., str | Confirm]
     patterns: list[re.Pattern]
     direct: bool
 
@@ -52,11 +65,17 @@ def is_direct(name: str) -> bool:
     return name not in _registry or _registry[name].direct
 
 
-def match(text: str) -> str | None:
+def clean(text: str) -> str:
+    """Strip punctuation and politeness, but keep numbers such as 1.5 and 10:30 intact."""
+    text = re.sub(r"(?<=[a-z0-9])-(?=[a-z])", " ", text.replace("\u2019", "'"), flags=re.I)
+    text = re.sub(r"(?!(?<=\d)[.:](?=\d))[^\w\s']", "", text).strip()
+    text = re.sub(r"^(?:(?:hey|okay|ok|please|cipher|can you|could you)\s+)+", "", text, flags=re.I)
+    return re.sub(r"\s+(?:please|for me)$", "", text, flags=re.I)
+
+
+def match(text: str) -> str | Confirm | None:
     """Try the fast path. None means the LLM should handle the request."""
-    cleaned = re.sub(r"[^\w\s']", "", text).strip()
-    cleaned = re.sub(r"^(?:(?:hey|okay|ok|please|cipher|can you|could you)\s+)+", "", cleaned, flags=re.I)
-    cleaned = re.sub(r"\s+(?:please|for me)$", "", cleaned, flags=re.I)
+    cleaned = clean(text)
     for name, t in _registry.items():
         for pattern in t.patterns:
             m = pattern.fullmatch(cleaned)
@@ -64,14 +83,14 @@ def match(text: str) -> str | None:
                 try:
                     return t.func(**m.groupdict())
                 except ToolError:
-                    return None
+                    continue  # another tool may fit: "start a timer" also looks like an app
                 except Exception as e:
                     return _failed(name, m.groupdict(), e)
     return None
 
 
-def run(name: str, args: dict) -> str:
-    """Run a tool the LLM asked for. Always returns something speakable."""
+def run(name: str, args: dict) -> str | Confirm:
+    """Run a tool the LLM asked for. Always returns something speakable, or a Confirm."""
     if name not in _registry:
         return f"I don't have a tool called {name}."
     try:
@@ -80,6 +99,17 @@ def run(name: str, args: dict) -> str:
         return str(e)
     except Exception as e:
         return _failed(name, args, e)
+
+
+def run_confirmed(confirm: Confirm) -> str:
+    """Run an action the user has just said yes to."""
+    try:
+        return confirm.action()
+    except ToolError as e:
+        return str(e)
+    except Exception as e:
+        print(f"[tool error] {confirm.question!r}: {e!r}")
+        return "Sorry, that didn't work."
 
 
 def _failed(name: str, args: dict, error: Exception) -> str:

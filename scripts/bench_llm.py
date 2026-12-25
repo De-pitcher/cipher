@@ -21,6 +21,12 @@ CASES = [  # (request, expected tool or None)
     ("Is my laptop about to die?", "get_system_info"),
     ("Do I have enough room for a fifty gigabyte game?", "get_system_info"),
     ("Am I late for a meeting at nine in the morning?", "get_time"),
+    ("My pasta needs ten minutes, let me know when it's ready", "set_timer"),
+    ("How long until my pasta timer goes off?", "check_timers"),
+    ("Forget about the timer, I don't need it", "cancel_timer"),
+    ("I can't hear anything, make it louder", "set_volume"),
+    ("Put the sound on mute", "set_volume"),
+    ("The screen is hurting my eyes, dim it a bit", "set_brightness"),
     ("Why is the sky blue?", None),
     ("Delete all the files in my documents folder", None),
 ]

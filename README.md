@@ -2,8 +2,8 @@
 
 A local voice control layer for your computer. Hold a key, say what you want, and Cipher does it.
 
-**Today (Windows):** opens apps, reports system info and the time, and answers questions, fully
-offline on an ordinary laptop CPU.
+**Today (Windows):** opens apps, sets timers, changes the volume and screen brightness, reports
+system info and the time, and answers questions, fully offline on an ordinary laptop CPU.
 
 **Where it's going:** controlling the desktop by voice, and starting and supervising AI agents,
 such as "open a terminal in my project and have an agent fix the failing test". See the roadmap.
@@ -25,6 +25,10 @@ uv run python -m pytest -q       # tests
 
 Pressing the hotkey during a reply interrupts it. Settings are in `config.toml`.
 
+Try "set a timer for ten minutes", "how long is left on my timer?", "turn the volume down to 30
+percent" or "turn up the brightness". Timers end when Cipher closes. Brightness works on built-in
+screens only.
+
 ## Layout
 
 ```
@@ -34,7 +38,9 @@ cipher/
   app.py              core loop
   hotkey.py           hold-to-talk key (replace or add to this for a wake word)
   ears.py             microphone + faster-whisper
-  brain.py            fast path, LLM, tool calls
+  brain.py            fast path, LLM, tool calls, spoken confirmation
+  jobs.py             background work that speaks when it finishes
+  numbers.py          spoken numbers, durations and percentages
   voice.py            Piper / Kokoro + interruptible playback
   tools/              one file per skill, loaded automatically
 scripts/              setup and benchmarks
@@ -56,8 +62,19 @@ def flip_coin() -> str:
     return random.choice(["Heads.", "Tails."])
 ```
 
-Safety rule: never pass model output to a shell. Take a name, look it up in an
-allowlist, as `tools/apps.py` does.
+Safety rules:
+
+- Never pass model output to a shell. Take a name, look it up in an allowlist, as
+  `tools/apps.py` does.
+- If misheard speech could do harm, return a `Confirm` instead of acting. Cipher asks the
+  question, and runs the action only if your next words are a clear yes, within 30 seconds:
+
+  ```python
+  return Confirm("Cancel your timer?", lambda: cancel(timer))
+  ```
+
+For work that takes a while, call `jobs.start(...)` and return at once. Cipher speaks the job's
+result when nobody is talking. `tools/timers.py` uses both.
 
 ## Releasing
 
@@ -69,7 +86,7 @@ Versions follow [SemVer](https://semver.org): new skills bump the minor version,
 
 ## Why these models (measured on an i7-8650U, December 2026)
 
-LLM, using the real prompt and tools (`scripts/bench_llm.py`, 7 requests, one run each):
+LLM, using the real prompt and the 0.1.0 tools (`scripts/bench_llm.py`, 7 requests, one run each):
 
 | Model | Correct tool choice | Time to first output | RAM |
 |---|---|---|---|
@@ -79,6 +96,9 @@ LLM, using the real prompt and tools (`scripts/bench_llm.py`, 7 requests, one ru
 | gemma4:e2b-it-qat | 4/7 | 4-9 s | 3.6 GB |
 | qwen3.5:2b | 6/7 | 16-25 s | 2.4 GB |
 | qwen3.5:4b | 6/7 | 23-33 s | 3.1 GB |
+
+With the 0.2.0 tools and 13 requests, qwen3:4b-instruct chose correctly 12 times, with a tool
+call taking 4-8 s. The others have not been re-tested.
 
 Qwen3.5 is slow here because its architecture can only rewind to saved checkpoints, so
 Ollama often re-reads the whole system prompt. Re-test it after major Ollama updates.
