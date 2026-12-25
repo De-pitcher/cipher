@@ -2,6 +2,8 @@
 name = "cipher"
 version = "0.1.0"
 description = "Local, offline, push-to-talk voice assistant for Windows"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.14" # kokoro-onnx does not support 3.14 yet
 dependencies = [
     "faster-whisper>=1.2.1",

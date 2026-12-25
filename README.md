@@ -84,3 +84,7 @@ Speech, for a sentence of about 5 s (`scripts/bench_speech.py`):
 | **Piper medium** | 0.28 s |
 | Kokoro fp32 / int8 | 3.8 s / 3.6 s |
 | Whisper tiny.en / **base.en** / small.en | 0.6 s / 1.1 s / 3.7 s |
+
+## License
+
+[GPL-3.0-or-later](LICENSE), the same license as Piper. Downloaded models have their own licenses.
