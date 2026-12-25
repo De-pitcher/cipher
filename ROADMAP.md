@@ -11,13 +11,6 @@ picks one action; established agents and Windows itself carry it out.
 
 Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets, not promises.
 
-## 0.2.0 - Foundations
-
-- [ ] Spoken confirmation step for tools that change anything
-- [ ] Background jobs that can speak when they finish
-- [ ] Timers (the first background job)
-- [ ] Volume and screen brightness
-
 ## 0.3.0 - Agents by voice
 
 - [ ] List of known projects in `config.toml` (spoken name = folder)

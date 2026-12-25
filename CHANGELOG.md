@@ -5,12 +5,22 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
+- Spoken confirmation: a tool can ask before it acts, and only a clear "yes" from the user within
+  30 seconds lets it go ahead.
+- Background jobs that speak when they finish, without talking over the user or a reply.
+- Timers: set, check and cancel, with several at once. Cancelling asks for confirmation.
+- Volume: set, raise, lower, mute and check.
+- Screen brightness: set, raise, lower and check, on built-in screens.
 - GPL-3.0-or-later license.
 
 ### Changed
 
+- The fast path keeps numbers such as "1.5" intact, and tries the other tools when the first match
+  can't handle a request.
 - Project goal and roadmap: from voice assistant to voice control layer for the desktop and AI agents.
 
 ## [0.1.0] - 2026-12-25
@@ -27,5 +37,6 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Text mode (`--text`) and silent mode (`--mute`).
 - Setup script, and speech and LLM benchmarks.
 
-[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/De-pitcher/cipher/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/De-pitcher/cipher/releases/tag/v0.1.0
