@@ -4,6 +4,7 @@ import threading
 import time
 from threading import Event
 
+from . import jobs
 from .brain import Brain
 from .config import CONFIG
 
@@ -22,10 +23,16 @@ class Assistant:
         self.brain = Brain()
         self.brain.warm_up()
         self._cancel = Event()  # belongs to the newest turn; set to interrupt it
+        self._turn = threading.Lock()  # held while a request is being handled
+        self._listening = False  # True while the hotkey is held
         self._keys: queue.Queue = queue.Queue()
         self._recordings: queue.Queue = queue.Queue()
 
     def handle(self, text: str, cancel: Event) -> None:
+        with self._turn:
+            self._reply(text, cancel)
+
+    def _reply(self, text: str, cancel: Event) -> None:
         start, first = time.perf_counter(), None
         for sentence in self.brain.reply(text, cancel):
             if cancel.is_set():
@@ -37,7 +44,31 @@ class Assistant:
         if first is not None:
             print(f"        [first sentence {first:.1f}s, total {time.perf_counter() - start:.1f}s]")
 
+    def _announce_loop(self) -> None:
+        """Speak what background jobs have to say, once there is a quiet moment."""
+        while True:
+            text = jobs.announcements.get()
+            try:
+                while not self._announce(text):
+                    time.sleep(0.2)
+            except Exception as e:
+                print(f"[announcement error] {e}")
+
+    def _announce(self, text: str) -> bool:
+        """False if now is a bad time: the user is speaking, or Cipher is."""
+        with self._turn:
+            if self._listening or (self.speaker and not self.speaker.idle()):
+                return False
+            if self.speaker:
+                self.speaker.say(text)
+                if self._listening:  # the key went down just now; don't talk into the microphone
+                    self.speaker.stop()
+                    return False
+            print(f"\nCipher: {text}")
+            return True
+
     def run_text(self) -> None:
+        threading.Thread(target=self._announce_loop, daemon=True).start()
         print("Type a request, or press Ctrl+C to quit.")
         try:
             while True:
@@ -53,8 +84,9 @@ class Assistant:
         from .hotkey import PushToTalk
 
         threading.Thread(target=self._record_loop, daemon=True).start()
+        threading.Thread(target=self._announce_loop, daemon=True).start()
         key = CONFIG["hotkey"]["key"]
-        hotkey = PushToTalk(key, self._interrupt_and_listen, lambda: self._keys.put("up"))
+        hotkey = PushToTalk(key, self._interrupt_and_listen, self._stop_listening)
         hotkey.start()
         print(f"Ready. Hold {key} and speak. Press Ctrl+C to quit.")
         try:
@@ -75,10 +107,15 @@ class Assistant:
             hotkey.stop()
 
     def _interrupt_and_listen(self) -> None:
+        self._listening = True  # before stop(), or _announce could slip in between
         self._cancel.set()
         if self.speaker:
             self.speaker.stop()
         self._keys.put("down")
+
+    def _stop_listening(self) -> None:
+        self._listening = False
+        self._keys.put("up")
 
     def _record_loop(self) -> None:
         while True:
