@@ -76,3 +76,19 @@ def say_duration(seconds: float) -> str:
     if not parts:
         return "0 seconds"
     return " and ".join(filter(None, [", ".join(parts[:-1]), parts[-1]]))
+
+
+STEP = 10
+LEVELS = {"max": 100, "maximum": 100, "full": 100, "half": 50, "min": 0, "minimum": 0}
+
+
+def parse_level(change: str, current: int) -> int | None:
+    """The new percentage for '40', 'forty percent', 'max', 'up', or 'down by 20'."""
+    text = _normal(change.replace("%", " percent")).removesuffix(" percent")
+    m = re.fullmatch(r"(up|down)(?:(?: by)? (.+))?", text)
+    number = parse_number(m[2]) if m and m[2] else STEP if m else LEVELS.get(text, parse_number(text))
+    if number is None or number != int(number) or number > 100:
+        return None
+    if m:
+        number = current + number if m[1] == "up" else current - number
+    return max(0, min(100, int(number)))
