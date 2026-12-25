@@ -4,8 +4,12 @@
 2. Otherwise the local LLM answers or picks a tool. A tool's result is already a
    speakable sentence, so it is read out directly instead of paying for a second
    LLM pass (set direct=False on a tool to let the LLM interpret the result).
+
+A tool may return a Confirm instead of acting. Its action then waits here for the
+user's next words. Only those words can approve it; nothing the LLM says can.
 """
 import re
+import time
 from threading import Event
 from typing import Iterator
 
@@ -13,9 +17,15 @@ import ollama
 
 from . import tools
 from .config import CONFIG
+from .tools import Confirm
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
 MAX_TOOL_ROUNDS = 3
+CONFIRM_SECONDS = 30  # a "yes" later than this is not trusted
+YES = re.compile(r"(?:yes|yeah|yep|yup|sure|ok|okay|confirm|do it|go ahead)"
+                 r"(?: (?:yes|sure|confirm|do it|go ahead|i'm sure))?", re.I)
+NO = re.compile(r"(?:no|nope|nah|don't|cancel|stop|never ?mind)"
+                r"(?: (?:no|thanks|thank you|don't|cancel|stop|never ?mind|it|that))*", re.I)
 
 
 def system_prompt() -> str:
@@ -34,6 +44,7 @@ class Brain:
     def __init__(self, client=None):
         self._client = client or ollama.Client()
         self._history: list[dict] = []
+        self._pending: tuple[Confirm, float] | None = None  # and when it was asked
 
     def warm_up(self) -> None:
         """Load the model and cache the system prompt and tool definitions."""
@@ -42,8 +53,16 @@ class Brain:
 
     def reply(self, text: str, cancel: Event) -> Iterator[str]:
         """Yield the reply one sentence at a time."""
+        if self._pending and cancel.is_set():
+            return  # the user is already speaking again; let those words be the answer
         self._remember({"role": "user", "content": text})
-        fast = tools.match(text)
+        fast = self._answer(text)
+        if fast is None:
+            fast = tools.match(text)
+        if isinstance(fast, Confirm):
+            self._remember({"role": "assistant", "content": fast.question})
+            yield from self._ask(fast)
+            return
         if fast is not None:
             self._remember({"role": "assistant", "content": fast})
             yield fast
@@ -69,18 +88,47 @@ class Brain:
                 return
 
             self._remember({"role": "assistant", "content": content, "tool_calls": calls})
-            all_direct = True
+            all_direct, confirm = True, None
             for call in calls:
                 name = call.function.name
                 result = tools.run(name, dict(call.function.arguments or {}))
+                if isinstance(result, Confirm):
+                    if confirm is None:
+                        confirm = result
+                        self._remember({"role": "tool", "tool_name": name, "content": result.question})
+                        continue
+                    result = "I can only confirm one thing at a time, so ask me again for the rest."
                 self._remember({"role": "tool", "tool_name": name, "content": result})
                 if tools.is_direct(name):
                     yield result
                 else:
                     all_direct = False
+            if confirm:
+                yield from self._ask(confirm)  # last, so the question is what the user hears
+                return
             if all_direct:
                 return
         yield "Sorry, I got stuck on that one."
+
+    def _ask(self, confirm: Confirm) -> Iterator[str]:
+        yield confirm.question
+        # Reached only if the caller spoke the question. An interrupted caller stops
+        # iterating, so a question nobody heard can't be answered.
+        self._pending = (confirm, time.monotonic())
+
+    def _answer(self, text: str) -> str | None:
+        """Settle a pending question. None means the text is a new request, not an answer."""
+        if self._pending is None:
+            return None
+        (confirm, asked), self._pending = self._pending, None
+        words = tools.clean(text)
+        if YES.fullmatch(words):
+            if time.monotonic() - asked > CONFIRM_SECONDS:
+                return "That was a while ago, so I didn't do it. Please ask me again."
+            return tools.run_confirmed(confirm)
+        if NO.fullmatch(words):
+            return "Okay, I won't."
+        return None
 
     def _chat(self, messages: list[dict], max_tokens: int | None = None):
         cfg = CONFIG["llm"]
