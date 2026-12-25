@@ -9,6 +9,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - GPL-3.0-or-later license.
 
+### Changed
+
+- Project goal and roadmap: from voice assistant to voice control layer for the desktop and AI agents.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
