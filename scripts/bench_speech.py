@@ -51,6 +51,13 @@ def main() -> None:
         secs, (a, r) = timed(lambda: kokoro.create(TEXT, voice="af_heart", lang="en-us"))
         print(f"TTS {name:<22}{secs:6.2f}s for {len(a) / r:.1f}s audio", flush=True)
 
+    sys.path.insert(0, str(MODELS.parent))
+    from cipher.cohere import PATH, CohereNano
+
+    if PATH.exists():
+        secs, text = timed(lambda engine=CohereNano(): engine.transcribe(speech))
+        print(f"STT {'cohere-nano':<22}{secs:6.2f}s for {len(speech) / 16000:.1f}s audio -> {text}", flush=True)
+
     from faster_whisper import WhisperModel
 
     for name in sys.argv[1:] or ["tiny.en", "base.en", "small.en"]:

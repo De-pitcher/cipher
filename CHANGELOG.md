@@ -5,6 +5,21 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Cipher starts turning long speech into text while you are still talking, so there is less to wait
+  for at the end.
+- Technical words from the config are spelled right even if they are heard as "graph QL" or "py test".
+- If a project's name is badly misheard when starting an agent, Cipher guesses the closest one and
+  says so in the read-back.
+
+### Changed
+
+- Speech-to-text uses Cohere Transcribe 2 Nano, which copes much better with accents and noise.
+  Whisper takes over if it is missing or too slow. Run `scripts/setup.ps1` again to download it
+  (528 MB).
+- More misheard commands work, such as "stopped agent" for "stop the agent".
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

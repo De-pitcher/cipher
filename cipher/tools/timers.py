@@ -22,7 +22,7 @@ def _names(timers: list[jobs.Job]) -> str:
 
 
 @tool(patterns=[
-    r"(?:set|start|create|make)(?: me)?(?: a| another)?(?: new)? timer (?:for|of) (?P<duration>.+)",
+    r"(?:set|start|create|make)(?: me)?(?: a| another)?(?: new)? timer (?:for|of) (?:the )?(?P<duration>.+)",
     r"(?:set|start|create|make)(?: me)?(?: another| a(?! minute| second| half| hundred))? (?P<duration>.+) timer",
     r"timer for (?P<duration>.+)",
     r"(?:remind|wake) me(?: up)? in (?P<duration>.+)",

@@ -16,6 +16,7 @@ from .config import CONFIG
 DEPTH = 3  # levels below a listed folder; enough for src/github.com/owner/repo
 SKIP = {"node_modules", "venv", "__pycache__", "site-packages", "appdata"}
 GOOD = 0.8     # how alike a misheard name must be, from 0 to 1
+POSSIBLE = 0.65  # enough for a guess that the user gets to check
 MARGIN = 0.08  # projects this close to the best one are too close to call
 WORD_BREAK = re.compile(r"[\W_]+|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
@@ -103,11 +104,20 @@ def find(said: str) -> list[Project]:
     partial = [p for p, name in projects if set(words) <= set(name)]
     if partial:
         return _unique(partial)
-    scores = [(_likeness(words, name), p) for p, name in projects]
+    return _alike(words, projects, GOOD)
+
+
+def closest(said: str) -> Project | None:
+    """A guess for a name that find() doesn't know. Ask the user before acting on it."""
+    projects = [(p, [w.lower() for w in _words(p.name)]) for p in known()]
+    alike = _alike([w.lower() for w in _words(said)], projects, POSSIBLE)
+    return alike[0] if len(alike) == 1 else None
+
+
+def _alike(words: list[str], projects: list[tuple[Project, list[str]]], enough: float) -> list[Project]:
+    scores = [(_likeness(words, name), p) for p, name in projects] if words else []
     best = max((score for score, _ in scores), default=0)
-    if best < GOOD:
-        return []
-    return _unique([p for score, p in scores if score >= best - MARGIN])
+    return _unique([p for score, p in scores if score >= best - MARGIN]) if best >= enough else []
 
 
 def _likeness(said: list[str], name: list[str]) -> float:

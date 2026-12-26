@@ -16,6 +16,7 @@ dependencies = [
     "pycaw>=20251023",
     "pynput>=1.7.7",
     "sounddevice>=0.5",
+    "transcribe-cpp>=0.6,<0.7", # young, and its API still changes
 ]
 
 [dependency-groups]

@@ -20,9 +20,8 @@ class Assistant:
             from .voice import Speaker
             self.speaker = Speaker()
         if use_mic:
-            from .ears import Recorder, Transcriber
-            self.recorder = Recorder()
-            self.transcriber = Transcriber()
+            from .ears import Ears
+            self.ears = Ears()
         self.brain = Brain()
         self.brain.warm_up()
         self._cancel = Event()  # belongs to the newest turn; set to interrupt it
@@ -114,11 +113,11 @@ class Assistant:
         try:
             while True:
                 try:
-                    audio, cancel = self._recordings.get(timeout=0.2)  # keeps Ctrl+C responsive
+                    recording, cancel = self._recordings.get(timeout=0.2)  # keeps Ctrl+C responsive
                 except queue.Empty:
                     continue
                 try:
-                    self._handle_audio(audio, cancel)
+                    self._handle_speech(recording, cancel)
                 except Exception as e:
                     print(f"[error] {e}")
                     if self.speaker:
@@ -143,19 +142,19 @@ class Assistant:
         while True:
             try:
                 if self._keys.get() == "down":
-                    self.recorder.start()
+                    self.ears.start()
                     print("Listening...")
                     continue
-                audio = self.recorder.stop()
-                if audio is not None:
+                recording = self.ears.stop()
+                if recording is not None:
                     self._cancel = Event()
-                    self._recordings.put((audio, self._cancel))
+                    self._recordings.put((recording, self._cancel))
             except Exception as e:
                 print(f"[microphone error] {e}")
 
-    def _handle_audio(self, audio, cancel: Event) -> None:
+    def _handle_speech(self, recording, cancel: Event) -> None:
         start = time.perf_counter()
-        text = self.transcriber.transcribe(audio)
+        text = recording.text()
         if not text:
             print("(heard nothing)")
             return

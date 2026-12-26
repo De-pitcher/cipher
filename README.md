@@ -49,6 +49,12 @@ Then try "what projects do I have?" or "open a terminal in shop". Part of a name
 if only one project fits; otherwise Cipher asks which one you mean. If speech-to-text keeps getting a
 name wrong, add what it writes as a nickname. For technical words, use `words` under `[stt]`.
 
+## Speech-to-text
+
+Cipher uses Cohere Transcribe 2 Nano, which runs on the processor and copes well with accents and
+noise. If it isn't downloaded, or takes too long on your computer, Cipher says so when it starts and
+uses Whisper instead. To choose Whisper yourself, set `model` under `[stt]`.
+
 ## Coding agents
 
 Cipher can hand a task to [Claude Code](https://code.claude.com/docs), which must be installed and
@@ -76,7 +82,10 @@ config.toml           models, hotkey, threads, projects folders, allowed apps
 cipher/
   app.py              core loop
   hotkey.py           hold-to-talk key (replace or add to this for a wake word)
-  ears.py             microphone + faster-whisper
+  ears.py             microphone, live transcription, choice of speech engine
+  cohere.py           speech-to-text: Cohere Transcribe 2 Nano
+  whisper.py          speech-to-text: faster-whisper, the fallback
+  spelling.py         corrects technical words
   agents/             coding agents: one adapter per program
   brain.py            fast path, LLM, tool calls, spoken confirmation
   console.py          windows that Cipher opens, and may close
@@ -142,7 +151,10 @@ about 6 tokens per second, so Cipher keeps that short: the LLM calls a tool with
 - Whisper normally pads every clip to 30 s. Cipher uses a 10 or 20 s window for short requests.
   Do not go lower: at 5 s it loops.
 - Between requests, the LLM reads the last turn in advance and stays loaded.
-- Four threads, one per physical core, is as fast as more.
+- Four threads, one per physical core, is as fast as more. For Cohere Nano it is faster than more
+  threads, and than the integrated graphics.
+- Cohere Nano takes about 0.35 s for a 2 s clip and 3.6 s for a 24 s one, so Cipher transcribes long
+  speech at each pause instead of at the end.
 - Ollama's flash attention made no clear difference, and the Intel UHD 620 was slower than the CPU.
 
 ## Why these models

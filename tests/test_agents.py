@@ -80,12 +80,23 @@ def announced():
     ("Start a coding agent in shop. Rename a-b to a_b, then run 'x | y'.", "shop", "Rename a-b to a_b, then run 'x | y'."),
     ("Have an agent fix the bug in the login page in shop.", "shop", "fix the bug in the login page"),
     ("Ask Claude in blog to add tests", "blog", "add tests"),
+    ("Ask Lord and blog to add tests", "blog", "add tests"),  # as heard
+    ("It starts an agent in shop to add tests", "shop", "add tests"),
 ])
 def test_task_keeps_its_exact_words(started, text, project, task):
     question = said(text)
     assert isinstance(question, Confirm) and task in question.question and started == []
     question.action()
     assert agents.running()[0].task == task and started[0].cwd.name == project
+
+
+def test_a_badly_misheard_project_is_a_guess_that_needs_a_yes(started, monkeypatch):
+    backend = Project("Harmony shop backend", Path("C:/x/harmony"))
+    monkeypatch.setattr(projects, "known", lambda: [BLOG, SHOP, backend])
+    question = said("Ask Claude in Harmy Beckon to add a test")
+    assert question.question.startswith("I heard Harmy Beckon, and guessed Harmony shop backend. The task for")
+    assert started == []
+    assert tools.match("Ask Claude in the kitchen to add a test") is None
 
 
 def test_asks_for_the_task_then_reads_it_back(started):
@@ -175,6 +186,7 @@ def test_stop_needs_a_yes_and_is_silent_afterwards(started):
     agents.start(BLOG, "x")
     question = said("stop it")
     assert question.question.startswith("Stop Claude in blog?") and started[0].open
+    assert said("Stopped agent.").question == question.question  # as heard
     assert question.action() == "Stopped." and not started[0].open
     assert agents.running() == [] and jobs.announcements.empty()
 

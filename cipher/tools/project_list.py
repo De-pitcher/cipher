@@ -5,7 +5,7 @@ SPOKEN = 5  # nobody wants to hear forty names
 
 
 @tool(patterns=[
-    r"(?:what|which|how many)(?: are)?(?: the| my)? projects(?: do i have| do you know(?: about)?| are there| can you open)?",
+    r"(?:what|which|how many)(?: are)?(?: the| my)? projects?(?: do i have| do you know(?: about)?| are there| can you open)?",
     r"(?:list|show|name|tell me)(?: me)?(?: all)?(?: of)?(?: the| my)? projects",
 ], examples={"what was I working on lately": ""})
 def list_projects() -> str:

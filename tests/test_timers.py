@@ -76,7 +76,7 @@ def test_timer_limits():
 
 def test_timer_announces_when_done():
     start = time.monotonic()
-    result_of("set a timer for 1 second")
+    result_of("Set timer for the 1 second.")  # as heard
     assert jobs.announcements.get(timeout=5) == "Your timer for 1 second is done."
     assert time.monotonic() - start >= 0.95
     assert names() == []

@@ -23,7 +23,15 @@ $kokoro = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-f
 Get-Model "$kokoro/kokoro-v1.0.onnx" "models/kokoro/kokoro-v1.0.onnx"
 Get-Model "$kokoro/voices-v1.0.bin" "models/kokoro/voices-v1.0.bin"
 
-Invoke-Checked { uv run python -c "from faster_whisper import download_model; from cipher.config import CONFIG, MODELS; download_model(CONFIG['stt']['model'], cache_dir=str(MODELS / 'whisper'))" }
+# Pinned to one version, and checked, because it comes from a third party.
+$nano = "models/cohere/cohere-transcribe-2.0-nano-Q8_0.gguf"
+Get-Model "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q8_0.gguf" $nano
+if ((Get-FileHash $nano).Hash -ne "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89") {
+    throw "$nano is damaged or has changed. Delete it and run this again."
+}
+
+# Whisper is the fallback, and its speech detector is always used.
+Invoke-Checked { uv run python -c "from faster_whisper import download_model; from cipher.config import CONFIG, MODELS; s = CONFIG['stt']; download_model(s['fallback'] if s['model'] == 'cohere-nano' else s['model'], cache_dir=str(MODELS / 'whisper'))" }
 
 $model = uv run python -c "from cipher.config import CONFIG; print(CONFIG['llm']['model'])"
 Invoke-Checked { ollama pull $model }
