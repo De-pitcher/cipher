@@ -8,7 +8,8 @@
    LLM pass (set direct=False on a tool to let the LLM interpret the result).
 
 A tool may return a Confirm instead of acting. Its action then waits here for the
-user's next words. Only those words can approve it; nothing the LLM says can.
+user's next words. Only those words can approve it; nothing the LLM says can. An Ask
+waits in the same way for words to be dictated.
 """
 import re
 import time
@@ -20,11 +21,12 @@ import ollama
 
 from . import tools
 from .config import CONFIG
-from .tools import Confirm
+from .tools import Confirm, Question
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
 MAX_TOOL_ROUNDS = 3
 CONFIRM_SECONDS = 30  # a "yes" later than this is not trusted
+SPEECH_RATE = 12  # characters a second, on the slow side; the time to hear the question is extra
 YES = re.compile(r"(?:yes|yeah|yep|yup|sure|ok|okay|confirm|do it|go ahead)"
                  r"(?: (?:yes|sure|confirm|do it|go ahead|i'm sure))?", re.I)
 NO = re.compile(r"(?:no|nope|nah|don't|cancel|stop|never ?mind)"
@@ -73,7 +75,7 @@ class Brain:
     def __init__(self, client=None):
         self._client = client or ollama.Client()
         self._history: list[dict] = []
-        self._pending: tuple[Confirm, float] | None = None  # and when it was asked
+        self._pending: tuple[Question, float] | None = None  # and when an answer is too late
 
     def warm_up(self) -> None:
         """Have Ollama load the model and read everything up to the next request, so that
@@ -96,8 +98,7 @@ class Brain:
         self._remember({"role": "user", "content": text})
         settled = self._answer(text)
         if settled is not None:
-            self._remember({"role": "tool", "content": settled})
-            yield settled
+            yield from self._tell(settled)
             return
         fast = tools.match(text)
         if fast is not None:
@@ -105,21 +106,17 @@ class Brain:
             # "Opening notepad." would teach it to say so without doing anything.
             used, result = fast
             self._remember({"role": "assistant", "content": used})
-            if isinstance(result, Confirm):
-                self._remember({"role": "tool", "content": result.question})
-                yield from self._ask(result)
-            else:
-                self._remember({"role": "tool", "content": result})
-                yield result
+            yield from self._tell(result)
             return
 
         for _ in range(MAX_TOOL_ROUNDS):
-            content, commands, buffer = "", [], ""
+            content, commands, buffer, cut_off = "", [], "", False
             for chunk in self._chat(self._history):
                 if cancel.is_set():
                     break
                 content += chunk.message.content or ""
                 buffer += chunk.message.content or ""
+                cut_off = getattr(chunk, "done_reason", None) == "length"
                 done, buffer = _split(buffer)
                 commands += [s for s in done if s.startswith("/")]
                 yield from (s for s in done if not s.startswith("/"))
@@ -127,6 +124,11 @@ class Brain:
                 self._remember({"role": "assistant", "content": content or "(interrupted)"})
                 return
             last = buffer.strip()
+            if last.startswith("/") and cut_off:
+                # Half a command could mean something else, so don't run it.
+                self._remember({"role": "assistant", "content": "(too long)"})
+                yield "That was too long for me to pass on. Start the agent first, and I'll ask for the task."
+                return
             if last.startswith("/"):
                 commands.append(last)
             elif last:
@@ -135,46 +137,59 @@ class Brain:
             if not commands:
                 return
 
-            all_direct, confirm = True, None
+            all_direct, question = True, None
             for line in commands:
                 name, args = tools.parse(line)
                 result = tools.run(name, args)
-                if isinstance(result, Confirm):
-                    if confirm is None:
-                        confirm = result
+                if isinstance(result, Question):
+                    if question is None:
+                        question = result
                         self._remember({"role": "tool", "content": result.question})
                         continue
-                    result = "I can only confirm one thing at a time, so ask me again for the rest."
+                    result = "I can only ask one thing at a time, so ask me again for the rest."
                 self._remember({"role": "tool", "content": result})
                 if tools.is_direct(name):
                     yield result
                 else:
                     all_direct = False
-            if confirm:
-                yield from self._ask(confirm)  # last, so the question is what the user hears
+            if question:
+                yield from self._ask(question)  # last, so the question is what the user hears
                 return
             if all_direct:
                 return
         yield "Sorry, I got stuck on that one."
 
-    def _ask(self, confirm: Confirm) -> Iterator[str]:
-        yield confirm.question
-        # Reached only if the caller spoke the question. An interrupted caller stops
-        # iterating, so a question nobody heard can't be answered.
-        self._pending = (confirm, time.monotonic())
+    def _tell(self, result: str | Question) -> Iterator[str]:
+        """Say a tool's result, or ask its question."""
+        if isinstance(result, Question):
+            self._remember({"role": "tool", "content": result.question})
+            yield from self._ask(result)
+        else:
+            self._remember({"role": "tool", "content": result})
+            yield result
 
-    def _answer(self, text: str) -> str | None:
+    def _ask(self, question: Question) -> Iterator[str]:
+        yield question.question
+        # Reached only if the caller spoke the question. An interrupted caller stops
+        # iterating, so a question nobody heard can't be answered. It is only queued by
+        # now, not heard, so a long one gets the time it takes to read out as well.
+        seconds = CONFIRM_SECONDS + len(question.question) / SPEECH_RATE
+        self._pending = (question, time.monotonic() + seconds)
+
+    def _answer(self, text: str) -> str | Question | None:
         """Settle a pending question. None means the text is a new request, not an answer."""
         if self._pending is None:
             return None
-        (confirm, asked), self._pending = self._pending, None
-        words = tools.clean(text)
-        if YES.fullmatch(words):
-            if time.monotonic() - asked > CONFIRM_SECONDS:
-                return "That was a while ago, so I didn't do it. Please ask me again."
-            return tools.run_confirmed(confirm)
+        (question, deadline), self._pending = self._pending, None
+        words, late = tools.clean(text), time.monotonic() > deadline
         if NO.fullmatch(words):
             return "Okay, I won't."
+        if not isinstance(question, Confirm):
+            return None if late else tools.run_answered(question, text.strip())
+        if YES.fullmatch(words):
+            if late:
+                return "That was a while ago, so I didn't do it. Please ask me again."
+            return tools.run_confirmed(question)
         return None
 
     def _chat(self, messages: list[dict], max_tokens: int | None = None):
