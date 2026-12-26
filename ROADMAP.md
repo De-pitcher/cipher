@@ -34,7 +34,8 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 - [ ] Adapters, in this order. Each must also start, report, ask for approval and stop like Claude Code:
   - [ ] Codex: its hooks are close to Claude Code's, but the user has to review and trust them once
   - [ ] OpenCode: through its local server instead of hooks
-  - [ ] Gemini CLI: through its hooks, which run a command instead of calling an address
+  - [ ] Antigravity CLI, which replaced Gemini CLI: through its hooks, which run a command instead of
+        calling an address. They have no event for "needs approval", so first find another way to know
 
 ## 0.5.0 - Desktop control
 
