@@ -4,6 +4,9 @@ key = "ctrl_r"            # hold to talk; any pynput Key name (ctrl_r, f9, pause
 [stt]
 model = "base.en"         # tiny.en | base.en | small.en
 threads = 4               # physical cores; more just adds heat on a 15 W CPU
+# Technical words you say often, spelled as you want them written. Keep it to about fifteen:
+# a long list is slower and less accurate.
+words = ["Claude Code", "pytest", "TypeScript", "GraphQL", "ESLint", "Ollama", "pyproject"]
 
 [llm]
 model = "qwen3:4b-instruct"

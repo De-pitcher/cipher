@@ -51,7 +51,9 @@ class Transcriber:
         )
         self._tokenizer = Tokenizer(
             self._model.hf_tokenizer, self._model.model.is_multilingual, task="transcribe", language="en")
-        self._prompt = self._model.get_prompt(self._tokenizer, [], without_timestamps=True)
+        self._hints = ", ".join(cfg["words"]) + "." if cfg["words"] else None
+        self._prompt = self._model.get_prompt(
+            self._tokenizer, [], without_timestamps=True, hotwords=self._hints)
         silence = np.zeros(SAMPLE_RATE, np.float32)
         self.transcribe(silence)  # warm up the speech detector, then the model
         self._transcribe_short(silence, WINDOWS[0])
@@ -89,5 +91,6 @@ class Transcriber:
     def _transcribe_long(self, audio: np.ndarray) -> str:
         segments, _ = self._model.transcribe(
             audio, language="en", beam_size=1, vad_filter=True, condition_on_previous_text=False,
+            hotwords=self._hints,
         )
         return " ".join(s.text.strip() for s in segments).strip()
