@@ -20,6 +20,19 @@ piper_voice = "en_US-lessac-medium"
 kokoro_model = "kokoro-v1.0.onnx"
 kokoro_voice = "af_heart"
 
+# Put your own settings in config.local.toml, which git ignores. They win over the ones here.
+
+# Cipher only works in projects inside these folders: every git repository, up to three levels
+# down. Folders that don't exist are skipped. Put Windows paths in 'single quotes'.
+[projects]
+folders = [
+    '~\source\repos', '~\Documents\GitHub', '~\Projects', '~\repos', '~\code', '~\dev', '~\src',
+]
+
+# Optional: spoken name = folder. For names that are hard to say, or that fit several projects.
+[projects.nicknames]
+# shop = 'my-company-storefront-v2'
+
 # The ONLY things open_app may launch. Spoken name = target.
 [apps]
 notepad = "notepad.exe"

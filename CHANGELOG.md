@@ -5,6 +5,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Known projects: Cipher finds every git repository in the folders you list, so new ones need no
+  setup. Part of a name or a slightly misheard one is enough, and nicknames are optional.
+- Private settings in `config.local.toml`, which git ignores.
+
 ## [0.2.1] - 2026-12-26
 
 ### Fixed

@@ -13,7 +13,7 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 
 ## 0.3.0 - Agents by voice
 
-- [ ] List of known projects in `config.toml` (spoken name = folder)
+- [x] Known projects: every git repository in the folders listed in the config, with optional nicknames
 - [ ] Open a terminal in a known project
 - [ ] Start a coding agent there with a dictated task, after reading the task back
 - [ ] One adapter per agent CLI, starting with Claude Code

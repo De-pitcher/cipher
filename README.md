@@ -23,17 +23,34 @@ uv run python main.py --text     # type instead of talking
 uv run python -m pytest -q       # tests
 ```
 
-Pressing the hotkey during a reply interrupts it. Settings are in `config.toml`.
+Pressing the hotkey during a reply interrupts it. Settings are in `config.toml`. Put your own in
+`config.local.toml`, which git ignores.
 
 Try "set a timer for ten minutes", "how long is left on my timer?", "turn the volume down to 30
 percent" or "turn up the brightness". Timers end when Cipher closes. Brightness works on built-in
 screens only.
 
+## Projects
+
+Cipher knows every git repository in your projects folders, including ones you add while it runs.
+The usual places, such as `~\source\repos` and `~\Documents\GitHub`, work without setup. For
+others, create `config.local.toml`:
+
+```toml
+[projects]
+folders = ['D:\work']              # replaces the usual places
+
+[projects.nicknames]               # optional, for names that are hard to say
+shop = 'my-company-storefront-v2'
+```
+
+Part of a name is enough if only one project fits; otherwise Cipher asks which one you mean.
+
 ## Layout
 
 ```
 main.py               entry point
-config.toml           models, hotkey, threads, allowed apps
+config.toml           models, hotkey, threads, projects folders, allowed apps
 cipher/
   app.py              core loop
   hotkey.py           hold-to-talk key (replace or add to this for a wake word)
@@ -41,6 +58,7 @@ cipher/
   brain.py            fast path, LLM, tool calls, spoken confirmation
   jobs.py             background work that speaks when it finishes
   numbers.py          spoken numbers, durations and percentages
+  projects.py         finds the user's projects by spoken name
   voice.py            Piper / Kokoro + interruptible playback
   tools/              one file per skill, loaded automatically
 scripts/              setup and benchmarks
