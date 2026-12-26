@@ -1,6 +1,6 @@
 [project]
 name = "cipher"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local voice control layer for your computer"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
