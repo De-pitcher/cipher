@@ -3,13 +3,12 @@ import time
 from threading import Event
 
 import pytest
-from ollama._utils import convert_function_to_tool
 
 from cipher import jobs, tools
 from cipher.brain import Brain
 from cipher.numbers import parse_duration, parse_number, say_duration
 from cipher.tools import Confirm
-from test_cipher import FakeClient, launched  # noqa: F401
+from test_cipher import FakeClient, launched, result_of  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -56,15 +55,16 @@ def test_say_duration(seconds, text):
 @pytest.mark.parametrize("text", [
     "Set a timer for 5 minutes.", "start a timer for five minutes", "Set a 5-minute timer.",
     "Hey Cipher, set another 5 minute timer please", "Timer for 5 minutes", "start a five minute timer",
+    "Remind me in 5 minutes.",
 ])
 def test_fast_path_sets_timer(launched, text):  # noqa: F811
-    assert tools.match(text) == "Okay, timer for 5 minutes started."
+    assert result_of(text) == "Okay, timer for 5 minutes started."
     assert names() == ["timer for 5 minutes"] and launched == []
 
 
 @pytest.mark.parametrize("text", ["set a timer", "set a timer for the pasta", "set a timer for 5 minutes and open notepad"])
 def test_unclear_timer_goes_to_the_llm(text):
-    assert tools.match(text) is None
+    assert result_of(text) is None
     assert names() == []
 
 
@@ -76,7 +76,7 @@ def test_timer_limits():
 
 def test_timer_announces_when_done():
     start = time.monotonic()
-    tools.match("set a timer for 1 second")
+    result_of("set a timer for 1 second")
     assert jobs.announcements.get(timeout=5) == "Your timer for 1 second is done."
     assert time.monotonic() - start >= 0.95
     assert names() == []
@@ -85,9 +85,9 @@ def test_timer_announces_when_done():
 @pytest.mark.parametrize("text", ["How much time is left on my timer?", "How long is left on the timer?",
                                   "check my timers", "What timers do I have?", "how long left on my timer"])
 def test_check_timers(text):
-    assert tools.match(text) == "You don't have any timers running."
-    tools.match("set a timer for 5 minutes")
-    assert tools.match(text) == "5 minutes left on your timer for 5 minutes."
+    assert result_of(text) == "You don't have any timers running."
+    result_of("set a timer for 5 minutes")
+    assert result_of(text) == "5 minutes left on your timer for 5 minutes."
 
 
 def test_cancel_needs_a_yes():
@@ -101,29 +101,27 @@ def test_cancel_needs_a_yes():
 
 
 def test_cancel_picks_the_right_timer():
-    assert tools.match("cancel my timer") == "You don't have any timers running."
+    assert result_of("cancel my timer") == "You don't have any timers running."
     for text in ("5 minutes", "10 minutes", "10 minutes"):
-        tools.match(f"set a timer for {text}")
-    assert tools.match("cancel the timer").startswith("Which one?")
-    assert tools.match("cancel the 7 minute timer") == "You don't have a timer for 7 minutes."
-    assert tools.match("cancel the ten minute timer").action() == "Timer cancelled."
+        result_of(f"set a timer for {text}")
+    assert result_of("cancel the timer").startswith("Which one?")
+    assert result_of("cancel the 7 minute timer") == "You don't have a timer for 7 minutes."
+    assert result_of("cancel the ten minute timer").action() == "Timer cancelled."
     assert names() == ["timer for 5 minutes", "timer for 10 minutes"]
-    everything = tools.match("cancel all my timers")
+    everything = result_of("cancel all my timers")
     assert everything.question == "Cancel all 2 timers?"
     assert everything.action() == "Timers cancelled." and names() == []
 
 
 def test_timer_that_finishes_before_the_yes():
-    tools.match("set a timer for 5 minutes")
-    confirm = tools.match("cancel the timer")
+    result_of("set a timer for 5 minutes")
+    confirm = result_of("cancel the timer")
     assert isinstance(confirm, Confirm)
     jobs.running("timer")[0].cancel()
     assert confirm.action() == "Too late, it already finished."
 
 
-def test_llm_gets_a_usable_schema_for_every_tool():
-    for func in tools.functions():
-        schema = convert_function_to_tool(func).function
-        assert schema.description
-        for prop in (schema.parameters.properties or {}).values():
-            assert prop.type == "string" and prop.description
+def test_llm_sees_every_tool_described():
+    text = tools.describe()
+    assert len(text.splitlines()) == len(tools._registry)
+    assert "/set_timer <duration>  Start a countdown timer" in text and "Args" not in text

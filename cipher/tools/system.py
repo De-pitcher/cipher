@@ -36,7 +36,7 @@ ALIASES = {"ram": "memory", "processor": "cpu", "storage": "disk", "drive": "dis
     r"(?:what(?:'s| is|s)|check|how(?:'s| is|s)|how much)(?: the| my)? "
     r"(?P<part>battery|memory|ram|cpu|processor|disk|storage)"
     r"(?: level| usage| space| status| percentage)?(?: do i have| is)?(?: left| free)?",
-])
+], examples={"will my charge last": "battery", "what is slowing this thing down": "cpu"})
 def get_system_info(part: str = "all") -> str:
     """Check this computer's battery, memory, CPU or disk space.
 

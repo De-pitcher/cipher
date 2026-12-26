@@ -1,6 +1,8 @@
 from ..numbers import parse_level
 from . import ToolError, tool
 
+WORDS = {"louder": "up", "quieter": "down"}
+
 
 def _speakers():
     """The Windows volume control of the current default output device."""
@@ -17,8 +19,9 @@ def _speakers():
     r"turn (?P<change>up|down)(?: the| my)? volume",
     r"volume (?P<change>.+)",
     r"(?P<change>mute|unmute)(?: the| my)?(?: volume| sound| audio| speakers| computer| laptop)?",
+    r"(?:make it |turn it )?(?:a bit |a little )?(?P<change>louder|quieter)",
     r"(?:what(?:'s| is)|check)(?: the| my)? volume(?: level| at)?",
-])
+], examples={"I can barely hear you": "up", "shut the sound off": "mute"})
 def set_volume(change: str = "") -> str:
     """Change or check the speaker volume.
 
@@ -28,6 +31,7 @@ def set_volume(change: str = "") -> str:
     speakers = _speakers()
     current = round(speakers.GetMasterVolumeLevelScalar() * 100)
     change = str(change).strip().lower()
+    change = WORDS.get(change, change)
     if not change:
         return f"The volume is {'muted' if speakers.GetMute() else f'at {current} percent'}."
     if change in ("mute", "unmute"):

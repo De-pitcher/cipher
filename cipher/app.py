@@ -9,6 +9,9 @@ from .brain import Brain
 from .config import CONFIG
 
 
+KEEP_WARM_SECONDS = 600  # must be shorter than keep_alive in config.toml
+
+
 class Assistant:
     def __init__(self, mute: bool = False, use_mic: bool = True):
         print("Loading models...")
@@ -24,13 +27,30 @@ class Assistant:
         self.brain.warm_up()
         self._cancel = Event()  # belongs to the newest turn; set to interrupt it
         self._turn = threading.Lock()  # held while a request is being handled
+        self._turn_done = Event()
         self._listening = False  # True while the hotkey is held
         self._keys: queue.Queue = queue.Queue()
         self._recordings: queue.Queue = queue.Queue()
 
     def handle(self, text: str, cancel: Event) -> None:
         with self._turn:
-            self._reply(text, cancel)
+            try:
+                self._reply(text, cancel)
+            finally:
+                self.brain.trim()
+                self._turn_done.set()
+
+    def _warm_loop(self) -> None:
+        """Between requests, let the LLM read the last turn, and keep it loaded."""
+        while True:
+            self._turn_done.wait(KEEP_WARM_SECONDS)
+            self._turn_done.clear()
+            while self.speaker and self.speaker.preparing():
+                time.sleep(0.05)  # speech first: both need the processor
+            try:
+                self.brain.warm_up()
+            except Exception as e:
+                print(f"[warm-up error] {e}")
 
     def _reply(self, text: str, cancel: Event) -> None:
         start, first = time.perf_counter(), None
@@ -69,6 +89,7 @@ class Assistant:
 
     def run_text(self) -> None:
         threading.Thread(target=self._announce_loop, daemon=True).start()
+        threading.Thread(target=self._warm_loop, daemon=True).start()
         print("Type a request, or press Ctrl+C to quit.")
         try:
             while True:
@@ -85,6 +106,7 @@ class Assistant:
 
         threading.Thread(target=self._record_loop, daemon=True).start()
         threading.Thread(target=self._announce_loop, daemon=True).start()
+        threading.Thread(target=self._warm_loop, daemon=True).start()
         key = CONFIG["hotkey"]["key"]
         hotkey = PushToTalk(key, self._interrupt_and_listen, self._stop_listening)
         hotkey.start()

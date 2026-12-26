@@ -103,3 +103,26 @@ def test_speaker_is_idle_only_after_everything_has_played():
     finish.set()
     speaker.wait()
     assert speaker.idle()
+
+
+def test_llm_reads_the_finished_turn_after_speech_is_prepared(assistant):
+    warmed, preparing = Event(), [True]
+
+    class FakeBrain:
+        def reply(self, text, cancel):
+            yield "Done."
+
+        def trim(self):
+            pass
+
+        def warm_up(self):
+            assert not preparing[0]
+            warmed.set()
+
+    assistant.brain, assistant._turn_done = FakeBrain(), Event()
+    assistant.speaker.preparing = lambda: preparing[0]
+    threading.Thread(target=assistant._warm_loop, daemon=True).start()
+    assistant.handle("hello", Event())
+    assert not warmed.wait(0.15)
+    preparing[0] = False
+    assert warmed.wait(2)

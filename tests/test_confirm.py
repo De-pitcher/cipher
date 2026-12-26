@@ -6,7 +6,7 @@ from cipher import brain as brain_module
 from cipher import tools
 from cipher.brain import Brain
 from cipher.tools import Confirm, Tool, ToolError
-from test_cipher import FakeClient, call
+from test_cipher import FakeClient
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def wiped(monkeypatch):
             return f"Wiped {name}."
         return Confirm(f"Wipe {name}?", action)
 
-    monkeypatch.setitem(tools._registry, "wipe", Tool(wipe, [tools.re.compile("wipe (?P<name>.+)")], True))
+    monkeypatch.setitem(tools._registry, "wipe", Tool(wipe, [tools.re.compile("wipe (?P<name>.+)")], True, {}))
     return done
 
 
@@ -31,7 +31,7 @@ def say(brain, text):
 
 @pytest.mark.parametrize("answer", ["Yes.", "yes please", "Yeah, do it!", "Okay.", "OK, go ahead"])
 def test_yes_runs_the_action_once(wiped, answer):
-    brain = Brain(FakeClient([("Hm?", None)]))
+    brain = Brain(FakeClient(["Hm?"]))
     assert say(brain, "wipe disk") == ["Wipe disk?"]
     assert wiped == []
     assert say(brain, answer) == ["Wiped disk."]
@@ -41,7 +41,7 @@ def test_yes_runs_the_action_once(wiped, answer):
 
 @pytest.mark.parametrize("answer", ["No.", "no thanks", "Don\u2019t.", "Never mind.", "Cancel that.", "Nope, stop"])
 def test_no_drops_the_action(wiped, answer):
-    brain = Brain(FakeClient([("Hm?", None)]))
+    brain = Brain(FakeClient(["Hm?"]))
     say(brain, "wipe disk")
     assert say(brain, answer) == ["Okay, I won't."]
     say(brain, "yes")
@@ -50,7 +50,7 @@ def test_no_drops_the_action(wiped, answer):
 
 @pytest.mark.parametrize("answer", ["yes but not that one", "what time is it", "yesterday", "you"])
 def test_anything_else_is_a_new_request_and_drops_the_action(wiped, answer):
-    brain = Brain(FakeClient([("Hm?", None)], [("Hm?", None)]))
+    brain = Brain(FakeClient(["Hm?"], ["Hm?"]))
     say(brain, "wipe disk")
     assert say(brain, answer) != ["Wiped disk."]
     say(brain, "yes")
@@ -66,7 +66,7 @@ def test_late_yes_is_refused(wiped, monkeypatch):
 
 
 def test_question_that_was_never_spoken_cannot_be_approved(wiped):
-    brain = Brain(FakeClient([("Yes what?", None)]))
+    brain = Brain(FakeClient(["Yes what?"]))
     replies = brain.reply("wipe disk", Event())
     next(replies)
     replies.close()  # what the app does when the user interrupts first
@@ -85,7 +85,7 @@ def test_newer_words_replace_an_interrupted_yes(wiped):
 
 
 def test_llm_cannot_confirm_for_the_user(wiped):
-    client = FakeClient([("", call("wipe", name="disk") + call("wipe", name="desk") + call("get_time"))])
+    client = FakeClient(["/wipe disk\n/wipe desk\n/get_time"])
     brain = Brain(client)
     replies = say(brain, "clean everything up")
     assert replies[-1] == "Wipe disk?" and "one thing at a time" in replies[0]

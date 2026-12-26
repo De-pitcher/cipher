@@ -56,7 +56,8 @@ Create `cipher/tools/coin.py`. Nothing else needs to change.
 import random
 from . import tool
 
-@tool(patterns=[r"flip a coin"])   # optional: matching requests skip the LLM
+@tool(patterns=[r"flip a coin"],            # optional: matching requests skip the LLM
+      examples={"heads or tails": ""})      # optional: {request: argument}, helps the LLM
 def flip_coin() -> str:
     """Flip a coin."""              # the LLM reads this to decide when to use it
     return random.choice(["Heads.", "Tails."])
@@ -84,24 +85,35 @@ Versions follow [SemVer](https://semver.org): new skills bump the minor version,
 2. In `CHANGELOG.md`, move the Unreleased entries under the new version and update the links.
 3. Commit, tag it `vX.Y.Z`, and push the tag.
 
-## Why these models (measured on an i7-8650U, December 2026)
+## Speed (measured on an i7-8650U, December 2026)
 
-LLM, using the real prompt and the 0.1.0 tools (`scripts/bench_llm.py`, 7 requests, one run each):
+Common requests skip the LLM. For the rest, almost all the wait is the LLM writing its reply at
+about 6 tokens per second, so Cipher keeps that short: the LLM calls a tool with a line such as
+`/open_app notepad` instead of JSON. What else matters:
 
-| Model | Correct tool choice | Time to first output | RAM |
-|---|---|---|---|
-| **qwen3:4b-instruct** | 7/7 | 1-6 s | 3.2 GB |
-| granite4:micro | 6/7 | 4-6 s | 2.5 GB |
-| llama3.2 (3B) | 5/7 | 2-3 s | 2.6 GB |
-| gemma4:e2b-it-qat | 4/7 | 4-9 s | 3.6 GB |
-| qwen3.5:2b | 6/7 | 16-25 s | 2.4 GB |
-| qwen3.5:4b | 6/7 | 23-33 s | 3.1 GB |
+- Whisper normally pads every clip to 30 s. Cipher uses a 10 or 20 s window for short requests.
+  Do not go lower: at 5 s it loops.
+- Between requests, the LLM reads the last turn in advance and stays loaded.
+- Four threads, one per physical core, is as fast as more.
+- Ollama's flash attention made no clear difference, and the Intel UHD 620 was slower than the CPU.
 
-With the 0.2.0 tools and 13 requests, qwen3:4b-instruct chose correctly 12 times, with a tool
-call taking 4-8 s. The others have not been re-tested.
+## Why these models
 
-Qwen3.5 is slow here because its architecture can only rewind to saved checkpoints, so
-Ollama often re-reads the whole system prompt. Re-test it after major Ollama updates.
+| Model | Correct | Mean for a command |
+|---|---|---|
+| **qwen3:4b-instruct** | 43/48 | 1.9 s |
+| granite4:micro | 41/48 | 1.6 s |
+| llama3.2 (3B) | 40/48 | 1.4 s |
+| qwen2.5:1.5b-instruct | 30/48 | 0.8 s |
+| qwen3:1.7b | 24/48 | 1.2 s |
+
+This compared the models on an early version of the prompt. With the current one,
+qwen3:4b-instruct gets 104 of 110 right mid-conversation. Check any change to the prompt, tools
+or model with `scripts/bench_llm.py`: small wording changes move accuracy a lot.
+
+Qwen3.5 (2B and 4B) took 16-33 s in an older test because its architecture can only rewind to
+saved checkpoints, so Ollama often re-reads the whole system prompt. Re-test it after major
+Ollama updates.
 
 Speech, for a sentence of about 5 s (`scripts/bench_speech.py`):
 
@@ -109,7 +121,7 @@ Speech, for a sentence of about 5 s (`scripts/bench_speech.py`):
 |---|---|
 | **Piper medium** | 0.28 s |
 | Kokoro fp32 / int8 | 3.8 s / 3.6 s |
-| Whisper tiny.en / **base.en** / small.en | 0.6 s / 1.1 s / 3.7 s |
+| Whisper tiny.en / **base.en** / small.en, with the full 30 s window | 0.6 s / 1.1 s / 3.7 s |
 
 ## License
 

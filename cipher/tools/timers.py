@@ -25,7 +25,9 @@ def _names(timers: list[jobs.Job]) -> str:
     r"(?:set|start|create|make)(?: me)?(?: a| another)?(?: new)? timer (?:for|of) (?P<duration>.+)",
     r"(?:set|start|create|make)(?: me)?(?: another| a(?! minute| second| half| hundred))? (?P<duration>.+) timer",
     r"timer for (?P<duration>.+)",
-])
+    r"(?:remind|wake) me(?: up)? in (?P<duration>.+)",
+    r"count ?down(?: from)? (?P<duration>.+)",
+], examples={"tell me when fifteen minutes are up": "15 minutes"})
 def set_timer(duration: str) -> str:
     """Start a countdown timer that speaks when it finishes.
 
@@ -47,7 +49,7 @@ def set_timer(duration: str) -> str:
     r"(?:check|what(?:'s| is) on|how(?:'s| is)) (?:the|my) timers?",
     r"how (?:much time|much longer|long)(?: is| do i have)?(?: left)?(?: is)?(?: left)?(?: on| for) (?:the|my) timers?",
     r"(?:what|which|how many) timers (?:do i have|are running|are there)(?: running)?",
-])
+], examples={"when will the rice timer ring": ""})
 def check_timers() -> str:
     """Say which timers are running and how much time is left on each."""
     timers = jobs.running("timer")
@@ -62,7 +64,7 @@ def check_timers() -> str:
     r"(?:cancel|stop|delete|clear|remove|turn off)(?: the| my)? (?P<which>.+) timer",
     r"(?:cancel|stop|delete|clear|remove|turn off)(?: the| my)? timer for (?P<which>.+)",
     r"(?:cancel|stop|delete|clear|remove|turn off)(?: the| my)? timers?",
-])
+], examples={"never mind that timer": "", "scrap the five minute one": "5 minutes"})
 def cancel_timer(which: str = "") -> str | Confirm:
     """Cancel a running timer.
 

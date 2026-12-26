@@ -10,8 +10,8 @@ model = "qwen3:4b-instruct"
 threads = 4
 context = 4096
 max_tokens = 160          # spoken replies should be short
-keep_alive = "30m"        # how long the model stays in RAM when idle
-max_history = 12          # messages kept before the oldest half is dropped
+keep_alive = "30m"        # how long the model stays in RAM after Cipher closes
+max_history = 18          # messages kept before the oldest half is dropped
 
 [tts]
 engine = "piper"          # piper | kokoro
