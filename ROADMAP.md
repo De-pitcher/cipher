@@ -11,15 +11,6 @@ picks one action; established agents and Windows itself carry it out.
 
 Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets, not promises.
 
-## 0.3.0 - Agents by voice
-
-- [x] Known projects: every git repository in the folders listed in the config, with optional nicknames
-- [x] List projects, and open and close terminals in them
-- [x] Start a coding agent there with a dictated task, after reading the task back
-- [x] One adapter per agent CLI, starting with Claude Code
-- [x] "What is it doing?", "stop it", and a spoken summary when it finishes
-- [x] Vocabulary hints for technical words; project names are matched by sound instead
-
 ## 0.4.0 - Agents that talk to each other
 
 > "Connect the agent in the app with the one in the backend, and have them agree on the login API."
