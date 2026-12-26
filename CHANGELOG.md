@@ -5,6 +5,27 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- Known projects: Cipher finds every git repository in the folders you list, so new ones need no
+  setup. Part of a name or a slightly misheard one is enough, and nicknames are optional.
+- Open a terminal in a known project, and close the ones Cipher opened, after a confirmation.
+- "What projects do I have?" lists them, most recent first.
+- Vocabulary hints: technical words listed in the config are recognized more reliably.
+- Start a coding agent by voice. Cipher reads the task back and waits for a yes, then opens Claude
+  Code in its own window. Off by default: set `program` under `[agents]`.
+- Cipher says when an agent needs you, and reads a short summary when it finishes. "What is it
+  doing?" and "stop it" work too.
+- Tools can ask for dictated words, which reach them exactly as spoken.
+- Private settings in `config.local.toml`, which git ignores.
+
+### Fixed
+
+- Reading out a long question no longer uses up the 30 seconds for answering it.
+- A command that the LLM didn't get to finish is no longer run.
+
 ## [0.2.1] - 2026-12-26
 
 ### Fixed
@@ -53,7 +74,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Text mode (`--text`) and silent mode (`--mute`).
 - Setup script, and speech and LLM benchmarks.
 
-[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/De-pitcher/cipher/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/De-pitcher/cipher/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/De-pitcher/cipher/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/De-pitcher/cipher/releases/tag/v0.1.0

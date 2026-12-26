@@ -5,7 +5,7 @@ import pytest
 from cipher import brain as brain_module
 from cipher import tools
 from cipher.brain import Brain
-from cipher.tools import Confirm, Tool, ToolError
+from cipher.tools import Ask, Confirm, Tool, ToolError
 from test_cipher import FakeClient
 
 
@@ -59,9 +59,71 @@ def test_anything_else_is_a_new_request_and_drops_the_action(wiped, answer):
 
 def test_late_yes_is_refused(wiped, monkeypatch):
     brain = Brain(FakeClient())
-    say(brain, "wipe disk")
     monkeypatch.setattr(brain_module, "CONFIRM_SECONDS", -1)
+    say(brain, "wipe disk")
     assert "ask me again" in say(brain, "yes")[0]
+    assert wiped == []
+
+
+def test_a_long_question_leaves_time_to_hear_it(wiped, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(brain_module.time, "monotonic", lambda: now[0])
+    for name, after, done in [("x", 40, False), ("x" * 600, 75, True), ("x" * 600, 90, False)]:
+        brain, now[0] = Brain(FakeClient()), 0.0
+        wiped.clear()
+        say(brain, f"wipe {name}")
+        now[0] = after
+        say(brain, "yes")
+        assert bool(wiped) == done
+
+
+@pytest.fixture
+def note(monkeypatch):
+    """Registers a tool that asks for dictated words, and returns what it was given."""
+    saved = []
+
+    def write_note() -> str | Ask:
+        """Write a note."""
+        def use(words):
+            return Confirm(f"Save {words}?", lambda: saved.append(words) or "Saved.")
+        return Ask("What should it say?", use)
+
+    monkeypatch.setitem(tools._registry, "write_note", Tool(write_note, [tools.re.compile("write a note", tools.re.I)], True, {}))
+    return saved
+
+
+def test_dictated_words_arrive_exactly_as_spoken(note):
+    brain = Brain(FakeClient())
+    assert say(brain, "Write a note.") == ["What should it say?"]
+    words = "Open notepad; it's 50% done | /open_app calculator. Don't \"stop\"!"
+    assert say(brain, words) == [f"Save {words}?"]  # not run as a command, and the LLM never sees it
+    assert say(brain, "yes") == ["Saved."] and note == [words]
+
+
+def test_dictation_can_be_refused(note):
+    brain = Brain(FakeClient())
+    say(brain, "write a note")
+    assert say(brain, "Never mind.") == ["Okay, I won't."]
+    assert note == []
+
+
+def test_late_dictation_is_a_new_request(note, monkeypatch):
+    monkeypatch.setattr(brain_module, "CONFIRM_SECONDS", -99)
+    brain = Brain(FakeClient(["Hm?"]))
+    say(brain, "write a note")
+    assert say(brain, "buy milk") == ["Hm?"]
+
+
+def test_a_command_that_was_cut_off_is_not_run(wiped):
+    client = FakeClient(["/wipe the disk but not"])
+    chat = client.chat
+
+    def cut_off(**kwargs):
+        for chunk in chat(**kwargs):
+            chunk.done_reason = "length"
+            yield chunk
+    client.chat = cut_off
+    assert "too long" in say(Brain(client), "a very long request")[0]
     assert wiped == []
 
 
