@@ -9,7 +9,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Known projects: Cipher finds every git repository in the folders you list, so new ones need no
   setup. Part of a name or a slightly misheard one is enough, and nicknames are optional.
-- Open a terminal in a known project.
+- Open a terminal in a known project, and close the ones Cipher opened, after a confirmation.
+- "What projects do I have?" lists them, most recent first.
+- Vocabulary hints: technical words listed in the config are recognized more reliably.
 - Private settings in `config.local.toml`, which git ignores.
 
 ## [0.2.1] - 2026-12-26

@@ -80,6 +80,16 @@ def known() -> list[Project]:
     return nicknamed + [p for p in named if _sound(p.name) not in taken]
 
 
+def recent() -> list[Project]:
+    """Each project once, the most recently used first."""
+    def changed(project: Project) -> float:
+        try:
+            return (project.path / ".git").stat().st_mtime  # git touches it on most commands
+        except OSError:
+            return 0
+    return sorted(_unique(known()), key=changed, reverse=True)
+
+
 def find(said: str) -> list[Project]:
     """The projects a spoken name may mean: one if it is clear, several if the user has to
     choose, none if nothing fits."""
