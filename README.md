@@ -2,8 +2,9 @@
 
 A local voice control layer for your computer. Hold a key, say what you want, and Cipher does it.
 
-**Today (Windows):** opens apps, sets timers, changes the volume and screen brightness, reports
-system info and the time, and answers questions, fully offline on an ordinary laptop CPU.
+**Today (Windows):** opens apps and project terminals, sets timers, changes the volume and
+screen brightness, reports system info and the time, and answers questions, fully offline on an
+ordinary laptop CPU.
 
 **Where it's going:** controlling the desktop by voice, and starting and supervising AI agents,
 such as "open a terminal in my project and have an agent fix the failing test". See the roadmap.
@@ -44,7 +45,8 @@ folders = ['D:\work']              # replaces the usual places
 shop = 'my-company-storefront-v2'
 ```
 
-Part of a name is enough if only one project fits; otherwise Cipher asks which one you mean.
+Then try "open a terminal in shop". Part of a name is enough if only one project fits; otherwise
+Cipher asks which one you mean.
 
 ## Layout
 
@@ -126,7 +128,7 @@ about 6 tokens per second, so Cipher keeps that short: the LLM calls a tool with
 | qwen3:1.7b | 24/48 | 1.2 s |
 
 This compared the models on an early version of the prompt. With the current one,
-qwen3:4b-instruct gets 104 of 110 right mid-conversation. Check any change to the prompt, tools
+qwen3:4b-instruct gets 112 of 118 right mid-conversation. Check any change to the prompt, tools
 or model with `scripts/bench_llm.py`: small wording changes move accuracy a lot.
 
 Qwen3.5 (2B and 4B) took 16-33 s in an older test because its architecture can only rewind to

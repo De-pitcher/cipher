@@ -127,6 +127,14 @@ CASES = [  # request, expected tool or None, text the argument must contain (| =
     ("What is the speed of light?", None, ""),
     ("Call my mother", None, ""),
     ("Uninstall Chrome", None, ""),
+    ("I need a terminal for the cipher project", "open_terminal", "cipher"),
+    ("Get me a command line where my cookbook lives", "open_terminal", "cookbook"),
+    ("Let me run some commands in shop backend", "open_terminal", "shop backend"),
+    ("Could you pull up a terminal over in the payroll folder", "open_terminal", "payroll"),
+    ("I want to work on recipe app, give me a terminal", "open_terminal", "recipe app"),
+    ("Bring up a console in cipher", "open_terminal", "cipher"),
+    ("What is a terminal?", None, ""),
+    ("What does a command line do?", None, ""),
 ]
 
 # Asked mid-conversation: a model can do well on its first request and then start copying its
