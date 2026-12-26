@@ -4,10 +4,10 @@ A local voice control layer for your computer. Hold a key, say what you want, an
 
 **Today (Windows):** opens apps and project terminals, sets timers, changes the volume and
 screen brightness, reports system info and the time, and answers questions, fully offline on an
-ordinary laptop CPU.
+ordinary laptop CPU. Optionally, it starts and supervises Claude Code, which uses the cloud.
 
-**Where it's going:** controlling the desktop by voice, and starting and supervising AI agents,
-such as "open a terminal in my project and have an agent fix the failing test". See the roadmap.
+**Where it's going:** agents that talk to each other through Cipher, and controlling the desktop and
+the browser by voice. See the roadmap.
 
 [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
@@ -49,6 +49,25 @@ Then try "what projects do I have?" or "open a terminal in shop". Part of a name
 if only one project fits; otherwise Cipher asks which one you mean. If speech-to-text keeps getting a
 name wrong, add what it writes as a nickname. For technical words, use `words` under `[stt]`.
 
+## Coding agents
+
+Cipher can hand a task to [Claude Code](https://code.claude.com/docs), which must be installed and
+signed in. It uses the cloud and your account, so it is off until you add this to
+`config.local.toml`:
+
+```toml
+[agents]
+program = "claude"
+```
+
+- "Start an agent in shop." Cipher asks for the task, reads it back, and starts after a yes.
+- "Have an agent fix the failing test in shop" does it in one go.
+- "What is it doing?", "is it done?" and "stop it".
+
+The agent runs in its own window, with whatever permission settings you use for Claude Code. The
+first time in a project, that window asks whether you trust the folder. Cipher tells you when the
+agent needs an answer there, but never answers for you. If you close Cipher, agents keep running.
+
 ## Layout
 
 ```
@@ -58,7 +77,9 @@ cipher/
   app.py              core loop
   hotkey.py           hold-to-talk key (replace or add to this for a wake word)
   ears.py             microphone + faster-whisper
+  agents/             coding agents: one adapter per program
   brain.py            fast path, LLM, tool calls, spoken confirmation
+  console.py          windows that Cipher opens, and may close
   jobs.py             background work that speaks when it finishes
   numbers.py          spoken numbers, durations and percentages
   projects.py         finds the user's projects by spoken name
@@ -95,6 +116,12 @@ Safety rules:
   return Confirm("Cancel your timer?", lambda: cancel(timer))
   ```
 
+To let the user dictate something, return an `Ask`. It gets their next words exactly as spoken:
+
+```python
+return Ask("What should the note say?", lambda words: save(words))
+```
+
 For work that takes a while, call `jobs.start(...)` and return at once. Cipher speaks the job's
 result when nobody is talking. `tools/timers.py` uses both.
 
@@ -129,7 +156,7 @@ about 6 tokens per second, so Cipher keeps that short: the LLM calls a tool with
 | qwen3:1.7b | 24/48 | 1.2 s |
 
 This compared the models on an early version of the prompt. With the current one,
-qwen3:4b-instruct gets 121 of 126 right mid-conversation. Check any change to the prompt, tools
+qwen3:4b-instruct gets 127 of 136 right mid-conversation. Check any change to the prompt, tools
 or model with `scripts/bench_llm.py`: small wording changes move accuracy a lot.
 
 Qwen3.5 (2B and 4B) took 16-33 s in an older test because its architecture can only rewind to

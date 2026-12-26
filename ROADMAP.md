@@ -15,29 +15,41 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 
 - [x] Known projects: every git repository in the folders listed in the config, with optional nicknames
 - [x] List projects, and open and close terminals in them
-- [ ] Start a coding agent there with a dictated task, after reading the task back
-- [ ] One adapter per agent CLI, starting with Claude Code
-- [ ] "What is it doing?", "stop it", and a spoken summary when it finishes
+- [x] Start a coding agent there with a dictated task, after reading the task back
+- [x] One adapter per agent CLI, starting with Claude Code
+- [x] "What is it doing?", "stop it", and a spoken summary when it finishes
 - [x] Vocabulary hints for technical words; project names are matched by sound instead
 
-## 0.4.0 - Desktop control
+## 0.4.0 - Agents that talk to each other
+
+> "Connect the agent in the app with the one in the backend, and have them agree on the login API."
+
+- [ ] Connect two running agents by voice: the same CLI in two sessions, or two different CLIs
+- [ ] A small MCP server inside Cipher that gives connected agents tools to send, read and wait for messages
+- [ ] Deliver a message while the other agent is working, and wake it when it is idle. First check what
+      each CLI offers: Claude Code sessions can already message each other
+- [ ] Hear the conversation as it happens, or a summary, and join in, pause or end it by voice
+- [ ] Limits on messages and time, so two agents can't keep each other busy forever
+- [ ] A second agent CLI adapter, to prove the bridge between different agents
+
+## 0.5.0 - Desktop control
 
 - [ ] Say which windows are open, and switch, minimize, arrange and close them
 - [ ] Dictate text into the active window
 - [ ] Press buttons and menus by name through Windows UI Automation
 
-## 0.5.0 - Browser
+## 0.6.0 - Browser
 
 - [ ] Open sites and search the web by voice
 - [ ] Switch, open and close tabs, read a page aloud and follow links
 - [ ] Anything that submits, buys or sends is read back and confirmed first
 
-## 0.6.0 - Files
+## 0.7.0 - Files
 
 - [ ] Find and open files in allowed folders
 - [ ] Move and delete files, only with confirmation; deletes go to the Recycle Bin
 
-## 0.7.0 - Hands-free
+## 0.8.0 - Hands-free
 
 - [ ] Wake word (candidate: openWakeWord), with push-to-talk kept as an option
 - [ ] Detect the end of speech automatically
@@ -61,5 +73,6 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 - **Model output never reaches a shell.** Tools act only on allowlisted targets. A dictated task
   is passed to an agent as data, never as part of a command line.
 - **Agents keep their own permission prompts.** Cipher never turns them off.
-- **Agent output is only read aloud.** It can never trigger a Cipher action.
+- **Agent output never triggers a Cipher action.** It is only read aloud, or passed to another agent
+  that the user connected it to.
 - **A new skill is one new file** in `cipher/tools/`; the core loop stays small.

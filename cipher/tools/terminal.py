@@ -1,66 +1,18 @@
-import os
 import subprocess
-import sys
-from pathlib import Path
 
-import psutil
-
-from .. import projects
+from .. import console, projects
 from ..projects import Project
-from . import Confirm, ToolError, tool
+from . import Confirm, tool
+from ._which import one_project
 
 TERMINAL = r"(?:terminal|command line|command prompt|console)(?: window)?"
 
 _opened: list[tuple[Project, subprocess.Popen]] = []  # Cipher only ever closes its own
 
 
-def _environment() -> dict[str, str]:
-    """Ours without Cipher's virtual environment, or "python" would mean Cipher's Python."""
-    if sys.prefix == sys.base_prefix:
-        return dict(os.environ)
-    ours = str(Path(sys.prefix)).lower()
-    env = {k: v for k, v in os.environ.items() if k.upper() not in ("VIRTUAL_ENV", "VIRTUAL_ENV_PROMPT")}
-    for key in env:
-        if key.upper() == "PATH":
-            env[key] = os.pathsep.join(p for p in env[key].split(os.pathsep) if not p.lower().startswith(ours))
-    return env
-
-
-def _start(folder: Path) -> subprocess.Popen:
-    # The folder is the working directory, never part of the command line. Windows shows the
-    # shell in the user's default terminal app, and the process is ours to close.
-    return subprocess.Popen(["powershell.exe", "-NoLogo"], cwd=folder, env=_environment(),
-                            creationflags=subprocess.CREATE_NEW_CONSOLE)
-
-
 def _running() -> list[tuple[Project, subprocess.Popen]]:
     _opened[:] = [(project, shell) for project, shell in _opened if shell.poll() is None]
     return list(_opened)
-
-
-def _end(shell: subprocess.Popen) -> None:
-    """Close a shell and whatever it is running."""
-    try:
-        tree = [*psutil.Process(shell.pid).children(recursive=True), shell]
-    except psutil.NoSuchProcess:
-        return
-    for process in tree:
-        try:
-            process.terminate()
-        except (psutil.Error, OSError):
-            pass  # it ended by itself
-    try:
-        shell.wait(3)
-    except subprocess.TimeoutExpired:
-        raise ToolError("The terminal didn't close.")
-
-
-def _one(project: str) -> Project | str:
-    """The project meant, or the question to ask."""
-    found = projects.find(project)
-    if not found:
-        raise ToolError(f"I don't know a project called {project}.")
-    return found[0] if len(found) == 1 else projects.which(found)
 
 
 @tool(patterns=[
@@ -78,11 +30,11 @@ def open_terminal(project: str = "") -> str:
     """
     if not project.strip():
         return "In which project?"
-    chosen = _one(project)
+    chosen = one_project(project)
     if isinstance(chosen, str):
         return chosen
     try:
-        _opened.append((chosen, _start(chosen.path)))
+        _opened.append((chosen, console.start(["powershell.exe", "-NoLogo"], chosen.path)))
     except OSError:
         return "I couldn't open a terminal."
     return f"Opening a terminal in {chosen.name}."
@@ -106,7 +58,7 @@ def close_terminal(project: str = "") -> str | Confirm:
     if not running:
         return "I don't have any terminals open. I can only close the ones I opened."
     if project and project.lower() != "all":
-        chosen = _one(project)
+        chosen = one_project(project)
         if isinstance(chosen, str):
             return chosen
         running = [(p, shell) for p, shell in running if p.path == chosen.path]
@@ -118,8 +70,7 @@ def close_terminal(project: str = "") -> str | Confirm:
                 else f"Close {len(running)} terminals? Anything running in them will stop.")
 
     def close() -> str:
-        for _, shell in running:
-            _end(shell)
-        return "Closed."
+        closed = [console.end(shell) for _, shell in running]
+        return "Closed." if all(closed) else "I couldn't close all of it."
 
     return Confirm(question, close)

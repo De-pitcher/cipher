@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from cipher import projects, tools
+from cipher import console, projects, tools
 from cipher.projects import Project
 from cipher.tools import Confirm, terminal
 
@@ -31,8 +31,12 @@ def started(monkeypatch):
         shells.append(FakeShell(args, **kwargs))
         return shells[-1]
 
+    def close(shell):
+        shell.open = False
+        return True
+
     monkeypatch.setattr(subprocess, "Popen", popen)
-    monkeypatch.setattr(terminal, "_end", lambda shell: setattr(shell, "open", False))
+    monkeypatch.setattr(console, "end", close)
     monkeypatch.setattr(terminal, "_opened", [])
     monkeypatch.setattr(projects, "known", lambda: [BLOG, SHOP, API])
     return shells
@@ -75,7 +79,7 @@ def test_the_terminal_does_not_inherit_ciphers_python(monkeypatch):
     monkeypatch.setattr(sys, "prefix", "C:\\cipher\\.venv")
     monkeypatch.setenv("VIRTUAL_ENV", sys.prefix)
     monkeypatch.setenv("PATH", os.pathsep.join([f"{sys.prefix}\\Scripts", "C:\\Windows"]))
-    env = {k.upper(): v for k, v in terminal._environment().items()}
+    env = {k.upper(): v for k, v in console.environment().items()}
     assert "VIRTUAL_ENV" not in env and env["PATH"] == "C:\\Windows"
 
 

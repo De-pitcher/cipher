@@ -143,6 +143,16 @@ CASES = [  # request, expected tool or None, text the argument must contain (| =
     ("I'm done, shut every terminal", "close_terminal", "all"),
     ("What makes a good project manager?", None, ""),
     ("Close Chrome", None, ""),
+    ("Put an agent on cipher and get the failing timer test fixed", "start_agent", "timer test"),
+    ("I want Claude to add a dark mode to the recipe app", "start_agent", "dark mode"),
+    ("Could an agent update the readme in shop backend", "start_agent", "readme"),
+    ("Get someone working on the login bug in payroll", "start_agent", "login"),
+    ("How is Claude getting along?", "check_agent", ""),
+    ("Has the agent made any progress?", "check_agent", ""),
+    ("Call off the agent", "stop_agent", ""),
+    ("Make Claude quit what it's doing", "stop_agent", ""),
+    ("What is an AI agent?", None, ""),
+    ("Fix my car", None, ""),
 ]
 
 # Asked mid-conversation: a model can do well on its first request and then start copying its

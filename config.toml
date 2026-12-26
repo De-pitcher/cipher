@@ -36,6 +36,10 @@ folders = [
 [projects.nicknames]
 # shop = 'my-company-storefront-v2'
 
+# Coding agents use the cloud and your account with them, so they are off by default.
+[agents]
+program = ""              # "claude" for Claude Code, which must be installed and signed in
+
 # The ONLY things open_app may launch. Spoken name = target.
 [apps]
 notepad = "notepad.exe"
