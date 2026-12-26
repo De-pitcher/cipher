@@ -30,7 +30,11 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
       each CLI offers: Claude Code sessions can already message each other
 - [ ] Hear the conversation as it happens, or a summary, and join in, pause or end it by voice
 - [ ] Limits on messages and time, so two agents can't keep each other busy forever
-- [ ] A second agent CLI adapter, to prove the bridge between different agents
+- [ ] Choose the agent by name: "start Codex in the backend"
+- [ ] Adapters, in this order. Each must also start, report, ask for approval and stop like Claude Code:
+  - [ ] Codex: its hooks are close to Claude Code's, but the user has to review and trust them once
+  - [ ] OpenCode: through its local server instead of hooks
+  - [ ] Gemini CLI: through its hooks, which run a command instead of calling an address
 
 ## 0.5.0 - Desktop control
 
