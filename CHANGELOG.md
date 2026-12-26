@@ -5,6 +5,20 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- After a few quick commands, the LLM would say it had opened an app or set a timer without doing
+  it. The conversation history now shows it the commands that ran instead of the spoken replies.
+
+### Changed
+
+- Requests that need the LLM are much faster: it calls tools with a short line instead of JSON.
+- Speech-to-text is several times faster on short requests, by not padding them to 30 seconds.
+- The LLM reads each finished turn in advance, and stays loaded while Cipher runs.
+- More phrasings skip the LLM, such as "make it louder" and "remind me in ten minutes".
+- Tools can give the LLM example requests.
+- The LLM benchmark has 110 requests, asked mid-conversation.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

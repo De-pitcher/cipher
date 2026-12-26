@@ -4,7 +4,8 @@ from ..config import CONFIG
 from . import ToolError, tool
 
 
-@tool(patterns=[r"(?:open|launch|start)(?: up)?(?: the)? (?P<name>.+?)(?: app)?"])
+@tool(patterns=[r"(?:open|launch|start)(?: up)?(?: the)? (?P<name>.+?)(?: app)?"],
+      examples={"fire up the calculator": "calculator"})
 def open_app(name: str) -> str:
     """Open an application on this computer.
 
@@ -12,7 +13,7 @@ def open_app(name: str) -> str:
         name: The app's name, for example "notepad"
     """
     # The model only ever picks a key from the allowlist. Its text never reaches a shell.
-    key = name.strip().lower()
+    key = name.replace("_", " ").strip().lower()
     target = CONFIG["apps"].get(key)
     if target is None:
         raise ToolError(f"{name} isn't in my list of allowed apps.")

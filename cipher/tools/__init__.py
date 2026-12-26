@@ -7,18 +7,19 @@
         '''Flip a coin.'''
         return "Heads."
 
-The docstring and type hints become the schema the LLM sees. Modules are imported
-automatically, so nothing else needs to change.
+The docstring becomes the command list the LLM sees, and it calls a tool by writing
+"/flip_coin". Modules are imported automatically, so nothing else needs to change.
 
 If misheard speech could do harm, return a Confirm instead of acting:
 
         return Confirm("Delete the file notes?", lambda: delete(path))
 """
 import importlib
+import inspect
 import pkgutil
 import re
 from dataclasses import dataclass
-from typing import Callable, Sequence
+from typing import Callable, Mapping, Sequence
 
 
 class ToolError(Exception):
@@ -39,26 +40,57 @@ class Tool:
     func: Callable[..., str | Confirm]
     patterns: list[re.Pattern]
     direct: bool
+    examples: Mapping[str, str]
 
 
 _registry: dict[str, Tool] = {}
 
 
-def tool(patterns: Sequence[str] = (), direct: bool = True):
+def tool(patterns: Sequence[str] = (), direct: bool = True, examples: Mapping[str, str] = {}):
     """Register a function as a tool.
 
     patterns: regexes that must match the whole request; they run the tool without
               the LLM. Named groups become arguments.
     direct:   speak the return value as is, instead of passing it back to the LLM.
+    examples: {request: argument} shown to the LLM. One is usually enough. Use wording
+              the patterns don't cover, since that is what the LLM has to deal with.
     """
     def register(func):
-        _registry[func.__name__] = Tool(func, [re.compile(p, re.I) for p in patterns], direct)
+        _registry[func.__name__] = Tool(func, [re.compile(p, re.I) for p in patterns], direct, examples)
         return func
     return register
 
 
-def functions() -> list[Callable]:
-    return [t.func for t in _registry.values()]
+def command(name: str, *values: str) -> str:
+    """How a call is written, by the LLM and in the conversation history."""
+    return f"/{name} {' | '.join(values)}".strip()
+
+
+def describe() -> str:
+    """The commands, for the system prompt."""
+    lines = []
+    for name, t in _registry.items():
+        summary, _, args = inspect.getdoc(t.func).partition("\n\nArgs:\n")
+        about = " ".join(line.strip().rstrip(".") + "." for line in args.splitlines())
+        lines.append(f"{command(name, *(f'<{p}>' for p in _params(name)))}  {summary} {about}".strip())
+    return "\n".join(lines)
+
+
+def examples() -> str:
+    return "\n".join(f"{request} -> {command(name, value)}"
+                     for name, t in _registry.items() for request, value in t.examples.items())
+
+
+def parse(line: str) -> tuple[str, dict]:
+    """Split a command written by the LLM into a tool name and its arguments."""
+    name, _, rest = line.strip().lstrip("/").partition(" ")
+    params = _params(name) if name in _registry else []
+    values = [v.strip() for v in rest.split("|", max(0, len(params) - 1))]
+    return name, {p: v for p, v in zip(params, values) if v}
+
+
+def _params(name: str) -> list[str]:
+    return list(inspect.signature(_registry[name].func).parameters)
 
 
 def is_direct(name: str) -> bool:
@@ -73,19 +105,21 @@ def clean(text: str) -> str:
     return re.sub(r"\s+(?:please|for me)$", "", text, flags=re.I)
 
 
-def match(text: str) -> str | Confirm | None:
-    """Try the fast path. None means the LLM should handle the request."""
+def match(text: str) -> tuple[str, str | Confirm] | None:
+    """Try the fast path. Returns the command it ran and the result, or None if the
+    LLM should handle the request."""
     cleaned = clean(text)
     for name, t in _registry.items():
         for pattern in t.patterns:
             m = pattern.fullmatch(cleaned)
             if m:
+                used = command(name, *m.groupdict().values())
                 try:
-                    return t.func(**m.groupdict())
+                    return used, t.func(**m.groupdict())
                 except ToolError:
                     continue  # another tool may fit: "start a timer" also looks like an app
                 except Exception as e:
-                    return _failed(name, m.groupdict(), e)
+                    return used, _failed(name, m.groupdict(), e)
     return None
 
 

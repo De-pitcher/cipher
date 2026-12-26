@@ -39,7 +39,7 @@ class _Screen:
     r"turn (?P<change>up|down)(?: the| my)?(?: screen)? brightness",
     r"(?:screen )?brightness (?P<change>.+)",
     r"(?:what(?:'s| is)|check)(?: the| my)?(?: screen)? brightness(?: level| at)?",
-])
+], examples={"the display is blinding me": "down", "full brightness": "100"})
 def set_brightness(change: str = "") -> str:
     """Change or check the screen brightness.
 

@@ -1,7 +1,9 @@
 """Turns a request into spoken sentences.
 
 1. Fast path: a tool's regex matches, so it runs with no LLM call at all.
-2. Otherwise the local LLM answers or picks a tool. A tool's result is already a
+2. Otherwise the local LLM answers, or picks a tool by writing a line such as
+   "/open_app notepad". That is about a quarter of the tokens of a JSON tool call,
+   and writing tokens is the slowest step on a CPU. A tool's result is already a
    speakable sentence, so it is read out directly instead of paying for a second
    LLM pass (set direct=False on a tool to let the LLM interpret the result).
 
@@ -10,6 +12,7 @@ user's next words. Only those words can approve it; nothing the LLM says can.
 """
 import re
 import time
+from functools import cache
 from threading import Event
 from typing import Iterator
 
@@ -28,16 +31,42 @@ NO = re.compile(r"(?:no|nope|nah|don't|cancel|stop|never ?mind)"
                 r"(?: (?:no|thanks|thank you|don't|cancel|stop|never ?mind|it|that))*", re.I)
 
 
+@cache
 def system_prompt() -> str:
+    # Small wording changes move accuracy a lot, so run scripts/bench_llm.py after any edit.
     # Keep this static: Ollama caches the processed prefix, so any change
     # (such as inserting the current time) forces a slow re-read every turn.
     return (
-        "You are Cipher, a voice assistant on a Windows laptop. Your replies are read aloud: "
-        "answer in one or two short plain sentences, with no markdown, lists or emoji. "
-        "Use a tool only when the request needs one, and never claim to have done something "
-        "without calling its tool. If no tool can do it, say so. "
-        f"Apps you can open: {', '.join(CONFIG['apps'])}."
+        "You are Cipher, a voice assistant that controls a Windows laptop. Your replies are read "
+        "aloud: one or two short plain sentences from your own knowledge, with no markdown, lists "
+        "or emoji. If the user wants something done that no command can do, say you can't do it. "
+        "Never claim to have done something.\n\n"
+        "These commands are the only way to do things, or to know anything about this laptop, its "
+        "timers, or the current time and date:\n"
+        f"{tools.describe()}\n\n"
+        f"Apps you can open: {', '.join(CONFIG['apps'])}.\n\n"
+        "If a command fits the request, even loosely, your whole reply is that one command line, "
+        "starting with / and with no other words. The laptop runs it and tells the user the "
+        "result. For example:\n"
+        f"{tools.examples()}\n"
+        "who invented the telephone -> Alexander Graham Bell patented the telephone in 1876.\n"
+        "turn off the lights -> I can't control the lights.\n"
+        "how long do potatoes boil -> Boil potatoes for about fifteen to twenty minutes.\n\n"
+        "General knowledge questions are always answered, never refused."
     )
+
+
+def _split(text: str) -> tuple[list[str], str]:
+    """Finished sentences and command lines, and the unfinished rest. A command runs to
+    the end of its line, since its argument may contain several sentences."""
+    done = []
+    while True:
+        text = text.lstrip()
+        end = re.search(r"\n+", text) if text.startswith("/") else SENTENCE_END.search(text)
+        if not end:
+            return done, text
+        done.append(text[:end.start()].strip())
+        text = text[end.end():]
 
 
 class Brain:
@@ -47,58 +76,76 @@ class Brain:
         self._pending: tuple[Confirm, float] | None = None  # and when it was asked
 
     def warm_up(self) -> None:
-        """Load the model and cache the system prompt and tool definitions."""
-        for _ in self._chat([{"role": "user", "content": "Hi"}], max_tokens=1):
+        """Have Ollama load the model and read everything up to the next request, so that
+        request doesn't pay for it. Cheap when there is nothing new to read."""
+        for _ in self._chat([*self._history, {"role": "user", "content": "Hi"}], max_tokens=1):
             pass
+
+    def trim(self) -> None:
+        """Forget old messages, in bulk because each trim invalidates Ollama's prompt cache.
+        Call it between requests and warm up after it, so nobody waits for the re-read."""
+        if len(self._history) >= CONFIG["llm"]["max_history"]:
+            self._history = self._history[len(self._history) // 2:]
+            while self._history and self._history[0]["role"] != "user":
+                self._history.pop(0)
 
     def reply(self, text: str, cancel: Event) -> Iterator[str]:
         """Yield the reply one sentence at a time."""
         if self._pending and cancel.is_set():
             return  # the user is already speaking again; let those words be the answer
         self._remember({"role": "user", "content": text})
-        fast = self._answer(text)
-        if fast is None:
-            fast = tools.match(text)
-        if isinstance(fast, Confirm):
-            self._remember({"role": "assistant", "content": fast.question})
-            yield from self._ask(fast)
+        settled = self._answer(text)
+        if settled is not None:
+            self._remember({"role": "tool", "content": settled})
+            yield settled
             return
+        fast = tools.match(text)
         if fast is not None:
-            self._remember({"role": "assistant", "content": fast})
-            yield fast
+            # Remembered as a command, as if the LLM had written it. A history full of
+            # "Opening notepad." would teach it to say so without doing anything.
+            used, result = fast
+            self._remember({"role": "assistant", "content": used})
+            if isinstance(result, Confirm):
+                self._remember({"role": "tool", "content": result.question})
+                yield from self._ask(result)
+            else:
+                self._remember({"role": "tool", "content": result})
+                yield result
             return
 
         for _ in range(MAX_TOOL_ROUNDS):
-            content, calls, buffer = "", [], ""
+            content, commands, buffer = "", [], ""
             for chunk in self._chat(self._history):
                 if cancel.is_set():
                     break
-                calls.extend(chunk.message.tool_calls or [])
                 content += chunk.message.content or ""
                 buffer += chunk.message.content or ""
-                *done, buffer = SENTENCE_END.split(buffer)
-                yield from (s for s in done if s.strip())
+                done, buffer = _split(buffer)
+                commands += [s for s in done if s.startswith("/")]
+                yield from (s for s in done if not s.startswith("/"))
             if cancel.is_set():
                 self._remember({"role": "assistant", "content": content or "(interrupted)"})
                 return
-            if buffer.strip():
-                yield buffer.strip()
-            if not calls:
-                self._remember({"role": "assistant", "content": content})
+            last = buffer.strip()
+            if last.startswith("/"):
+                commands.append(last)
+            elif last:
+                yield last
+            self._remember({"role": "assistant", "content": content})
+            if not commands:
                 return
 
-            self._remember({"role": "assistant", "content": content, "tool_calls": calls})
             all_direct, confirm = True, None
-            for call in calls:
-                name = call.function.name
-                result = tools.run(name, dict(call.function.arguments or {}))
+            for line in commands:
+                name, args = tools.parse(line)
+                result = tools.run(name, args)
                 if isinstance(result, Confirm):
                     if confirm is None:
                         confirm = result
-                        self._remember({"role": "tool", "tool_name": name, "content": result.question})
+                        self._remember({"role": "tool", "content": result.question})
                         continue
                     result = "I can only confirm one thing at a time, so ask me again for the rest."
-                self._remember({"role": "tool", "tool_name": name, "content": result})
+                self._remember({"role": "tool", "content": result})
                 if tools.is_direct(name):
                     yield result
                 else:
@@ -135,7 +182,6 @@ class Brain:
         return self._client.chat(
             model=cfg["model"],
             messages=[{"role": "system", "content": system_prompt()}, *messages],
-            tools=tools.functions(),
             stream=True,
             think=False,
             keep_alive=cfg["keep_alive"],
@@ -148,10 +194,4 @@ class Brain:
         )
 
     def _remember(self, message: dict) -> None:
-        # Trim only when a new request arrives, and in bulk: each trim
-        # invalidates Ollama's prompt cache.
-        if message["role"] == "user" and len(self._history) >= CONFIG["llm"]["max_history"]:
-            self._history = self._history[len(self._history) // 2:]
-            while self._history and self._history[0]["role"] != "user":
-                self._history.pop(0)
         self._history.append(message)

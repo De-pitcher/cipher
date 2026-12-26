@@ -3,6 +3,7 @@ import pytest
 from cipher import tools
 from cipher.numbers import parse_level
 from cipher.tools import ToolError, brightness, volume
+from test_cipher import result_of
 
 
 class FakeSpeakers:
@@ -57,22 +58,22 @@ def test_parse_level(change, level):
 @pytest.mark.parametrize("text, level", [
     ("Set the volume to 40%.", 40), ("turn the volume down to thirty percent", 30), ("Volume 25", 25),
     ("Turn up the volume.", 60), ("turn the volume down", 40), ("Turn the volume up by 20.", 70),
-    ("volume down", 40), ("set volume to max", 100),
+    ("volume down", 40), ("Make it a bit louder", 60), ("quieter", 40), ("set volume to max", 100),
 ])
 def test_fast_path_volume(speakers, text, level):
-    assert tools.match(text) == f"Volume at {level} percent."
+    assert result_of(text) == f"Volume at {level} percent."
     assert round(speakers.level * 100) == level
 
 
 def test_mute(speakers):
-    assert tools.match("Mute.") == "Muted." and speakers.muted
-    assert tools.match("What's the volume?") == "The volume is muted."
-    tools.match("turn down the volume")
+    assert result_of("Mute.") == "Muted." and speakers.muted
+    assert result_of("What's the volume?") == "The volume is muted."
+    result_of("turn down the volume")
     assert speakers.muted
-    tools.match("turn up the volume")
+    result_of("turn up the volume")
     assert not speakers.muted
-    tools.match("mute the sound")
-    assert tools.match("unmute") == "Unmuted, at 50 percent." and not speakers.muted
+    result_of("mute the sound")
+    assert result_of("unmute") == "Unmuted, at 50 percent." and not speakers.muted
 
 
 @pytest.mark.parametrize("text, level", [
@@ -80,19 +81,19 @@ def test_mute(speakers):
     ("turn the brightness up by twenty", 70), ("brightness 0", brightness.LOWEST),
 ])
 def test_fast_path_brightness(screen, text, level):
-    assert tools.match(text) == f"Brightness at {level} percent."
+    assert result_of(text) == f"Brightness at {level} percent."
     assert screen.level == level
 
 
 def test_checking_changes_nothing(speakers, screen):
-    assert tools.match("what's the volume") == "The volume is at 50 percent."
-    assert tools.match("What is the brightness?") == "The brightness is at 50 percent."
+    assert result_of("what's the volume") == "The volume is at 50 percent."
+    assert result_of("What is the brightness?") == "The brightness is at 50 percent."
     assert (speakers.level, screen.level) == (0.5, 50)
 
 
 @pytest.mark.parametrize("text", ["set the volume to 400", "set the brightness to cosy", "volume of a sphere"])
 def test_unclear_levels_go_to_the_llm(speakers, screen, text):
-    assert tools.match(text) is None
+    assert result_of(text) is None
     assert (speakers.level, screen.level) == (0.5, 50)
 
 
