@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-26
+
 ### Fixed
 
 - After a few quick commands, the LLM would say it had opened an app or set a timer without doing
@@ -51,6 +53,7 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Text mode (`--text`) and silent mode (`--mute`).
 - Setup script, and speech and LLM benchmarks.
 
-[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/De-pitcher/cipher/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/De-pitcher/cipher/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/De-pitcher/cipher/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/De-pitcher/cipher/releases/tag/v0.1.0
