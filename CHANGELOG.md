@@ -5,6 +5,53 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Terminal sessions, interactive agents and latency
+
+- PowerShell and coding agents share one terminal registry. Ask for live counts and the
+  last terminal. Confirmed closes recheck the processes and retain failed closures for retry.
+- Initialize Claude without dictating a task, including at an idle, unchanged PowerShell
+  prompt opened by Cipher. A failed task and an exited process have separate statuses.
+- Correct a pending launch, ask about the current shell or say "no task yet" during dictation.
+- Ask for a count of projects in the parent folder or hear an indexed project's description.
+  MiniLM can supplement keyword matches with a local semantic suggestion.
+- Warm Qwen in the background, skip unused speech timestamps and prepare short transcriptions
+  during pauses. Added a synthetic speech latency benchmark.
+
+### Project discovery and search
+
+- Cipher discovers Git repositories and projects with common manifests under workspace roots.
+  Spoken lists group nested packages and apps under their parent. Individual members remain searchable.
+- A local SQLite inventory refreshes in the background, watches for Windows file changes and
+  reuses unchanged metadata. Configure exclusions, depth and optional editor or agent sources.
+- Find projects by role, framework, language or keywords, and look for projects related to
+  the current one. Repeated confirmed choices can change the order of suggestions.
+- Inspect or clear the cache with `--inventory` and search it with `--find`. Added a filesystem
+  benchmark and tests for discovery, privacy, refreshes and conversational selection.
+
+### Conversation and project context
+
+- Cipher validates one structured intent at a time. Only a person can supply an agent task
+  or confirm an action. Inferred changes to device settings and timers get a read-back.
+- Refer to the current project, a previous project, yesterday's projects or another running
+  agent. Say "switch project to shop" during a launch to correct the target.
+- Say "remember this project as storefront" to save a local nickname after confirmation.
+- Added generated conversation tests and updated the local model benchmark for structured output.
+
+### Fixed
+
+- When several projects sound alike, Cipher remembers the choices and your original
+  request. You can answer with a qualifier or number. Dots in spoken initials no longer
+  split a project name into a name and an unintended agent task.
+- "Start Agent Claude" asks for a project. "Start Claude on it" can use the single
+  project open in Cipher's terminals. Common mishearings of Claude work in these requests.
+- Asking "what can you do?" gets a short spoken answer. Cipher rejects command lists,
+  mixed prose and commands, and incomplete command templates before acting.
+- When the model selects a project, Cipher asks you to dictate the task. Only your words
+  go into the task read-back.
+- Confirmations such as "yeah, close" and "yes, stop it" must match the pending action.
+- When Cipher detects multiple requests, it asks for one at a time. A dictated coding task
+  can still contain multiple steps.
+
 ### Added
 
 - Cipher starts turning long speech into text while you are still talking, so there is less to wait

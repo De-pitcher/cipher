@@ -35,7 +35,7 @@ class Recorder:
             callback=lambda data, *_: chunks.append(data[:, 0].copy()),
         )
         self._stream.start()
-        return lambda: np.concatenate(chunks) if chunks else np.empty(0, np.float32)
+        return lambda: np.concatenate(chunks.copy()) if chunks else np.empty(0, np.float32)
 
     def stop(self) -> np.ndarray | None:
         """Return the recording, or None if it was too short to be speech."""
@@ -52,8 +52,11 @@ class Recording:
     """What the user is saying. Each stretch between pauses is transcribed while they go on,
     so after a long task only the last stretch is left to wait for."""
 
-    def __init__(self, transcribe: Callable[[np.ndarray], str], so_far: Callable[[], np.ndarray], live: bool):
+    def __init__(self, transcribe: Callable[[np.ndarray], str], so_far: Callable[[], np.ndarray], live: bool,
+                 span=None, decode=None):
         self._transcribe, self._so_far, self._live = transcribe, so_far, live
+        self._span, self._decode = span, decode
+        self.preview_used = False
         self._ended, self._audio, self._text, self._error = Event(), None, "", None
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
@@ -71,15 +74,44 @@ class Recording:
 
     def _run(self) -> None:
         try:
-            pieces, done = [], 0
-            while not self._ended.wait(POLL):
-                cut = pause(self._so_far()[done:]) if self._live else 0
+            pieces, done, draft = [], 0, None
+            interval = 0.08 if self._span else POLL
+            last_checked = 0
+            while not self._ended.wait(interval):
+                if not self._live:
+                    continue
+                audio = self._so_far()[done:]
+                # Bound the cost of scanning a long unbroken dictation.
+                if self._span and len(audio) >= MIN_PIECE * SAMPLE_RATE:
+                    if len(audio) - last_checked < POLL * SAMPLE_RATE:
+                        continue
+                    last_checked = len(audio)
+                cut = pause(audio)
                 if cut:
-                    pieces.append(self._transcribe(self._so_far()[done:done + cut]))
+                    pieces.append(self._transcribe(audio[:cut]))
                     done += cut
+                    draft = None
+                    last_checked = 0
+                elif self._span and MIN_SECONDS * SAMPLE_RATE < len(audio) < MIN_PIECE * SAMPLE_RATE:
+                    # Only speculate on a quiet tail. Never hand a partial
+                    # transcript to the assistant or execute before release.
+                    tail = audio[-SAMPLE_RATE // 8:]
+                    if np.mean(tail * tail) > max(.000025, .04 * np.mean(audio * audio)):
+                        continue
+                    if draft and not np.any(tail):
+                        continue
+                    span = self._span(audio)
+                    if span and span[1] < len(audio) and (not draft or draft[0] != span):
+                        draft = span, self._decode(audio[slice(*span)])
             if self._audio is not None and len(self._audio) > done:
-                pieces.append(self._transcribe(self._audio[done:]))
-            self._text = spelling.fix(" ".join(p for p in pieces if p), ["Cipher", *CONFIG["stt"]["words"]])
+                audio = self._audio[done:]
+                if draft and self._span(audio) == draft[0]:
+                    pieces.append(draft[1])
+                    self.preview_used = True
+                else:
+                    pieces.append(self._transcribe(audio))
+            if self._audio is not None:
+                self._text = spelling.fix(" ".join(p for p in pieces if p), ["Cipher", *CONFIG["stt"]["words"]])
         except Exception as e:
             self._error = e
 
@@ -105,7 +137,12 @@ class Ears:
         self._recording: Recording | None = None
 
     def start(self) -> None:
-        self._recording = Recording(self._transcribe, self._recorder.start(), self._engine.live)
+        span = getattr(self._engine, "span", None) if CONFIG["stt"].get("preview", True) else None
+        self._recording = Recording(self._transcribe, self._recorder.start(), self._engine.live, span, self._decode)
+
+    def _decode(self, audio):
+        with self._lock:
+            return self._engine._run(np.ascontiguousarray(audio))
 
     def stop(self) -> Recording | None:
         """The finished recording, or None if it was too short to be speech."""

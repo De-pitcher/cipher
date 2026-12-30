@@ -25,6 +25,8 @@ def test_finds_nested_repositories_but_nothing_inside_them(repos):
     (root / "plain folder").mkdir()
     (root / "worktree").mkdir()
     (root / "worktree" / ".git").write_text("gitdir: elsewhere")
+    assert sorted(p.path.name for p in projects.known()) == ["deep", "one", "two"]
+    CONFIG["projects"]["max_depth"] = 3
     assert sorted(p.path.name for p in projects.known()) == ["one", "two"]
 
 
@@ -82,8 +84,20 @@ def test_same_name_in_two_places_is_told_apart_by_the_parent(repos):
 
 def test_questions(repos):
     repos("Acme-Shop", "acme_shop", "acme-api", "acme-web", "acme-docs")
-    assert "sound like" in projects.which(projects.find("acme shop"))
-    assert projects.which(projects.find("acme")).startswith("4 projects fit that")
+    options = projects.distinguish(projects.find("acme shop"))
+    assert {p.name for p in options} == {"Acme dash Shop", "acme underscore shop"}
+    assert projects.which(projects.distinguish(projects.find("acme"))).startswith("5 projects fit that")
+
+
+def test_ambiguous_exact_name_keeps_related_projects_in_reach(repos):
+    repos("Acme-POS", "acme_pos", "Acme-POS-backend", "acme-post", "other-backend")
+    choices = projects.find("Acme P. O. S.")
+    assert {p.path.name for p in choices} == {"Acme-POS", "acme_pos", "Acme-POS-backend"}
+    options = projects.distinguish(choices)
+    for reply, folder in [("the back end", "Acme-POS-backend"), ("the one with the dash", "Acme-POS"),
+                          ("underscore", "acme_pos"), ("the second one", options[1].path.name)]:
+        index, = projects.refine(reply, choices, options)
+        assert options[index].path.name == folder
 
 
 def test_capitals_are_kept_only_for_short_words(repos):

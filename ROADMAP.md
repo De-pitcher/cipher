@@ -11,6 +11,63 @@ picks one action; established agents and Windows itself carry it out.
 
 Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets, not promises.
 
+## 0.3.1 - Voice reliability
+
+- [x] Transcribe while listening, improve technical vocabulary and handle common mishearings
+- [x] Read back the project and dictated task, reject multiple commands and require clear approval
+- [ ] Verify with a fresh microphone session and a real coding task
+
+## 0.3.2 - Conversation and project context
+
+- [x] Route recognized commands and model proposals through the same intent validation
+- [x] Keep the original request through project selection, corrections and task dictation
+- [x] Resolve references using project names, active sessions and recent activity
+- [x] Save user-confirmed nicknames locally and recheck their targets
+- [x] Benchmark the local model separately from generated multi-turn conversations
+- [ ] Evaluate live response time and remaining model errors before release
+
+## 0.3.3 - Project discovery
+
+- [x] Discover Git and manifest-based projects under configured roots, with depth limits and exclusions
+- [x] Group workspace members, keep them searchable and support optional editor and agent workspace records
+- [x] Persist a local index, monitor Windows changes and refresh metadata only for changed entries
+- [x] Inspect, refresh and clear the inventory from the command line
+- [x] Benchmark discovery and lookup on a temporary filesystem with 1,000 projects
+- [ ] Verify optional sources with live editor workspaces and a mounted WSL folder
+
+## 0.3.4 - Project selection
+
+- [x] Search package names, README keywords, languages, frameworks and project roles locally
+- [x] Infer related projects from workspace membership, dependencies, Git origins and names
+- [x] Give the local model a shortlist with role and technology hints for ambiguous descriptions
+- [x] Reorder suggestions using repeated confirmed choices and keep alternatives available
+- [ ] Evaluate descriptions spoken into a microphone and compare retrieval with local embeddings
+      when an embedding model is available
+
+## 0.3.5 - Terminal ownership
+
+- [x] Track shells and agent terminals together, including failed tasks with live processes
+- [x] Verify closure, retain failed attempts and report session totals from observed state
+
+## 0.3.6 - Interactive sessions and corrections
+
+- [x] Support interactive Claude launches with no submitted task and explicit confirmation
+- [x] Reuse an idle, unchanged PowerShell prompt owned by Cipher
+- [x] Distinguish corrections, cancellations and terminal questions from dictated assignments
+- [ ] Verify real Claude interaction and permission prompts in the reused shell
+
+## 0.3.7 - Semantic project retrieval
+
+- [x] Add local MiniLM search, persistent vector reuse and lexical fallback
+- [x] Answer parent directory and project description questions from the inventory
+
+## 0.3.8 - Model selection and response time
+
+- [x] Separate direct operations, local semantic search and structured language model inference
+- [x] Check embedding capabilities, warm models in the background and preview short utterances
+- [x] Measure key-release latency using synthetic audio and compare the transcripts
+- [ ] Measure end-to-end latency and recognition quality in a fresh microphone session
+
 ## 0.4.0 - Agents that talk to each other
 
 > "Connect the agent in the app with the one in the backend, and have them agree on the login API."

@@ -6,7 +6,8 @@ from threading import Event
 
 from . import jobs
 from .brain import Brain
-from .config import CONFIG
+from .config import CONFIG, ROOT
+from .conversation import Conversation
 
 
 KEEP_WARM_SECONDS = 600  # must be shorter than keep_alive in config.toml
@@ -22,11 +23,11 @@ class Assistant:
         if use_mic:
             from .ears import Ears
             self.ears = Ears()
-        self.brain = Brain()
-        self.brain.warm_up()
+        self.brain = Brain(conversation=Conversation(ROOT / ".cipher" / "projects.sqlite3"))
         self._cancel = Event()  # belongs to the newest turn; set to interrupt it
         self._turn = threading.Lock()  # held while a request is being handled
         self._turn_done = Event()
+        self._turn_done.set()  # load Qwen in the background, never block direct commands
         self._listening = False  # True while the hotkey is held
         self._keys: queue.Queue = queue.Queue()
         self._recordings: queue.Queue = queue.Queue()
@@ -44,7 +45,7 @@ class Assistant:
         while True:
             self._turn_done.wait(KEEP_WARM_SECONDS)
             self._turn_done.clear()
-            while self.speaker and self.speaker.preparing():
+            while self._listening or self._turn.locked() or (self.speaker and self.speaker.preparing()):
                 time.sleep(0.05)  # speech first: both need the processor
             try:
                 self.brain.warm_up()

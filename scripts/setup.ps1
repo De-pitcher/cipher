@@ -35,5 +35,10 @@ Invoke-Checked { uv run python -c "from faster_whisper import download_model; fr
 
 $model = uv run python -c "from cipher.config import CONFIG; print(CONFIG['llm']['model'])"
 Invoke-Checked { ollama pull $model }
+$search = uv run python -c "from cipher.config import CONFIG; r = CONFIG['retrieval']; print(r['model'] if r['enabled'] else '')"
+if ($search) {
+    ollama pull $search
+    if ($LASTEXITCODE) { Write-Warning "Optional semantic search unavailable. Keyword search will still work." }
+}
 
 Write-Host "Done. Start with: uv run python main.py"
