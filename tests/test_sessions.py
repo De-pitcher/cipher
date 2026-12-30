@@ -180,3 +180,126 @@ def test_idle_shell_rejection_does_not_launch_a_fallback(session):
     assert "idle" in session("yes")
     assert not agents.running()
     assert resources.registry.running() == [shell]
+
+
+def test_spoken_regression_follows_the_target_through_an_interruption(session):
+    say = session
+    prompt = say("Open the project Cipher. Determine.")
+    assert "Cipher" in prompt and "terminal?" in prompt
+    assert not resources.registry.running()
+    assert "Opening" in say("Open it in the terminal.")
+    shell, = resources.registry.running()
+    shell.process.start_agent = lambda *_: Process()
+    assert "existing terminal" in say("Initialize Claude in it.")
+    assert "Starting Claude" in say("Yes, without a task.")
+    assert agents.running()[0].task == ""
+    assert "keep PowerShell" in say("Exist Claude without closing the terminal.")
+    assert "Close Claude" in say("Close the terminal where Claude is in.")
+    assert say("Yeah.") == "Closed."
+    assert not resources.registry.running() and not agents.running()
+    assert resources.registry.total == 1
+    assert "don't have" in say("Close terminal. Which Claude is in? Close the terminal. Close the damn fucking terminal.")
+    assert "don't have" in say("Close all the terminals that you've opened.")
+    assert "None" in say("How many terminals is open?")
+    assert say("Hello.") == "Hello!"
+
+
+@pytest.mark.parametrize("pending", ["Start Claude", "Start Claude in Orbit", "Start Claude in Cipher",
+                                     "Initialize Claude in it", "Open a terminal"])
+@pytest.mark.parametrize(("new_turn", "expected"), [
+    ("Close the terminal.", "Close the terminal"),
+    ("Close all the terminals that you've opened.", "Close the terminal"),
+    ("How many terminals is open?", "1 terminal"),
+    ("What is Claude doing?", "No agents"),
+    ("Hello.", "Hello!"),
+    ("What can you do?", "timers"),
+    ("Close the terminal where Claude is in.", "don't have any agent terminals"),
+    ("Exit Claude from the current terminal.", "No agents"),
+])
+def test_new_request_supersedes_pending(session, pending, new_turn, expected):
+    session("Open Cipher in a terminal")
+    session(pending)
+    assert expected in session(new_turn)
+    session("yes")
+    assert not agents.running()
+    assert resources.registry.total == 1
+
+
+@pytest.mark.parametrize("verb", ["Exit", "Exist", "Stop", "Quit"])
+def test_constrained_stop_preserves_shell(session, verb):
+    session("Open a terminal in Cipher")
+    host, = resources.registry.running()
+    host.process.start_agent = lambda *_: Process()
+    session("Initialize Claude in it")
+    session("Yeah, without a task")
+    assert "keep PowerShell" in session(f"{verb} Claude without closing the terminal")
+    assert "still open" in session("Yes")
+    assert not agents.running() and resources.registry.shells() == [host] and host.live
+
+
+def test_no_implicit_stop_if_terminal_cannot_survive(session):
+    session("Initialize Claude in Cipher")
+    session("Yes")
+    assert "didn't stop" in session("Exit Claude from the current terminal")
+    session("Yes")
+    assert len(agents.running()) == 1
+
+
+def test_action_cannot_treat_constrained_yes_as_approval_of_an_assignment(session):
+    session("Start Claude in Cipher to run tests")
+    assert "without a task?" in session("Yes, without a task.")
+    assert not agents.running()
+    session("Yes")
+    assert agents.running()[0].task == ""
+
+
+def test_referenced_description_is_separate_from_last_open(session):
+    session("Open a terminal in Cipher")
+    session("What do you know about Orbit?")
+    assert "in Orbit" in session("Open it in the terminal.")
+
+
+def test_repeated_close_never_delegates_to_an_agent(session):
+    session("Open Cipher in a terminal")
+    session("Start Claude in Cipher")
+    message = session("Close terminal. Which Claude is in? Close the terminal. Close the damn fucking terminal.")
+    assert "don't have any agent terminals" in message
+    assert not agents.running() and len(resources.registry.running()) == 1
+
+
+def test_deliberate_literal_task_preserves_command_words(session):
+    session("Start Claude in Orbit")
+    assert "literal task" in session("Open a terminal in Cipher")
+    assert not resources.registry.running()
+    words = "Close the terminal where Claude is in."
+    assert words in session("Literal task, " + words)
+    assert not agents.running()
+    session("Yes")
+    assert agents.running()[0].task == words
+
+
+def test_agent_replacement_invalidates_a_preserve_shell_approval(session):
+    session("Open a terminal in Cipher")
+    host, = resources.registry.running()
+    host.process.start_agent = lambda *_: Process()
+    session("Initialize Claude in it")
+    session("Yes")
+    session("Exit Claude from the current terminal")
+    host.revision += 1
+    assert "changed" in session("Yes")
+    assert host.live and agents.running()
+
+
+def test_cancel_during_assignment_does_not_start_work(session):
+    session("Start Claude in Cipher")
+    assert "won't" in session("Forget it, don't do anything.")
+    assert "nothing waiting" in session("Yes")
+    assert not agents.running()
+
+
+def test_stop_request_can_be_refused_in_context(session):
+    session("Open a terminal in Cipher")
+    session("Close the terminal")
+    assert "won't" in session("No, leave that window alone.")
+    assert "nothing waiting" in session("Yes")
+    assert len(resources.registry.running()) == 1

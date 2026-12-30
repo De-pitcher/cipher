@@ -132,11 +132,12 @@ def _request_task(chosen: Project, task: str, program: str, session) -> Question
 
 def _confirm(project: Project, task: str, session, terminal=None) -> Confirm:
     task = task.strip()
+    state = terminal.snapshot() if terminal else None
 
     def start() -> str:
         if session and not projects.available(project.path):
             return "That project is no longer available."
-        if terminal and terminal not in resources.registry.shells():
+        if terminal and (terminal not in resources.registry.shells() or terminal.snapshot() != state):
             return "That terminal is no longer available. Please ask again."
         try:
             if terminal and hasattr(terminal.process, "start_agent"):
@@ -162,7 +163,7 @@ def _confirm(project: Project, task: str, session, terminal=None) -> Confirm:
             location = ("in the existing terminal" if hasattr(terminal.process, "start_agent")
                         else "in a new terminal because I can't reuse that shell")
         return Confirm(f"Open Claude for {project.name} {location}, without a task?", start,
-                       verb="start", project=project.name, target=project)
+                       verb="start", qualifier=NO_TASK, project=project.name, target=project)
     end = "" if task[-1:] in ".!?" else "."
     return Confirm(f"The task for {project.name} is: {task}{end} Shall I start?", start,
                    verb="start", project=project.name, target=project)
@@ -221,8 +222,24 @@ def _status(agent: agents.Agent) -> str:
     return f"{agent.name} is {agent.doing or 'thinking'}. It has been working for {ago}."
 
 
+KEEP_SHELL = (r"(?:(?:without|but (?:do not|don't)) (?:clos(?:e|ing)|shut(?:ting)?(?: down)?|exiting) "
+              r"(?:the |this |that |my )?(?:terminal|shell|window|console)|"
+              r"(?:(?:and|but) )?(?:keep|leave) (?:the |this |that |my )?(?:terminal|shell|window|console) open)")
+STOP_IN_SHELL = (rf"(?:stop|quit|exit|end|close|shut down) (?:{AGENT}|it) "
+                 rf"(?:(?:from|in) {SHELL}(?: {KEEP_SHELL})?|{KEEP_SHELL})")
+
+
+@tool(patterns=[rf"(?P<request>{STOP_IN_SHELL})"], dictated=("request",))
+def stop_in_shell(request: str, *, _session=None) -> str | Question:
+    """Stop an agent only when a separate parent shell can survive."""
+    if _session:
+        _session.last_topic = "terminal"
+    return _stop(None, keep_shell=True)
+
+
 @tool(patterns=[
     r"(?:stop|cancel|end|close) (?:the )?(?P<project>other) agent",
+    rf"(?:exit|quit|shut down) {AGENT}",
     r"(?:stop|cancel|kill|end|close|call off) (?:it|claude|the agent|my agent|that agent)",
     r"(?:stop|stops|stopped)(?: the)? agents?",
     r"(?:stop|cancel|kill|end|close|call off) (?:the |my )?agent (?:in|and|on) (?:the |my )?(?P<project>.+?)(?: project)?",
@@ -240,7 +257,7 @@ def stop_agent(project: str = "", *, _session=None) -> str | Question:
     return _stop(None, every)
 
 
-def _stop(project: Project | None, every: bool = False) -> str | Question:
+def _stop(project: Project | None, every: bool = False, *, keep_shell=False) -> str | Question:
     chosen = _running(project)
     if not chosen:
         return _none(project)
@@ -248,18 +265,40 @@ def _stop(project: Project | None, every: bool = False) -> str | Question:
         options = projects.distinguish([a.project for a in chosen])
         return Choice(projects.which(options), tuple(p.name for p in options),
                       lambda words: projects.refine(words, [a.project for a in chosen], options),
-                      lambda i: _confirm_stop([chosen[i]]),
-                      Ask("Which agent should I stop?", lambda words: stop_agent(words)))
-    return _confirm_stop(chosen)
+                      lambda i: _confirm_stop([chosen[i]], keep_shell=keep_shell),
+                      Ask("Which agent should I stop?", lambda words: _in_running(
+                          words, lambda p: _stop(p, keep_shell=keep_shell), None), slot="project"))
+    return _confirm_stop(chosen, keep_shell=keep_shell)
 
 
-def _confirm_stop(chosen: list[agents.Agent]) -> Confirm:
+def _confirm_stop(chosen: list[agents.Agent], *, keep_shell=False) -> str | Confirm:
+    processes = tuple(a.process for a in chosen)
+    host = None
+    if keep_shell:
+        agent, = chosen
+        host = next((t for t in resources.registry.running()
+                     if t.agent is agent and t.process is not agent.process), None)
+        if not host:
+            return "I can't verify a separate shell would stay open. I didn't stop anything."
+        snapshot = host.snapshot()
 
     def stop() -> str:
-        if any(agent not in agents.running() for agent in chosen):
+        current = agents.running()
+        if any(a not in current or a.process is not p for a, p in zip(chosen, processes)):
             return "The running agents changed. Please ask again."
+        if host and (host not in resources.registry.running() or host.snapshot() != snapshot or host.agent is not chosen[0]
+                     or host.process is chosen[0].process):
+            return "The terminal changed. I didn't stop anything."
         stopped = [agents.stop(agent) for agent in chosen]
-        return "Stopped." if all(stopped) else "I couldn't stop it. Please close its window."
+        if not all(stopped):
+            return "I couldn't verify that the agent stopped."
+        if host:
+            if host in resources.registry.shells():
+                return f"Stopped {chosen[0].name}. PowerShell is still open."
+            return "The agent stopped. I couldn't verify that PowerShell stayed open."
+        return "Stopped."
 
     who = chosen[0].name if len(chosen) == 1 else f"all {len(chosen)} agents"
+    if host:
+        return Confirm(f"Stop {who} and keep PowerShell open?", stop, verb="stop")
     return Confirm(f"Stop {who}? Changes already made will stay.", stop, verb="stop")

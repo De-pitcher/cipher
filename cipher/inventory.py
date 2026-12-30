@@ -11,7 +11,8 @@ from pathlib import Path
 
 from . import discovery, metadata, projects
 
-VERSION = 2
+VERSION = 4
+LEGACY_FIELDS = {"languages", "frameworks", "roles", "keywords", "package", "origin", "dependencies"}
 
 
 @dataclass(frozen=True)
@@ -44,7 +45,7 @@ class Inventory:
         records = {}
         with closing(sqlite3.connect(db)) as conn, conn:
             conn.execute("CREATE TABLE IF NOT EXISTS embeddings(path TEXT PRIMARY KEY, stamp TEXT, vector BLOB)")
-            if not self.indexer:
+            if not settings.get("metadata", True) or (retrieval is not None and not self.indexer):
                 conn.execute("DELETE FROM embeddings")
             conn.execute("""CREATE TABLE IF NOT EXISTS inventory(
                 path TEXT PRIMARY KEY, root TEXT, source TEXT, marker TEXT, stamp TEXT,
@@ -53,10 +54,16 @@ class Inventory:
                 path, root = Path(row[0]), Path(row[1])
                 if locations.get(root) != row[2] or not discovery.allowed(path, root, settings):
                     continue
-                if not row[4].startswith(f"{VERSION}:{settings.get('metadata', True)}:"):
+                # Preserve search terms across upgrades, including mixed snapshots
+                # while an older instance still updates individual rows. Retaining
+                # the old stamp forces a full profile rebuild on the next refresh.
+                version, _, rest = row[4].partition(":")
+                if version not in {"2", "3", str(VERSION)} or not rest.startswith(f"{settings.get('metadata', True)}:"):
                     continue
                 try:
                     fields = json.loads(row[7])
+                    if version != str(VERSION):
+                        fields = {k: v for k, v in fields.items() if k in LEGACY_FIELDS}
                     info = metadata.Metadata(**{k: tuple(v) if isinstance(v, list) else v for k, v in fields.items()})
                     records[path] = Record(root, *row[2:7], info)
                 except (ValueError, TypeError, AttributeError):

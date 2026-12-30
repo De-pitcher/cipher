@@ -14,6 +14,11 @@ class Terminal:
     project: Project
     process: object
     agent: "Agent | None" = None
+    server: object | None = None
+    revision: int = 0
+
+    def snapshot(self):
+        return (self.revision, self.process, self.agent, self.server)
 
     @property
     def live(self):
@@ -23,6 +28,8 @@ class Terminal:
     def label(self):
         if self.agent and self.agent.process.poll() is None:
             return self.agent.name
+        if self.server:
+            return f"server in {self.project.name}"
         return f"PowerShell in {self.project.name}"
 
     def close(self) -> bool:
@@ -32,6 +39,8 @@ class Terminal:
         if self.agent and self.agent.process is self.process:
             return agents.stop(self.agent)
         if self.agent and self.agent.process.poll() is None and not agents.stop(self.agent):
+            return False
+        if self.server and not self.server.stop():
             return False
         return console.end(self.process) and not self.live
 
@@ -55,13 +64,22 @@ class Registry:
         for entry in self._live:
             if entry.agent and entry.agent.process.poll() is not None:
                 entry.agent = None
+                entry.revision += 1
             elif entry.agent and not entry.live:
                 entry.process = entry.agent.process
+                entry.revision += 1
+            if entry.server and not entry.server.live:
+                entry.server = None
+                entry.revision += 1
+            elif entry.server and not entry.live:
+                # Keep a surviving child stoppable without advertising an idle shell.
+                entry.process = entry.server.process
+                entry.revision += 1
         self._live = [entry for entry in self._live if entry.live]
         return list(self._live)
 
     def shells(self):
-        return [entry for entry in self.running() if not entry.agent]
+        return [entry for entry in self.running() if not entry.agent and not entry.server]
 
     def status(self, detail="live"):
         live = self.running()

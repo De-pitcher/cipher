@@ -116,6 +116,7 @@ def start(project: Project, task: str, terminal=None) -> Agent:
         if terminal:
             agent.process = terminal.process.start_agent(command, env, project.path)
             terminal.agent = agent
+            terminal.revision += 1
         else:
             agent.process = console.start(command, project.path, env)
             resources.registry.track(project, agent.process, agent)

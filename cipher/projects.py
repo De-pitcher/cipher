@@ -80,6 +80,8 @@ class Catalog(list):
         self.topics = defaultdict(set)
         self.attributes = defaultdict(set)
         self.links = defaultdict(set)
+        self.dependents = defaultdict(set)
+        self.variants = {}
         self.parts = {}
         packages, groups = defaultdict(set), defaultdict(set)
         for p in self:
@@ -98,27 +100,44 @@ class Catalog(list):
                 packages[info.package].add(path)
             if info.origin:
                 groups["origin", info.origin].add(path)
+            if info.container:
+                groups["container", info.container].add(path)
+                if info.fingerprint:
+                    groups[info.container, info.fingerprint].add(path)
             if record.workspace:
                 groups["workspace", record.workspace].update((path, Path(record.workspace)))
             keywords = set(info.keywords) | set(info.roles)
             for attr in (*info.languages, *info.roles, *info.frameworks):
                 self.attributes[attr.lower()].add(path)
-            for field in (info.package, info.origin, *info.languages, *info.frameworks):
+            for field in (info.package, info.origin, info.purpose, info.kind, info.variant, *info.features,
+                          *info.languages, *info.frameworks):
                 keywords.update(metadata.terms(field))
+            for dep in info.dependencies:
+                self.attributes[dep].add(path)
             for word in keywords:
                 self.topics[word].add(path)
         self.groups = groups
         for path, record in records.items():
+            if path not in self.by_path:
+                continue
+            info = record.info
+            if info.container and info.fingerprint and info.variant == "compiled":
+                sources = [p for p in groups[info.container, info.fingerprint] if records[p].info.variant == "source"]
+                if len(sources) == 1:
+                    self.variants[path] = sources[0]
             for dep in record.info.dependencies:
                 for target in packages.get(dep, ()):
                     if target != path:
                         self.links[path].add(target)
                         self.links[target].add(path)
+                        self.dependents[target].add(path)
+        self.recent = [p for p in self.recent if p.path not in self.variants]
 
     def neighbors(self, path: Path) -> set[Path]:
         record = self.records[path]
         connected = set(self.links.get(path, ()))
-        for group in [("workspace", record.workspace or str(path)), ("origin", record.info.origin)]:
+        for group in [("workspace", record.workspace or str(path)), ("origin", record.info.origin),
+                      ("container", record.info.container)]:
             connected.update(self.groups.get(group, ()))
         return connected - {path}
 
@@ -151,13 +170,21 @@ class Catalog(list):
             return []
         return _alike(words, [(p, self.parts[p]) for p in self.shortlist(words)], GOOD)
 
-    def suggest(self, description: str, focus: Project | None = None) -> list[Project]:
+    def suggest(self, description: str, focus: Project | None = None, *, recent=()) -> list[Project]:
         """Augment descriptions with one independent candidate. Preserve exact names,
         explicit filters, family constraints and scoped relationship queries."""
+        if not focus and self.exact.get(_sound(description)):
+            return _unique([self.labels[p.path] for p in self.exact[_sound(description)]])
+        words = metadata.terms(description)
+        # A descriptive phrase can contain a word from an unrelated folder.
+        # Count independent pieces of evidence before applying name constraints.
+        if not focus and not RELATIVE.search(description) and len(words) >= 2 and (
+                re.search(r"\b(?:where|that|which|allows|lets|used for|to help)\b", description, re.I)
+                or (len(words) >= 3 and not words & self.tokens.keys())):
+            return self._description(description, words, recent)
         hits = self.search(description, focus)
         if focus or not self.semantic or RELATIVE.search(description):
             return hits
-        words = metadata.terms(description)
         if len(words) < 2 or words <= self.attributes.keys() or self.exact.get(_sound(description)):
             return hits
         best = self.semantic.best(description)
@@ -180,6 +207,36 @@ class Catalog(list):
         if len(hits) > 1 and coverage(best) > max(coverage(p.path) for p in hits[:2]):
             return _unique([self.labels[best], *hits])
         return _unique(hits[:2] + [self.labels[best]] + hits[2:])
+
+    def _description(self, text, words, recent):
+        """An isolated filename overlap is weak evidence in a spoken description."""
+        noise = {"where", "does", "what", "allows", "lets", "using", "any", "find", "projects", "can"}
+        words = (words - noise) | metadata.roles(words)
+        features = defaultdict(set)
+        for word in words:
+            for p in self.tokens.get(word, ()):
+                features[p.path].add(word)
+            for p in self.topics.get(word, set()) | self.attributes.get(word, set()):
+                features[p].add(word)
+        best = self.semantic.best(text) if self.semantic else None
+        if best in self.labels:
+            features.setdefault(best, set())
+        ranks = {}
+        for path, evidence in features.items():
+            info = self.records[path].info
+            penalty = 0
+            if (info.variant in {"compiled", "generated", "backup", "archived"} or "demo" in info.kind) and not (
+                    {"demo", "sample", "sdk", "compiled", "generated", "backup", "archived"} & words):
+                penalty = 1
+            score = len(evidence) + (1.5 if best == path else 0) - penalty
+            if score > 0:
+                ranks[path] = score
+        if not ranks:
+            return []
+        cutoff = max(ranks.values()) - .75
+        paths = sorted((p for p in ranks if ranks[p] >= cutoff),
+                       key=lambda p: (-ranks[p], p not in recent, -self.records[p].changed, p))
+        return [self.labels[p] for p in paths]
 
     def search(self, description: str, focus: Project | None = None, *,
                candidates: set[Path] | None = None) -> list[Project]:

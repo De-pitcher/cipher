@@ -2,6 +2,7 @@
 import fnmatch
 import json
 import os
+import re
 import stat
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,14 @@ MARKERS = {
     "build.gradle", "build.gradle.kts", "setup.py",
 }
 WORKSPACE_DIRS = {"packages", "apps", "services", "crates", "modules", "libs"}
+PROFILE_FILES = {"precompiledapp.config", "main.py", "__main__.py", "app.py", "main.go", "main.dart",
+                 "index.ts", "index.js", "server.js", "manage.py", "lib.rs", "main.rs", "makefile"}
+
+
+def documentation(name):
+    return bool(re.fullmatch(r"read[ _-]?me(?:[ _-]?first)?(?:\.(?:md|txt|rst))?", name)
+                or name in {"roadmap.md", "changelog.md", "contributing.md"}
+                or (name.endswith((".pdf", ".docx")) and any(w in name for w in ("guide", "manual", "protocol"))))
 
 
 def plain(path: Path, directory: bool) -> bool:
@@ -128,6 +137,9 @@ class Location:
     changed: float
     files: dict[str, str]
     workspace: str = ""
+    container: str = ""
+    shared: tuple[str, ...] = ()
+    structure: tuple[str, ...] = ()
 
 
 def discover(settings: dict, locations: dict[Path, str], stopping=lambda: False):
@@ -135,10 +147,10 @@ def discover(settings: dict, locations: dict[Path, str], stopping=lambda: False)
     depth = max(0, min(int(settings.get("max_depth", 8)), 64))
     seen = set()
 
-    def visit(path: Path, root: Path, source: str, left: int, workspace: str = ""):
+    def visit(path: Path, root: Path, source: str, left: int, workspace: str = "", bundle=None):
         if stopping() or excluded(path, settings) or not plain(path, True):
             return
-        files, subdirs, stamps = {}, {}, []
+        files, subdirs, stamps, structure = {}, {}, [], []
         git = False
         try:
             changed = path.stat().st_mtime
@@ -155,8 +167,9 @@ def discover(settings: dict, locations: dict[Path, str], stopping=lambda: False)
                         continue
                     if entry.is_dir(follow_symlinks=False):
                         subdirs[name] = entry.name
-                    elif marker(name) or name in {"readme.md", "readme.rst", "tsconfig.json",
-                                                  "pnpm-workspace.yaml", "go.work"}:
+                    elif marker(name) or name in {"tsconfig.json", "pnpm-workspace.yaml", "go.work"} or (
+                            settings.get("metadata", True) and (documentation(name) or name in PROFILE_FILES
+                            or name.endswith((".aspx", ".aspx.cs")))):
                         info = entry.stat(follow_symlinks=False)
                         if stat.S_ISREG(info.st_mode):
                             files[name] = entry.name
@@ -165,6 +178,13 @@ def discover(settings: dict, locations: dict[Path, str], stopping=lambda: False)
         except OSError:
             return
         primary = ".git" if git else next((files[n] for n in sorted(files) if marker(n)), "")
+        if settings.get("metadata", True):
+            structure = sorted(subdirs.keys() & {"src", "app_code", "tests", "docs", "examples", "pages", "lib", "app"})
+            docs = tuple(sorted(actual for n, actual in files.items() if documentation(n)))[:16]
+            if not primary:
+                category = re.search(r"(?:^|[^a-z])(?:sdk|demos?|examples?|samples?)(?:$|[^a-z])", path.name, re.I)
+                if docs or (category and path != root and not bundle):
+                    bundle = (str(path), docs, tuple(sorted(stamps)))
         if primary and path not in seen:
             seen.add(path)
             if git:
@@ -173,7 +193,10 @@ def discover(settings: dict, locations: dict[Path, str], stopping=lambda: False)
                     stamps.append(("origin", info.st_size, info.st_mtime_ns))
                 except OSError:
                     pass
-            yield Location(path, root, source, primary, repr(sorted(stamps)), changed, files, workspace)
+            container, shared, parent_stamp = bundle or ("", (), ())
+            stamp = repr((sorted(stamps), structure, container, parent_stamp))
+            yield Location(path, root, source, primary, stamp, changed, files, workspace,
+                           container, shared, tuple(structure))
         if left <= 0 or (source != "workspace" and path == root and not primary):
             return
         for name, actual in subdirs.items():
@@ -184,7 +207,7 @@ def discover(settings: dict, locations: dict[Path, str], stopping=lambda: False)
             if primary and source != "workspace" and name not in WORKSPACE_DIRS:
                 continue
             owner = str(path) if primary and name in WORKSPACE_DIRS else workspace
-            yield from visit(path / actual, root, source, left - 1, owner)
+            yield from visit(path / actual, root, source, left - 1, owner, bundle)
 
     for root, source in locations.items():
         if not any(excluded(p, settings) for p in root.parents):

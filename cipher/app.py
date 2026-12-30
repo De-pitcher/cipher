@@ -29,6 +29,7 @@ class Assistant:
         self._turn_done = Event()
         self._turn_done.set()  # load Qwen in the background, never block direct commands
         self._listening = False  # True while the hotkey is held
+        self.timings = False
         self._keys: queue.Queue = queue.Queue()
         self._recordings: queue.Queue = queue.Queue()
 
@@ -43,8 +44,10 @@ class Assistant:
     def _warm_loop(self) -> None:
         """Between requests, let the LLM read the last turn, and keep it loaded."""
         while True:
-            self._turn_done.wait(KEEP_WARM_SECONDS)
+            completed = self._turn_done.wait(KEEP_WARM_SECONDS)
             self._turn_done.clear()
+            if completed and getattr(self.brain, "route", "model") not in ("", "model") and self.brain.model_seconds == 0:
+                continue
             while self._listening or self._turn.locked() or (self.speaker and self.speaker.preparing()):
                 time.sleep(0.05)  # speech first: both need the processor
             try:
@@ -63,6 +66,9 @@ class Assistant:
                 self.speaker.say(sentence)
         if first is not None:
             print(f"        [first sentence {first:.1f}s, total {time.perf_counter() - start:.1f}s]")
+            if getattr(self, "timings", False):
+                print(f"        [{self.brain.route}, first reply {first*1000:.1f} ms, "
+                      f"language model {self.brain.model_seconds*1000:.1f} ms]")
 
     def _announce_loop(self) -> None:
         """Speak what background jobs have to say, once there is a quiet moment."""
@@ -114,11 +120,11 @@ class Assistant:
         try:
             while True:
                 try:
-                    recording, cancel = self._recordings.get(timeout=0.2)  # keeps Ctrl+C responsive
+                    recording, cancel, released = self._recordings.get(timeout=0.2)  # keeps Ctrl+C responsive
                 except queue.Empty:
                     continue
                 try:
-                    self._handle_speech(recording, cancel)
+                    self._handle_speech(recording, cancel, released)
                 except Exception as e:
                     print(f"[error] {e}")
                     if self.speaker:
@@ -133,31 +139,36 @@ class Assistant:
         self._cancel.set()
         if self.speaker:
             self.speaker.stop()
-        self._keys.put("down")
+        self._keys.put(("down", None))
 
     def _stop_listening(self) -> None:
         self._listening = False
-        self._keys.put("up")
+        self._keys.put(("up", time.perf_counter()))
 
     def _record_loop(self) -> None:
         while True:
             try:
-                if self._keys.get() == "down":
+                key, released = self._keys.get()
+                if key == "down":
                     self.ears.start()
                     print("Listening...")
                     continue
                 recording = self.ears.stop()
                 if recording is not None:
                     self._cancel = Event()
-                    self._recordings.put((recording, self._cancel))
+                    self._recordings.put((recording, self._cancel, released))
             except Exception as e:
                 print(f"[microphone error] {e}")
 
-    def _handle_speech(self, recording, cancel: Event) -> None:
+    def _handle_speech(self, recording, cancel: Event, released: float) -> None:
         start = time.perf_counter()
         text = recording.text()
+        ready = time.perf_counter()
         if not text:
             print("(heard nothing)")
             return
-        print(f"You: {text}   [transcribed in {time.perf_counter() - start:.1f}s]")
+        print(f"You: {text}   [transcribed in {ready - start:.1f}s]")
+        if self.timings:
+            print(f"        [release to text {(ready - released)*1000:.1f} ms, "
+                  f"preview {'reused' if recording.preview_used else 'unused'}]")
         self.handle(text, cancel)

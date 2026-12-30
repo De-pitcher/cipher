@@ -32,12 +32,18 @@ class Conversation:
     """
     def __init__(self, database: Path | None = None):
         self.pending: tuple[Question, float] | None = None
+        self.turn = 0
+        self.misses = 0
+        self.file_set = None
         self.intent: Intent | None = None
         self.focus: Project | None = None
         self.previous: Project | None = None
         self.current_words = ""
         self.last_topic = ""
         self.discussed: Project | None = None
+        self.subjects: tuple[Path, ...] = ()
+        self.comparison: tuple[Path, ...] = ()
+        self.search_results: tuple[Path, ...] = ()
         self.selection: tuple[str, Path] | None = None
         self.db = None
         try:
@@ -66,7 +72,10 @@ class Conversation:
         return sorted(candidates, key=lambda p: -counts.get(p.path, 0))
 
     def used(self, project: Project, *, confirmed: bool = False) -> None:
+        if self.file_set and self.file_set.project.path != project.path:
+            self.file_set = None
         self.discussed = project
+        self.subjects, self.comparison = (project.path,), ()
         if not self.focus or self.focus.path != project.path:
             self.previous, self.focus = self.focus, project
         if self.db:
@@ -80,6 +89,14 @@ class Conversation:
                             (self.selection[0], str(project.path)))
             except sqlite3.Error:
                 print("[memory] Could not save recent project.")
+
+    def recent_paths(self):
+        if self.db:
+            try:
+                return {Path(row[0]) for row in self.db.execute("SELECT DISTINCT path FROM recent")}
+            except sqlite3.Error:
+                pass
+        return set()
 
     def nickname(self, name: str, project: Project | None) -> str:
         if not self.db:

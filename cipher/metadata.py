@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .discovery import Location, json_object, read
+from . import profiles
 
 LANGUAGES = {"package.json": "JavaScript", "tsconfig.json": "TypeScript", "pyproject.toml": "Python",
              "setup.py": "Python", "cargo.toml": "Rust", "go.mod": "Go", "composer.json": "PHP",
@@ -38,9 +39,14 @@ def roles(words: set[str]) -> set[str]:
     return {role for role, hints in ROLES.items() if words & hints}
 
 
-def introduction(path: Path) -> str:
+def introduction(path: Path, filename="") -> str:
     """Short, filtered README prose for local retrieval and explicit project inquiries."""
-    raw = read(path / "README.md", 4096) or read(path / "README.rst", 4096)
+    raw = (read(path / filename, 4096) if filename else
+           read(path / "README.md", 4096) or read(path / "README.rst", 4096))
+    return _introduction(raw)
+
+
+def _introduction(raw: str) -> str:
     parts = []
     for line in raw.splitlines():
         if len(" ".join(parts)) >= 320:
@@ -83,6 +89,20 @@ class Metadata:
     package: str = ""
     origin: str = ""
     dependencies: tuple[str, ...] = ()
+    kind: str = "project"
+    variant: str = ""
+    container: str = ""
+    shared: tuple[str, ...] = ()
+    docs: tuple[str, ...] = ()
+    fingerprint: str = ""
+    evidence: tuple[str, ...] = ()
+    entrypoints: tuple[str, ...] = ()
+    scripts: tuple[str, ...] = ()
+    structure: tuple[str, ...] = ()
+    features: tuple[str, ...] = ()
+    confidence: str = "limited"
+    purpose: str = ""
+    purpose_source: str = ""
 
     @property
     def hint(self) -> str:
@@ -93,13 +113,18 @@ class Metadata:
 def extract(item: Location) -> Metadata:
     languages = {LANGUAGES[name] for name in item.files if name in LANGUAGES}
     deps, keywords, frameworks = set(), set(), set()
-    package = ""
-    for name, actual in item.files.items():
+    package = package_type = purpose = purpose_source = ""
+    scripts = set()
+    for name, actual in sorted(item.files.items()):
         path = item.path / actual
         if name.endswith((".csproj", ".sln", ".fsproj")):
             languages.add(".NET")
-        if name.startswith("readme."):
-            for line in read(path, 4096).splitlines():
+        if name.startswith("read"):
+            raw = read(path, 4096)
+            excerpt = profiles.summary(_introduction(raw), terms)
+            if excerpt and (not purpose or name == "readme.md"):
+                purpose, purpose_source = excerpt, actual
+            for line in raw.splitlines():
                 if line and not line.startswith(("!", "[", "<", "\x60", " ")) and len(keywords) < 32:
                     keywords.update(terms(line[:250]))
             continue
@@ -121,8 +146,16 @@ def extract(item: Location) -> Metadata:
         if not isinstance(doc, dict):
             continue
         package = _identifier(doc.get("name")) or package
+        if doc.get("type") == "library" or (name == "package.json" and doc.get("exports") and not doc.get("private")):
+            package_type = "library"
+        if name == "package.json" and isinstance(doc.get("scripts"), dict):
+            scripts.update({"dev", "start", "serve"}.intersection(doc["scripts"]))
         if isinstance(doc.get("description"), str):
             keywords.update(terms(doc["description"][:500]))
+            if not purpose:
+                purpose = profiles.summary(doc["description"][:500], terms)
+                if purpose:
+                    purpose_source = actual
         for field in ("dependencies", "devDependencies", "require"):
             entries = doc.get(field)
             if isinstance(entries, dict):
@@ -135,6 +168,9 @@ def extract(item: Location) -> Metadata:
     tags.update(FRAMEWORKS[f] for f in frameworks)
     if "react-native" in frameworks:
         tags.discard("frontend")
+    profile = profiles.evidence(item, package, package_type, scripts)
+    if any(name.endswith(".aspx") for name in item.files):
+        frameworks.add("ASP.NET")
     return Metadata(tuple(sorted(languages)), tuple(sorted(frameworks)), tuple(sorted(tags)),
                     tuple(sorted(keywords)[:64]), package, _origin(item.path) if item.marker == ".git" else "",
-                    tuple(sorted(deps)[:256]))
+                    tuple(sorted(deps)[:256]), purpose=purpose, purpose_source=purpose_source, **profile)

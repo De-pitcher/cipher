@@ -1,0 +1,49 @@
+{
+  "file_count": {
+    "active": 4,
+    "python": 1,
+    "timing": {
+      "median_ms": 273.62,
+      "max_ms": 385.3,
+      "n": 10
+    }
+  },
+  "identity": {
+    "owner": "example-team",
+    "author": "Fixture Author",
+    "active_gh": "not queried"
+  },
+  "powershell": {
+    "shell_ready_ms": 2039.54,
+    "status": {
+      "median_ms": 1.89,
+      "max_ms": 32.24,
+      "n": 25
+    },
+    "cycles": [
+      {
+        "ready_ms": 512.02,
+        "stop_ms": 51.36
+      },
+      {
+        "ready_ms": 658.08,
+        "stop_ms": 32.09
+      },
+      {
+        "ready_ms": 376.62,
+        "stop_ms": 31.46
+      }
+    ],
+    "checks": [
+      "unknown command rejected",
+      "early exit detected",
+      "recipe drift detected before dispatch",
+      "child PID belongs to shell",
+      "loopback response matched",
+      "busy refused",
+      "child exited",
+      "same shell survived",
+      "changed cwd refused"
+    ]
+  }
+}

@@ -6,8 +6,8 @@ the heavy work.
 > "Open a terminal in cipher and have an agent fix the failing timer test."
 > "What is the agent doing?" ... "Cipher: it finished. Two files changed, tests pass."
 
-Cipher is the voice layer, not another agent. A small local model understands the request and
-picks one action; established agents and Windows itself carry it out.
+Cipher coordinates local tools and coding agents. A conversation controller combines
+spoken requests, model suggestions and verified workspace state before execution.
 
 Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets, not promises.
 
@@ -68,7 +68,28 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 - [x] Measure key-release latency using synthetic audio and compare the transcripts
 - [ ] Measure end-to-end latency and recognition quality in a fresh microphone session
 
-## 0.4.0 - Agents that talk to each other
+## 0.3.9 - Project understanding and command recovery
+
+- [x] Measure time from key release to text and from text to first reply. Confirm likely misheard verbs.
+- [x] Link compiled SDK demos to a unique source within the same bundle using project definitions.
+- [x] Cache project purpose extracts, classification evidence and document names during background indexing.
+- [x] Rank descriptive searches by independent terms and local semantic similarity. Preserve explicit names.
+- [x] Keep comparison subjects and search results available for scoped factual follow-ups.
+- [x] Compare local specialists for search, routing and selecting purpose sentences.
+- [ ] Validate latency and recovery on live speech and collect more ambiguous project queries.
+
+## 0.4.0 - Conversation control and supervised execution
+
+- [x] Arbitrate new requests while a question is pending and retain explicit literal dictation.
+- [x] Keep scoped file counts, Git identity distinctions and terminal references across turns.
+- [x] Preview an indexed project's startup command and require approval before execution.
+- [x] Verify a disposable npm process and listener in Windows PowerShell, stop it and reuse the shell.
+- [ ] Validate live microphone sessions, additional application stacks and agent lifecycle failures.
+- [ ] Benchmark unseen conversations with ambiguous targets before adding more multi-step plans.
+
+See the [implementation measurements](research/architecture/IMPLEMENTATION.md).
+
+## Later - Agents that talk to each other
 
 > "Connect the agent in the app with the one in the backend, and have them agree on the login API."
 

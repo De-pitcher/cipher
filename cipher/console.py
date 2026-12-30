@@ -27,8 +27,7 @@ def start(command: list[str], folder: Path, env: dict[str, str] | None = None) -
 
 
 def open_shell(folder: Path) -> subprocess.Popen:
-    from .config import CONFIG
-    if os.name == "nt" and CONFIG["agents"].get("program") == "claude" and CONFIG["agents"].get("reuse_shell", True):
+    if os.name == "nt":
         from . import shell
         return shell.open_shell(folder)
     return start(["powershell.exe", "-NoLogo"], folder)

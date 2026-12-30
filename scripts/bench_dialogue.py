@@ -53,10 +53,16 @@ def evaluate(seed, count):
         brain.trim()
         return reply
 
+    execute = tools.run
+    def guarded(name, *args, **kwargs):
+        if name != "start_agent":
+            raise AssertionError(f"Unexpected operation {name}")
+        return execute(name, *args, **kwargs)
+
     with (patch.object(projects, "known", return_value=items),
           patch.object(agents, "adapter", return_value=SimpleNamespace(name="Claude")),
           patch.object(agents, "start", return_value=SimpleNamespace(name="Mock")) as launch,
-          patch.dict(tools._registry, {"start_agent": tools._registry["start_agent"]}, clear=True)):
+          patch.object(tools, "run", guarded)):
         for name in names:
             for request, reply, suffix in [
                 ("Start Agent Claude", "The back end.", "-POS-backend"),

@@ -10,7 +10,7 @@ import ollama
 
 from . import metadata
 
-VERSION = 1
+VERSION = 2
 OFFLINE = (OSError, httpx.HTTPError, ollama.ResponseError, ValueError, TypeError, AttributeError, IndexError)
 
 
@@ -29,6 +29,8 @@ class Search:
         self.vector = lru_cache(maxsize=32)(self._query)
 
     def _query(self, text):
+        if self.model.startswith("qwen3-embedding:"):
+            text = "Instruct: Retrieve the software project matching this description.\nQuery: " + text
         return unit(self.client.embed(model=self.model, input=text, keep_alive="15m",
                                       options={"num_thread": 2}).embeddings)[0]
 
@@ -51,7 +53,8 @@ class Indexer:
         self.model = config["model"]
         self.threshold = float(config.get("min_score", .28))
         self.client = client or ollama.Client(host="http://127.0.0.1:11434", timeout=12, trust_env=False)
-        self.query = client or ollama.Client(host="http://127.0.0.1:11434", timeout=.35, trust_env=False)
+        budget = .9 if self.model.startswith("qwen3-embedding:") else .35
+        self.query = client or ollama.Client(host="http://127.0.0.1:11434", timeout=budget, trust_env=False)
         self.revision = ""
         self.status = "waiting"
         self.updated = 0
@@ -97,8 +100,8 @@ class Indexer:
                     if not inventory.available(p):
                         return
                     info = catalog.records[p].info
-                    prose = metadata.introduction(p) or " ".join(info.keywords)
-                    docs.append(f"{catalog.labels[p].name}. {info.hint}. {prose}"[:450])
+                    prose = metadata.introduction(p) or info.purpose or " ".join(info.keywords)
+                    docs.append(f"{catalog.labels[p].name}. {info.hint}. {info.variant} {info.kind}. {prose}"[:450])
                 self.status = f"embedding {i} of {len(missing)}"
                 result = self.client.embed(model=self.model, input=docs, keep_alive="15m", options={"num_thread": 2})
                 rows = []

@@ -1,8 +1,8 @@
 """A cooperative handoff to an idle, Cipher-owned Windows PowerShell prompt.
 
-Only an interactive, prompt-free Claude launch is supported. The executable and
-settings location are fixed when the terminal opens. A private mapping carries
-one short-lived hook token and the child PID, never shell input or a command.
+Executable paths and arguments are bound when the terminal opens. The private
+mapping carries an operation ID, optional hook token and child PID, never input
+to the command line. The host rejects a changed directory or nonempty buffer.
 """
 import ctypes
 import mmap
@@ -16,7 +16,8 @@ from ctypes import wintypes
 
 import psutil
 
-from . import console
+from . import console, servers, workspace
+from .config import CONFIG
 from .agents import claude_code
 
 
@@ -28,9 +29,12 @@ $global:CipherShellBridge = @{
     folder = $env:CIPHER_FOLDER
     program = $env:CIPHER_PROGRAM
     settings = $env:CIPHER_SETTINGS
+    server = $env:CIPHER_SERVER
+    arguments = $env:CIPHER_ARGUMENTS
     clean = $env:CIPHER_CLEAN.Split(',')
 }
 $env:CIPHER_MAP = $env:CIPHER_PROGRAM = $env:CIPHER_SETTINGS = $env:CIPHER_CLEAN = $env:CIPHER_FOLDER = $null
+$env:CIPHER_SERVER = $env:CIPHER_ARGUMENTS = $null
 $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -Action {
     $s = $global:CipherShellBridge
     $v = $s.view
@@ -43,15 +47,20 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -Action {
         $cursor = 0
         [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
         if ($line.Length -ne 0 -or $PWD.ProviderPath -ne $s.folder) { return }
-        $key = [byte[]]::new(43)
-        $null = $v.ReadArray(4, $key, 0, 43)
         $start = [Diagnostics.ProcessStartInfo]::new()
         $start.UseShellExecute = $false
-        $start.FileName = $s.program
         $start.WorkingDirectory = $s.folder
-        $start.Arguments = '--settings "' + $s.settings + '"'
         foreach ($name in $s.clean) { $start.EnvironmentVariables.Remove($name) }
-        $start.EnvironmentVariables['CIPHER_TOKEN'] = [Text.Encoding]::ASCII.GetString($key)
+        if ($v.ReadInt32(48) -eq 1 -and $s.server) {
+            $start.FileName = $s.server
+            $start.Arguments = $s.arguments
+        } elseif ($v.ReadInt32(48) -eq 0 -and $s.program) {
+            $key = [byte[]]::new(43)
+            $null = $v.ReadArray(4, $key, 0, 43)
+            $start.FileName = $s.program
+            $start.Arguments = '--settings "' + $s.settings + '"'
+            $start.EnvironmentVariables['CIPHER_TOKEN'] = [Text.Encoding]::ASCII.GetString($key)
+        } else { return }
         $child = [Diagnostics.Process]::Start($start)
         $v.Write(0, [int]$child.Id)
     } catch {
@@ -65,6 +74,8 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -Action {
         [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
     }
 }
+# Bootstrap completed. The idle callback still has to verify the prompt.
+$global:CipherShellBridge.view.Write(52, [int]1)
 """
 
 
@@ -81,8 +92,9 @@ class Child(psutil.Process):
 
 
 class Bridge:
-    def __init__(self, folder, program):
+    def __init__(self, folder, program, recipe=None):
         self.folder, self.program = folder, program
+        self.recipe = recipe
         self.settings = str(claude_code.settings_path())
         self.name = "Local\\Cipher-" + secrets.token_hex(24)
         self.memory = mmap.mmap(-1, 64, tagname=self.name)
@@ -107,9 +119,27 @@ class Bridge:
         token = env["CIPHER_TOKEN"].encode("ascii")
         if len(token) != 43:
             raise ValueError("Invalid token size")
+        return self._request(0, self.program, token, 1.6)
+
+    def start_server(self, recipe):
+        if not self.recipe or recipe != self.recipe:
+            raise OSError("The startup recipe changed")
+        return self._request(1, recipe.program, bytes(43), 2.0)
+
+    def _request(self, operation, executable, token, timeout):
+        # Profile loading and shell setup can take several seconds on a cold
+        # Windows start. No operation is pending until registration completes.
+        startup = time.monotonic() + 12
+        while not self.memory[52]:
+            if time.monotonic() >= startup or not psutil.pid_exists(self.shell_pid):
+                raise OSError("The terminal did not finish initializing")
+            time.sleep(.025)
+        if operation == 1 and servers.recipe_for(self.folder) != self.recipe:
+            raise OSError("The startup recipe changed during shell initialization")
         self.memory[4:47] = token
+        struct.pack_into("<i", self.memory, 48, operation)
         struct.pack_into("<i", self.memory, 0, -1)
-        deadline = time.monotonic() + 1.6
+        deadline = time.monotonic() + timeout
         while self.memory[:4] == b"\xff" * 4 and time.monotonic() < deadline:
             time.sleep(.015)
         # Cancel unclaimed requests under the same lock as the idle callback.
@@ -117,14 +147,14 @@ class Bridge:
             raise OSError("Could not verify shell handoff")
         try:
             pid, = struct.unpack_from("<i", self.memory)
-            self.memory[:] = bytes(len(self.memory))
+            self.memory[:52] = bytes(52)
         finally:
             self.api.ReleaseMutex(self.guard)
         if pid <= 0:
             raise OSError("Terminal is busy, unavailable or in another folder")
         try:
             child = Child(pid)
-            if child.ppid() != self.shell_pid or child.name().casefold() != os.path.basename(self.program).casefold():
+            if child.ppid() != self.shell_pid or child.name().casefold() != os.path.basename(executable).casefold():
                 raise OSError("Unrecognized child process")
             return child
         except psutil.Error as exc:
@@ -133,17 +163,30 @@ class Bridge:
 
 def open_shell(folder):
     import weakref
-    program = shutil.which("claude.exe")
-    if not program or not os.path.isabs(program):
+    config = CONFIG["agents"]
+    program = shutil.which("claude.exe") if config.get("program") == "claude" and config.get("reuse_shell", True) else None
+    if program and not os.path.isabs(program):
+        program = None
+    try:
+        recipe = servers.recipe_for(folder)
+    except workspace.Unavailable:
+        recipe = None
+    if not program and not recipe:
         return console.start(["powershell.exe", "-NoLogo"], folder)
-    bridge = Bridge(folder, program)
+    bridge = Bridge(folder, program, recipe)
     env = console.environment()
-    env.update(CIPHER_PROGRAM=program, CIPHER_MAP=bridge.name, CIPHER_FOLDER=str(folder), CIPHER_SETTINGS=bridge.settings,
+    env.update(CIPHER_PROGRAM=program or "", CIPHER_MAP=bridge.name, CIPHER_FOLDER=str(folder), CIPHER_SETTINGS=bridge.settings,
+               CIPHER_SERVER=recipe.program if recipe else "",
+               CIPHER_ARGUMENTS=subprocess.list2cmdline(recipe.arguments) if recipe else "",
                CIPHER_CLEAN=",".join(claude_code.INHERITED))
     try:
         process = console.start(["powershell.exe", "-NoLogo", "-NoExit", "-Command", BOOTSTRAP], folder, env)
         bridge.shell_pid = process.pid
-        process.start_agent = bridge.launch
+        if program:
+            process.start_agent = bridge.launch
+        if recipe:
+            process.server_recipe = recipe
+            process.start_server = bridge.start_server
         weakref.finalize(process, bridge.close)
         return process
     except Exception:

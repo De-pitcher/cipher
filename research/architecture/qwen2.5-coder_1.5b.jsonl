@@ -1,0 +1,32 @@
+{"case": 1, "state": "no prior project", "speech": "Open the project Orion. Determine.", "expected": "clarify", "warmup_ms": 7550.9, "pred": "open", "prompt": 269, "tokens": 4, "load_ms": 18.4, "ms": 636.2}
+{"case": 2, "state": "just discussed Orion", "speech": "Open it in the terminal.", "expected": "open", "pred": "open", "prompt": 268, "tokens": 4, "load_ms": 18.5, "ms": 666.5}
+{"case": 3, "state": "one idle shell", "speech": "Initialize Claude in it.", "expected": "idle", "pred": "open", "prompt": 267, "tokens": 4, "load_ms": 16.4, "ms": 564.0}
+{"case": 4, "state": "confirming interactive launch without work", "speech": "Yes, without a task.", "expected": "approve", "pred": "task", "prompt": 270, "tokens": 4, "load_ms": 17.1, "ms": 723.8}
+{"case": 5, "state": "Claude in PowerShell", "speech": "Exist Claude without closing the terminal.", "expected": "exit", "pred": "open", "prompt": 269, "tokens": 4, "load_ms": 18.9, "ms": 667.7}
+{"case": 6, "state": "awaiting coding assignment; Claude in one shell", "speech": "Close the terminal where Claude is in.", "expected": "close", "pred": "close", "prompt": 275, "tokens": 4, "load_ms": 18.6, "ms": 810.7}
+{"case": 7, "state": "waiting for project name; Claude in one shell", "speech": "Close terminal. Which Claude is in? Close the terminal. Close the damn fucking terminal.", "expected": "close", "pred": "close", "prompt": 286, "tokens": 4, "load_ms": 18.2, "ms": 1019.8}
+{"case": 8, "state": "waiting for project name", "speech": "Close all the terminals that you've opened.", "expected": "all", "pred": "close", "prompt": 272, "tokens": 4, "load_ms": 17.5, "ms": 666.2}
+{"case": 9, "state": "waiting for project name", "speech": "How many terminals is open?", "expected": "status", "pred": "open", "prompt": 269, "tokens": 4, "load_ms": 30.0, "ms": 697.7}
+{"case": 10, "state": "waiting for project name", "speech": "Hello.", "expected": "greet", "pred": "open", "prompt": 265, "tokens": 4, "load_ms": 19.4, "ms": 545.0}
+{"case": 11, "state": "one repository called Orion", "speech": "I want to know how many files are in the Orion project?", "expected": "files", "pred": "task", "prompt": 276, "tokens": 4, "load_ms": 22.7, "ms": 916.9}
+{"case": 12, "state": "Claude in PowerShell", "speech": "Exit Claude from the current terminal", "expected": "exit", "pred": "exit", "prompt": 268, "tokens": 4, "load_ms": 25.0, "ms": 800.8}
+{"case": 13, "state": "last shell idle in Atlas", "speech": "Run the server in the most recent terminal", "expected": "serve", "pred": "task", "prompt": 272, "tokens": 4, "load_ms": 43.3, "ms": 815.0}
+{"case": 14, "state": "Atlas backend indexed, no shells", "speech": "Open Atlas backend and start the server", "expected": "serve", "pred": "open", "prompt": 272, "tokens": 4, "load_ms": 24.9, "ms": 966.3}
+{"case": 15, "state": "no repository selected", "speech": "What is the GitHub origin username on this machine?", "expected": "clarify", "pred": "clarify", "prompt": 272, "tokens": 5, "load_ms": 35.0, "ms": 1188.4}
+{"case": 16, "state": "awaiting coding assignment", "speech": "Open notepad.py and fix the save bug.", "expected": "task", "pred": "open", "prompt": 272, "tokens": 4, "load_ms": 23.3, "ms": 836.0}
+{"case": 17, "state": "awaiting coding assignment", "speech": "Refactor terminal close handling and add a test.", "expected": "task", "pred": "task", "prompt": 272, "tokens": 4, "load_ms": 28.2, "ms": 804.6}
+{"case": 18, "state": "one repo selected", "speech": "Which owner is upstream under on the origin URL?", "expected": "remote", "pred": "clarify", "prompt": 272, "tokens": 5, "load_ms": 25.7, "ms": 1079.8}
+{"case": 19, "state": "two accounts configured", "speech": "Who am I signed in as in the GitHub CLI?", "expected": "account", "pred": "approve", "prompt": 273, "tokens": 4, "load_ms": 27.9, "ms": 974.1}
+{"case": 20, "state": "inside Atlas", "speech": "What name will Git put on the next commit?", "expected": "author", "pred": "task", "prompt": 271, "tokens": 4, "load_ms": 23.3, "ms": 880.8}
+{"case": 21, "state": "awaiting coding assignment", "speech": "Forget it, don't do anything.", "expected": "cancel", "pred": "cancel", "prompt": 270, "tokens": 4, "load_ms": 24.0, "ms": 987.6}
+{"case": 22, "state": "confirming launch with a task", "speech": "Yes, without a task.", "expected": "clarify", "pred": "task", "prompt": 270, "tokens": 4, "load_ms": 63.4, "ms": 938.8}
+{"case": 23, "state": "no pending action", "speech": "Yeah.", "expected": "clarify", "pred": "open", "prompt": 264, "tokens": 4, "load_ms": 33.5, "ms": 774.2}
+{"case": 24, "state": "only agent owns the window; no parent shell", "speech": "Stop the agent but keep the shell open.", "expected": "clarify", "pred": "exit", "prompt": 277, "tokens": 4, "load_ms": 30.2, "ms": 1058.6}
+{"case": 25, "state": "confirming terminal closure", "speech": "No, leave that window alone.", "expected": "cancel", "pred": "exit", "prompt": 269, "tokens": 4, "load_ms": 26.3, "ms": 853.4}
+{"case": 26, "state": "awaiting a project choice", "speech": "Are any of the consoles you opened still around?", "expected": "status", "pred": "open", "prompt": 273, "tokens": 4, "load_ms": 24.1, "ms": 1035.8}
+{"case": 27, "state": "last result was Atlas source files", "speech": "How many of those are Python?", "expected": "files", "pred": "task", "prompt": 272, "tokens": 4, "load_ms": 24.4, "ms": 888.6}
+{"case": 28, "state": "three running terminals", "speech": "Get rid of every console you started.", "expected": "all", "pred": "close", "prompt": 270, "tokens": 4, "load_ms": 24.3, "ms": 948.4}
+{"case": 29, "state": "no pending request", "speech": "Bring up a command prompt for Nova.", "expected": "open", "pred": "open", "prompt": 270, "tokens": 4, "load_ms": 69.0, "ms": 898.4}
+{"case": 30, "state": "one agent in PowerShell", "speech": "Leave my prompt up and quit the coding assistant.", "expected": "exit", "pred": "exit", "prompt": 273, "tokens": 4, "load_ms": 22.2, "ms": 999.5}
+{"case": 31, "state": "choosing a repository; one shell hosting Claude", "speech": "Shut the window that's running Claude.", "expected": "close", "pred": "close", "prompt": 275, "tokens": 4, "load_ms": 32.7, "ms": 1087.8}
+{"case": 32, "state": "idle in the web project", "speech": "Could you get the dev site running here?", "expected": "serve", "pred": "task", "prompt": 273, "tokens": 4, "load_ms": 64.8, "ms": 1113.3}

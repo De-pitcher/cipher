@@ -5,6 +5,27 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Conversation control and workspace operations
+
+- Recognize a new status or control request during project selection or task dictation.
+  Keep an explicit literal dictation channel and check qualified launch approvals.
+- Offer a short list of operations to local inference for indirect workspace questions.
+  Recheck the selected process and its role when the user confirms an action.
+- Count project files, filter a prior count and distinguish a Git author, GitHub
+  repository owner and active GitHub CLI account.
+- Preview and approve development server startup from local project evidence.
+  Verify listening ports and stop a managed server while preserving PowerShell.
+
+### Project understanding and command recovery
+
+- Hear a likely correction for a misheard command verb and approve it before execution.
+- Search by purpose, compare projects and ask about documentation, entry points and dependencies.
+  Cipher uses cached evidence and distinguishes a folder's README from a shared one.
+- Review local classification evidence with `--profile`. The inventory now caches short filtered
+  purpose extracts. It groups matched compiled demos with their sources in recent project lists.
+- Inspect transcription and response delays with `--timings`. Added a local specialist benchmark
+  and optional Qwen3 Embedding support alongside the default MiniLM search.
+
 ### Terminal sessions, interactive agents and latency
 
 - PowerShell and coding agents share one terminal registry. Ask for live counts and the

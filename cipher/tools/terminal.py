@@ -3,7 +3,7 @@ import re
 from .. import console, projects, resources
 from ..conversation import OTHER, key
 from ..projects import Project
-from . import Confirm, Question, tool
+from . import Ask, Choice, Confirm, Question, tool
 from ._which import in_project
 
 TERMINAL = r"(?:terminal|command line|command prompt|console)(?: window)?"
@@ -18,7 +18,7 @@ def sole_project() -> Project | None:
 @tool(patterns=[
     rf"(?:open|start|launch)(?: up)?(?: me)?(?: a| the)?(?: new)? {TERMINAL} (?:in|and|for|at|on)(?: the| my)? "
     r"(?P<project>.+?)(?: project| folder| repo)?",
-    rf"open(?: up)?(?: the| my)? (?P<project>.+?)(?: project| folder| repo)? in (?:a |the )?(?:new )?{TERMINAL}",
+    rf"open(?: up)?(?: the| my)? (?:project )?(?P<project>.+?)(?: project| folder| repo)? in (?:a |the )?(?:new )?{TERMINAL}",
     rf"(?:open|start|launch)(?: up)?(?: a| the)?(?: new)? {TERMINAL}",
 ], examples={"I want to run some commands in my blog project": "blog"})
 def open_terminal(project: str = "", *, _session=None) -> str | Question:
@@ -27,6 +27,19 @@ def open_terminal(project: str = "", *, _session=None) -> str | Question:
     Args:
         project: The project's name as the user said it. Leave empty if not stated
     """
+    if _session and key(project) in {"it", "that", "that one", "this", "there"} and _session.subjects:
+        inventory = projects.known()
+        labels = inventory.labels if isinstance(inventory, projects.Catalog) else {p.path: p for p in inventory}
+        options = [labels[path] for path in _session.subjects if path in labels]
+        if len(options) != len(_session.subjects):
+            return "A project in that selection changed. Please say its name."
+        if len(options) == 1:
+            return _open(options[0], _session)
+        return Choice(projects.which(options), tuple(p.name for p in options),
+                      lambda words: projects.refine(words, options, options),
+                      lambda i: _open(options[i], _session),
+                      Ask("Which project should I open?", lambda words: open_terminal(words, _session=_session),
+                          slot="project"))
     return in_project(project, lambda p: _open(p, _session), session=_session)
 
 
@@ -66,9 +79,11 @@ def terminal_status(detail: str = "", *, _session=None) -> str:
     r"(?:close|shut|exit)(?: down)? (?P<project>all|every)(?: of)?(?: the| my| your)? terminals?(?: (?:that |which )?you(?:'ve| have)? (?:opened|started)(?: so far)?)?",
     r"(?:close|shut) (?P<project>everything) (?:you|you've|you have) (?:opened|started)",
     r"(?:close|shut) (?:the |that )?(?P<project>claude|agent|coding agent) (?:terminal|window|console)",
+    rf"(?:close|shut|exit)(?: down)? (?:the |that )?{TERMINAL} (?:where |which |that |with |running |hosting )?"
+    r"(?:the )?(?P<project>claude|agent|coding agent)(?: code)?(?: is)?(?: running)?(?: in| inside| in it)?",
     r"(?:close|shut) (?:the |that )?(?P<project>remaining|last) (?:one|window|terminal)(?: as well| too)?",
     rf"(?:close|exit|shut) (?:the )?(?P<project>other) {TERMINAL}",
-    rf"(?:close|exit|shut)(?: down)?(?: the| my| that)? {TERMINAL}",
+    rf"(?:close|exit|shut)(?: down)?(?: the| my| that)? (?:(?:damn|bloody|fucking) )*{TERMINAL}",
     rf"(?:close|exit|shut)(?: down)?(?: the| my| that)? {TERMINAL} (?:in|and|for|at|on)(?: the| my)? "
     r"(?P<project>.+?)(?: project| folder| repo)?",
     rf"(?:close|exit|shut)(?: down)?(?: the| my)? (?P<project>.+?) {TERMINAL}",
@@ -91,7 +106,13 @@ def close_terminal(project: str = "", *, _session=None) -> str | Question:
         if not running:
             return "I don't have any agent terminals open."
         if len(running) > 1:
-            return "Several agent terminals are open. Tell me which agent to stop."
+            options = [t.project for t in running]
+            labels = projects.distinguish(options)
+            return Choice(projects.which(labels), tuple(t.label for t in running),
+                          lambda words: projects.refine(words, options, labels),
+                          lambda i: _confirm([running[i]]),
+                          Ask("Which terminal should I close?", lambda words: close_terminal(words, _session=_session),
+                              slot="project"))
         return _confirm(running)
     if value in {"last", "remaining"}:
         if value == "remaining" and len(running) > 1:
@@ -118,8 +139,8 @@ def _close(chosen: Project | None, every: bool = False) -> str | Confirm:
 
 
 def _confirm(running, every=False):
-    expected = [(t, t.agent) for t in running]
-    names = [t.label for t in running if t.agent]
+    expected = [(t, t.snapshot()) for t in running]
+    names = [t.label for t in running if t.agent or t.server]
     if len(running) == 1:
         name = names[0] if names else f"the terminal in {running[0].project.name}"
         question = f"Close {name}? Anything running in it will stop."
@@ -129,7 +150,7 @@ def _confirm(running, every=False):
 
     def close() -> str:
         live = resources.registry.running()
-        if any(t not in live or t.agent is not a for t, a in expected) or (every and live != running):
+        if any(t not in live or t.snapshot() != state for t, state in expected) or (every and live != running):
             return "The open terminals changed. Please ask again."
         failed = [t for t in running if not t.close()]
         remaining = resources.registry.running()

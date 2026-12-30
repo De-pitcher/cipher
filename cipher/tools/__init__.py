@@ -46,12 +46,13 @@ class Confirm(Question):
     again inside the action: things may have changed while the user was deciding."""
     action: Callable[[], str]
     verb: str = ""
+    qualifier: str = ""  # optional words allowed after yes for this specific action
 
 
 @dataclass
 class Ask(Question):
-    """Returned by a tool that needs dictated words. They skip the fast path and the LLM,
-    so nothing rewords them. Return a Confirm from use() before acting on them."""
+    """Request a field. Project, task and identity slots accept interruptions.
+    Other dictation stays literal. Return a Confirm before acting on task text."""
     use: Callable[[str], str | Question]
     slot: str = "dictation"
 
@@ -143,15 +144,19 @@ def proposals(text: str):
 
 
 def match(text: str, session=None):
-    """Execute the first valid fast proposal. A rejected match can fall through."""
-    from ..intent import valid
+    """Programmatic entry point using the same ranking as a spoken turn."""
+    from ..controller import inspect as inspect_turn
 
-    for plan in proposals(text):
-        if valid(plan):
-            try:
-                return plan, run(plan.name, plan.args, session, defer=True)
-            except ToolError:
-                continue
+    return dispatch(inspect_turn(text).candidates, session)
+
+
+def dispatch(candidates, session):
+    """A read-only lookup can decline a candidate before any side effect."""
+    for plan in candidates:
+        try:
+            return plan, run(plan.name, plan.args, session, defer=True)
+        except ToolError:
+            continue
     return None
 
 

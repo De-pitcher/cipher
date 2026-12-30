@@ -53,7 +53,8 @@ def system_prompt() -> str:
         "You are Cipher, a Windows voice assistant. Interpret only the user's latest request. "
         "Choose one intent and supply only its listed arguments as strings. Omit unstated fields. "
         "Never invent an action, project or agent task. For project references use 'it' or 'other'. "
-        "For multiple actions, ask for one at a time. For general conversation and unsupported requests "
+        "Opening a project to run its server is one start_server request. For other multiple actions, "
+        "ask for one at a time. For general conversation and unsupported requests "
         "use answer with text of one or two short spoken sentences. Never claim to have taken action. "
         "Always use a status tool for facts about local sessions, projects or resource counts.",
         *catalog, "Allowed apps: " + ", ".join(CONFIG["apps"]), *examples,
@@ -105,6 +106,8 @@ def valid(intent: Intent) -> bool:
         return args["name"].replace("_", " ").lower() in CONFIG["apps"]
     if name == "terminal_status":
         return args.get("detail", "live") in {"live", "total", "last"}
+    if name == "start_server" and args.get("location"):
+        return bool(re.fullmatch(tools.service.LOCATION, args["location"], re.I))
     if name == "set_timer":
         return parse_duration(args["duration"]) is not None
     if name == "cancel_timer" and args.get("which"):
@@ -121,6 +124,8 @@ def valid(intent: Intent) -> bool:
 
 def review(plan: Intent, spoken: str) -> str | None:
     """Model inference can get the direction, time or application wrong even with valid JSON."""
+    if plan.name == "git_identity" and re.search(r"\b(?:account|login|cli|gh|github)\b", plan.args["kind"], re.I):
+        return "Check the active GitHub CLI login? This may contact GitHub."
     if plan.name in {"set_volume", "set_brightness"} and plan.args.get("change"):
         device = plan.name.removeprefix("set_")
         value = plan.args["change"].lower()

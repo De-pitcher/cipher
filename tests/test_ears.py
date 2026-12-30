@@ -186,7 +186,7 @@ def test_spelling(heard, fixed):
     assert spelling.fix(heard, WORDS) == fixed
 
 
-def test_from_the_hotkey_to_the_reply(monkeypatch, tmp_path):
+def test_from_the_hotkey_to_the_reply(monkeypatch, tmp_path, capsys):
     """The app's own loop, with a fake microphone that delivers one second of sound at once."""
     class FakeStream:
         def __init__(self, callback, **kwargs):
@@ -203,6 +203,7 @@ def test_from_the_hotkey_to_the_reply(monkeypatch, tmp_path):
     monkeypatch.setattr("cipher.app.ROOT", tmp_path)
     monkeypatch.setattr("cipher.app.Brain", lambda conversation: NS(warm_up=lambda: None))
     app, heard = Assistant(mute=True), []
+    app.timings = True
     app.handle = lambda text, cancel: heard.append(text)
     threading.Thread(target=app._record_loop, daemon=True).start()
     for _ in range(2):  # the second one must not contain the first
@@ -210,3 +211,4 @@ def test_from_the_hotkey_to_the_reply(monkeypatch, tmp_path):
         app._stop_listening()
         app._handle_speech(*app._recordings.get(timeout=5))
     assert heard == ["16000 samples in Cipher"] * 2
+    assert capsys.readouterr().out.count("release to text") == 2

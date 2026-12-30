@@ -2,9 +2,10 @@
 
 A local voice control layer for your computer. Hold a key, say what you want, and Cipher does it.
 
-**Today (Windows):** opens apps and project terminals, sets timers, changes the volume and
-screen brightness, reports system info and the time, and answers questions, fully offline on an
-ordinary laptop CPU. Optionally, it starts and supervises Claude Code, which uses the cloud.
+**On Windows** Cipher opens apps and project terminals, sets timers, adjusts volume and
+brightness, answers local questions and supervises coding agents and development servers.
+Speech, project lookup and language inference run locally. Claude Code, GitHub CLI account
+checks and project code can use the network.
 
 **Where it's going:** agents that talk to each other through Cipher, and controlling the desktop and
 the browser by voice. See the roadmap.
@@ -81,6 +82,16 @@ selected folder and its project marker before launching an agent or opening a te
   connected to this frontend". Cipher uses names, languages, frameworks and keywords.
   It infers possible connections from local package dependencies, workspace membership,
   Git origin names and shared project names. These are clues and can be ambiguous.
+- Try "Compare Atlas and Beacon", then "Does the first one have a README?", "What
+  about the other one?" or "How do you know?" Cipher keeps the two folders together
+  for questions, independently of the last project you opened. Ask "What does Atlas
+  depend on?" to hear package names or "Is Atlas a dependency?" to look for other
+  indexed projects listing its package.
+- Cipher uses folder names, entry points, manifests and nearby documentation to infer
+  roles such as library, application or SDK demo. A compiled demo with a matching
+  project definition and one source candidate in the same bundle can share a listing
+  with its source. You can still search for either by name. Matching definitions
+  cannot prove that the executable was built from that exact source.
 
 Inspect the inventory without loading speech models or starting an agent.
 
@@ -88,14 +99,18 @@ Inspect the inventory without loading speech models or starting an agent.
 uv run python main.py --inventory list       # visible projects, most recent first
 uv run python main.py --inventory members    # every indexed path, including workspace members
 uv run python main.py --find "Orbit mobile"  # matching names, sources, tags and paths
+uv run python main.py --profile "Orbit"      # classification, evidence and documents
 uv run python main.py --inventory refresh    # check for changes and print counts
 uv run python main.py --inventory clear      # clear the cache while Cipher is closed
 ```
 
 The local cache in `.cipher/inventory.sqlite3` stores paths, file timestamps, package and
-dependency names, Git origin repository names, inferred tags and keywords from manifests
-and the first 4 KiB of READMEs. These terms may be private. Cipher doesn't run project code
-or store the documents or full remote URLs. Set `metadata = false` to skip content extraction.
+dependency names, Git origin repository names, inferred tags, selected filenames, hashes
+of project definitions, keywords and a filtered extract of up to 225 characters per
+project from a manifest or the first 4 KiB of a README. These extracts may be private.
+Cipher records the names of selected shared manuals without reading their PDF or Word
+contents. It doesn't run project code or save full documents or remote URLs.
+Set `metadata = false` to skip content extraction.
 Use `exclude` to keep a folder out of future scans. Restart after changing settings.
 Clearing the cache leaves conversation memory intact and the next scan rebuilds the index.
 
@@ -108,13 +123,22 @@ README excerpt can still contain private information. SQLite stores derived vect
 the project index. Only changed entries need new vectors. After changing the embedding model,
 restart Cipher to rebuild the vectors. Check status with `--inventory refresh`.
 
-For a description like "the one where I talk to control my computer", Cipher can add a
-semantic suggestion to the first two keyword results. Names, scoped follow-ups and framework
-filters retain their own matching rules. Missing models and timeouts leave keyword search
+For a description like "the one where I talk to control my computer", Cipher ranks
+overlapping terms and a semantic match together. It gives demos and compiled copies
+less weight unless the question asks for them. Exact names, scoped follow-ups and
+framework filters retain their own matching rules. Missing models and timeouts leave keyword search
 available. Set `enabled = false` under `[retrieval]` to turn embedding off, or
 `metadata = false` under `[projects]` to disable all project content extraction.
 
+For a slower search option, install `qwen3-embedding:0.6b` in Ollama, then set
+`model = "qwen3-embedding:0.6b"` under `[retrieval]` in `config.local.toml`.
+Cipher adds a retrieval instruction to queries for that model. MiniLM remains the default.
+
 ### Conversation and memory
+
+When a command verb sounds close to a supported one, Cipher can read back a correction
+for confirmation. A named project must have a unique exact match. Decline with "no"
+or repeat the full command. Recovery never proposes a close or a dictated assignment.
 
 After opening a terminal or starting an agent, say "start Claude on it" or "open a terminal
 in the previous project". "Check the other agent" uses the projects of running agents.
@@ -143,6 +167,10 @@ You don't need to wait before releasing the key. Set `preview = false` under `[s
 to disable short-command previews. Long dictation still splits at pauses. To measure the
 time from key release until text is ready, run `uv run python scripts/bench_latency.py --tail 0`
 and repeat with `--tail 0.35`. These use synthesized audio without opening the microphone.
+For a live measurement, run `uv run python main.py --timings`. It shows time from
+key release to text, whether a preview was used, the response route, the time from text
+to the first reply and the time spent in the chat model. Text input with
+`--text --mute --timings` skips the microphone and speaker. Commands still run.
 
 Ask "What can you do?" for a short overview. Give Cipher one action at a time.
 If it detects two requests together, it asks you to repeat them separately.
@@ -193,6 +221,58 @@ leaves a reused shell open. "Close all terminals" also closes agent consoles aft
 Cipher checks the selected processes again and keeps failed closures available for retry.
 It cannot verify a terminal emulator tab kept open by Windows after its process exits.
 
+If Cipher is waiting for a project or coding assignment, you can ask about terminal
+status or request a close. The new request takes over. Say "literal task" before a
+coding assignment that could itself sound like a command. Cipher reads back the task
+for approval. "Yes, without a task" can approve an interactive launch. It cannot
+approve sending an assignment.
+
+"Exit Claude from the current terminal" requires a distinct parent PowerShell
+process. Cipher asks before terminating the agent process tree and checks that the
+host process survived. This can interrupt unsaved work. If Claude owns its entire
+console, Cipher declines the request to keep the shell open.
+
+### Files and Git identity
+
+- "How many files are in the shop project?" followed by "How many of those are
+  Python?" filters the same in-memory count. A fresh count rescans the project.
+  Git projects include existing tracked files and non-ignored untracked files.
+  Other folders skip hidden directories and common build and dependency folders.
+  Both modes respect configured exclusions, skip links and stop above 100,000 files.
+- "Who owns the origin in shop?" reads the GitHub owner from that repository's
+  origin. This can be an organization. "What's my Git author in shop?" checks
+  the Git author name. "What's my GitHub CLI login?" checks the active account
+  using `gh auth status`, which can contact GitHub. Ambiguous wording triggers a
+  clarification. Cipher keeps raw remote URLs and account results out of model history.
+
+### Development servers
+
+Try "Open shop backend and start the server" or "Run the server in the most
+recent terminal." Cipher uses the indexed project and a matching Cipher-owned
+PowerShell. With multiple windows, "most recent" means creation order.
+Cipher asks which project you mean if it cannot determine the current window.
+
+Cipher previews the project, command and terminal before execution. Approve
+only projects you trust. Startup scripts, hooks and build steps run with your
+permissions. The available launch commands come from local project files.
+
+| Project evidence | Startup command |
+| --- | --- |
+| npm project with a supported script | First of `npm run dev`, `npm run start:dev`, `npm run serve`, `npm run start` |
+| Django `manage.py` and local Windows `.venv` | `python manage.py runserver --noreload` |
+| One web SDK project | `dotnet run --no-restore --project` with the discovered project file |
+
+Cipher rechecks the startup configuration, terminal and idle prompt. If the
+configuration changed since the shell opened, open a fresh terminal. Cipher
+doesn't install missing dependencies or send generated commands to PowerShell.
+Other package managers and arbitrary shell commands are unsupported.
+
+"Is the server running?" checks for a reachable TCP listener owned by that
+process tree. A listening port alone says nothing about application health.
+"Stop the server" asks before terminating the managed process tree and checks
+that PowerShell survived. Detached processes and sessions from earlier runs
+are outside this supervision.
+
 ## Layout
 
 ```
@@ -207,13 +287,19 @@ cipher/
   spelling.py         corrects technical words
   agents/             coding agents: one adapter per program
   brain.py            fast path, LLM, tool calls, spoken confirmation
+  controller.py       decides whether a turn answers, replaces or interrupts a request
+  workspace.py        file counts and Git identity observations
+  servers.py          startup commands, process tracking and TCP verification
   intent.py           model schema, proposal validation and review rules
+  recovery.py         proposes corrections for noisy command verbs
   conversation.py     session state and local project memory
   console.py          windows that Cipher opens, and may close
   jobs.py             background work that speaks when it finishes
   numbers.py          spoken numbers, durations and percentages
   discovery.py        finds project folders and workspace members
   metadata.py         extracts local keywords and technology hints
+  profiles.py         classifies projects and records supporting files
+  knowledge.py        resolves project comparisons and factual follow-ups
   inventory.py        saves the index and monitors workspace changes
   retrieval.py        optional local embedding search and SQLite vector cache
   resources.py        tracks current and past terminal activity in this session
@@ -271,8 +357,9 @@ Versions follow [SemVer](https://semver.org): new skills bump the minor version,
 
 ## Speed (measured on an i7-8650U, December 2026)
 
-Common requests skip the LLM. Both routes propose an intent with named arguments.
-For model requests Cipher waits for a complete JSON object and validates its keys, values
+Common requests skip the LLM. Some indirect requests let the model select one
+predefined operation by number or abstain. For general model requests Cipher
+waits for a complete JSON object and validates its keys, values
 and tool signature before dispatch. Inferred volume, brightness and timer changes need
 confirmation. Explicit commands such as "volume 30 percent" still run immediately.
 
@@ -310,10 +397,29 @@ and exact name lookups. It checks that changing one README reparses only that pr
 
 ### Development measurements, December 30, 2026
 
+The specialist benchmark uses synthetic data and skips models that are absent locally.
+
+```powershell
+uv run python scripts/bench_specialists.py search all-minilm:22m qwen3-embedding:0.6b
+uv run python scripts/bench_specialists.py routing qwen3:4b-instruct qwen2.5-coder:1.5b
+uv run python scripts/bench_specialists.py profiles qwen2.5-coder:7b qwen2.5-coder:1.5b
+```
+
+Across 15 queries and eight synthetic project descriptions, MiniLM ranked the expected
+project first 13 times at a median 53 ms per query. Qwen3 Embedding did so 15 times
+at 309 ms. A separate forced-choice test of difficult dialogue turns scored 8/15 for
+Qwen3 4B Instruct and 6/15 for Qwen2.5 Coder 1.5B. The 7B and 1.5B coding models
+selected the intended purpose sentence in 3/6 and 2/6 cases. These small tests guide
+model selection. They do not measure the accuracy of the full assistant.
+
+On six synthesized commands, the median delay after key release was 455 ms with
+immediate release and 191 ms with 350 ms of extra trailing silence. All six transcripts
+matched the whole-clip baseline in both runs. The second figure excludes that extra pause.
+
 | Check | Result | What it measures |
 |---|---|---|
 | Qwen3 4B Instruct on CPU | 128/136, median command 4.4 s | Model intent and selected argument, before confirmation or execution |
-| Generated dialogues, seed 55565, 125 families | 750/750, p95 turn 10.1 ms | Six scripted flows per family, 500 synthetic projects in memory |
+| Generated dialogues, seed 55565, 125 families | 750/750, p95 turn 6.7 ms | Six scripted flows per family, 500 synthetic projects in memory |
 
 The model missed eight cases. It confused file browsing with project listing, missed
 Wi-Fi settings, downloads and a battery question, and implied Notepad was available
