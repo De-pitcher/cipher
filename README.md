@@ -134,7 +134,45 @@ For a slower search option, install `qwen3-embedding:0.6b` in Ollama, then set
 `model = "qwen3-embedding:0.6b"` under `[retrieval]` in `config.local.toml`.
 Cipher adds a retrieval instruction to queries for that model. MiniLM remains the default.
 
+With `--timings`, Cipher also compares unmatched requests against examples of 22
+operations using the locally installed MiniLM. This runs after the reply, when the
+microphone is quiet. The `shadow` line shows the model's proposal, three operation
+labels and similarity scores. Scores are diagnostic and cannot run commands or
+authorize an action. The first comparison builds a small cache of example vectors
+in `.cipher/routes-*.npy`. The cache excludes user requests. To disable this
+comparison separately, set `shadow = false` under `[routing]` in `config.local.toml`.
+
 ### Conversation and memory
+
+To try experimental project investigations, launch with
+`uv run python main.py --investigate --timings`. Normal desktop and agent
+controls are still live. The investigation itself only reads local facts. Try
+counting files in two projects, then ask “Which of those two has more source
+files?” Other examples include “What changed since my last commit in Orion?”
+and “Is anything preventing me from starting the backend?” An unfamiliar
+question may lead to a proposed interpretation. Confirming the interpretation
+only authorizes a check. Starting a server is a separate request.
+
+Project references for these checks last up to eight turns. The language ranking
+is by recognized filename extensions. Recent work reports the latest commit for
+the folder and Git status, without attributing the work to a particular person.
+Commit titles may be spoken aloud. Startup checks inspect local files and leave
+ports, external services and runtime configuration unverified. See the
+[experiment notes](research/intelligence/INVESTIGATIONS.md) for coverage and known misses.
+
+Try “How many files are in Cipher?”, “And the Python ones?”, then “How many
+are TypeScript files?” Each new file type uses the original count. “Of those”
+narrows the current selection. Follow up immediately, or name the project again
+to refresh the count. A new subject invalidates the old selection.
+
+After starting or checking one server or agent, “Stop it” asks you to confirm
+the named job. Cipher leaves its PowerShell host open when it can verify a
+separate host. If a question was pending, “Stop it” cancels the question.
+When several jobs are active, name the job instead.
+
+For indirect requests such as “I’d like 40 percent brightness” or “Notify me in
+ten minutes”, Cipher reads the value back before acting. Use one explicit value.
+An ambiguous sign, range or fraction can require clarification.
 
 When a command verb sounds close to a supported one, Cipher can read back a correction
 for confirmation. A named project must have a unique exact match. Decline with "no"
@@ -171,6 +209,18 @@ For a live measurement, run `uv run python main.py --timings`. It shows time fro
 key release to text, whether a preview was used, the response route, the time from text
 to the first reply and the time spent in the chat model. Text input with
 `--text --mute --timings` skips the microphone and speaker. Commands still run.
+
+Pressing the hotkey again interrupts local generation, including while the model
+is preparing its first token. The new recording supersedes queued older requests.
+Actions that already started are not undone. If the beginning sounds clipped,
+Cipher can ask for confirmation or a repeat. Wait until a confirmation finishes
+playing before answering. A clipped approval or interrupted read-back cannot
+approve a change. The microphone remains push-to-talk only.
+
+The local model has a 15-second reply deadline and a 5-second deadline for
+choosing from a list. Adjust `timeout_seconds` and `choice_timeout_seconds`
+under `[llm]` if your machine needs longer. Chat and operation lookup use
+Ollama at `127.0.0.1:11434`.
 
 Ask "What can you do?" for a short overview. Give Cipher one action at a time.
 If it detects two requests together, it asks you to repeat them separately.

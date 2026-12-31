@@ -13,6 +13,7 @@ ORDINALS = {"first": 0, "former": 0, "second": 1, "latter": 1, "third": 2}
 
 def remember(session, found, *, search=False, keep_comparison=False):
     if session:
+        session.mention(found)
         session.subjects = tuple(p.path for p in found)
         if session.file_set and session.subjects != (session.file_set.project.path,):
             session.file_set = None

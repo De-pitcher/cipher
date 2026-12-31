@@ -90,9 +90,13 @@ def _propose(project, shell, session, latest=False):
         try:
             if not projects.available(project.path) or servers.recipe_for(project.path) != recipe:
                 return "The project or startup configuration changed. Please ask again."
+            if session and session.cancel and session.cancel.is_set():
+                return "Interrupted."
             target = shell or resources.registry.track(project, console.open_shell(project.path))
             if getattr(target.process, "server_recipe", None) != recipe:
                 return "The new terminal couldn't verify the startup configuration. The server was not requested."
+            if session and session.cancel and session.cancel.is_set():
+                return "The server launch was interrupted. The terminal is open."
             child = target.process.start_server(recipe)
         except (OSError, workspace.Unavailable):
             return "I couldn't verify startup. Check the terminal for a busy prompt or a changed directory."
@@ -102,6 +106,7 @@ def _propose(project, shell, session, latest=False):
         if session:
             session.used(project, confirmed=True)
             session.last_topic = "terminal"
+            session.foreground_job(target)
         return f"I started the process in {project.name}. I'll check for a listening port."
 
     place = "the existing terminal" if shell else "a new terminal"
@@ -132,17 +137,29 @@ def _select_server(project, session, use):
                       prompt="Which project's server do you mean?")
 
 
-@tool(patterns=[rf"(?:stop|shut down|terminate) {SERVICE}(?: {WHERE}(?P<project>.+?))?(?: {KEEP_SHELL})?"])
-def stop_server(project: str = "", *, _session=None):
+@tool(patterns=[
+    rf"(?:stop|shut down|terminate) {SERVICE}(?: {WHERE}(?P<project>.+?))?(?: {KEEP_SHELL})?",
+    r"(?:i )?(?:stop|shut down|terminate) (?:the |this |my |the current )(?P<subject>project)",
+], dictated=("subject",))
+def stop_server(project: str = "", subject: str = "", *, _session=None):
     """Confirm termination of a server started by Cipher, keeping the terminal open.
 
     Args:
         project: Optional project name
     """
+    if subject:
+        current = _session.discussed if _session else None
+        active = [t for t in resources.registry.running() if t.server or t.agent]
+        if not current or len(active) != 1 or active[0].project.path != current.path or not active[0].server:
+            return "Which running server or agent do you mean? Nothing stopped."
+
     def propose(shell):
         current = shell.server
+        snapshot = shell.snapshot()
+        process = current.process
         def stop():
-            if shell not in resources.registry.running() or shell.server is not current:
+            if (shell not in resources.registry.running() or shell.server is not current
+                    or current.process is not process or shell.snapshot() != snapshot):
                 return "That server changed. I didn't stop anything."
             if not current.stop():
                 return "I couldn't verify that the server stopped."
@@ -160,4 +177,8 @@ def server_status(project: str = "", *, _session=None):
     Args:
         project: Optional project name
     """
-    return _select_server(project, _session, _status)
+    def report(shell):
+        if _session:
+            _session.foreground_job(shell)
+        return _status(shell)
+    return _select_server(project, _session, report)

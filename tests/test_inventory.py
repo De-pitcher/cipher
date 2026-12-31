@@ -10,7 +10,22 @@ import pytest
 from cipher import agents, discovery, metadata, projects
 from cipher.brain import Brain
 from cipher.conversation import Conversation
-from cipher.inventory import Inventory
+from cipher.inventory import Inventory, Record
+
+
+def test_packed_index_preserves_ambiguous_order_and_aliases(tmp_path, monkeypatch):
+    paths = [tmp_path / f"Orbit-{i}-API" for i in reversed(range(128))]
+    paths += [tmp_path / root / "Console" for root in ("North", "South")]
+    records = {p: Record(tmp_path, "workspace", "package.json", "", 1, "",
+                         metadata.Metadata(kind="application")) for p in paths}
+    settings = {"folders": [str(tmp_path)], "nicknames": {"Orchard": paths[3].name}}
+    reference = projects.Catalog(records, settings)
+    monkeypatch.setattr(projects.Catalog, "PACK_AT", 100)
+    packed = projects.Catalog(records, settings)
+    assert packed._packed and not packed.grams
+    for phrase in ("orbit api", "orbix 19 api", "console", "orchard", "south console", "orbits", "zzzzz"):
+        assert packed.shortlist(phrase.split()) == reference.shortlist(phrase.split())
+        assert projects.find(phrase, packed) == projects.find(phrase, reference)
 
 
 @pytest.fixture

@@ -18,11 +18,17 @@ max_tokens = 160          # spoken replies should be short
 keep_alive = "30m"        # how long the model stays in RAM after Cipher closes
 max_history = 18          # messages kept before the oldest half is dropped
 context_messages = 7      # bound the prompt independently of conversation state
+timeout_seconds = 15      # hard deadline for local conversational generation
+choice_timeout_seconds = 5 # shorter limit for a bounded list of options
 
 [retrieval]
 enabled = true             # optional, uses only the local Ollama instance
 model = "all-minilm:22m"   # falls back to keyword search when absent
 min_score = 0.28           # minimum similarity for an additional suggestion
+
+[routing]
+shadow = true              # compare local MiniLM suggestions after an unmatched turn with --timings
+                           # these suggestions can never call tools
 
 [tts]
 engine = "piper"          # piper | kokoro

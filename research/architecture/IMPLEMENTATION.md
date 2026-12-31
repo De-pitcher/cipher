@@ -83,6 +83,22 @@ process, terminate that tree, and execute four marker commands under the same
 PowerShell PID. Production status checks a reachable owned TCP listener.
 Only the fixture checks an HTTP response.
 
+### Follow-up after live voice testing
+
+The first shell probe checked whether commands worked after stopping a process.
+It missed a display failure. Windows PowerShell with PSReadLine 2.0 redrew the
+prompt on row zero, above the output. The default [InvokePrompt implementation](https://github.com/PowerShell/PSReadLine/blob/v2.0.0/PSReadLine/ReadLine.cs#L905-L936)
+uses the saved input row. Cipher now supplies the current row after the child
+exits and finishes any partial output line. It restores the title and exits
+an agent's alternate screen before asking PSReadLine to redraw.
+
+The expanded fixture records the row, title and invocation number of each new
+prompt. It terminates a disposable full-screen Node process through the same
+handoff used by interactive agents. A unique prompt number avoids mistaking old
+screen contents for a fresh prompt. In the scrolling case, the fixture writes
+80 lines into 40 rows. The next two prompts both appeared on the bottom row
+and all four subsequent commands succeeded. The fixture never starts Claude.
+
 ## Reproduction
 
 From the repository root, run the following with the project environment.
@@ -98,6 +114,7 @@ uv run python scripts/bench_dialogue.py --seed 55565 --families 125
 uv run python scripts/bench_choices.py
 uv run python scripts/bench_service.py
 uv run python scripts/bench_service.py --fresh
+uv run python scripts/bench_service.py --scroll
 ```
 
 ## Remaining verification

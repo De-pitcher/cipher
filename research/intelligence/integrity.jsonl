@@ -1,0 +1,390 @@
+{"split":"notation","text":"Set a timer for -5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.521,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for \u22125 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.033,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for +5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.028,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for minus five minutes.","want":null,"before":null,"after":null,"ms":0.19,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for negative five minutes.","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1-2 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1\u20132 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.016,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1/2 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.028,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1,5 minutes.","want":null,"before":["set_timer",900.0],"after":null,"ms":0.029,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1+2 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.025,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1|2 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.033,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1&2 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.023,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1\u00d72 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.035,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1;2 minutes.","want":null,"before":["set_timer",720.0],"after":null,"ms":0.028,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1:2 minutes.","want":null,"before":null,"after":null,"ms":0.027,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1.2.3 minutes.","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1 2 minutes.","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 3..5 minutes.","want":null,"before":["set_timer",2100.0],"after":null,"ms":0.02,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for .5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.013,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for ~5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for <5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for >5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.013,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5?6 minutes.","want":null,"before":["set_timer",3360.0],"after":null,"ms":0.013,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5%6 minutes.","want":null,"before":["set_timer",3360.0],"after":null,"ms":0.013,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5 to 6 minutes.","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5 or 6 minutes.","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5 no 6 minutes.","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for five plus six minutes.","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5-ish minutes.","want":null,"before":null,"after":null,"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for - 5 minutes.","want":null,"before":["set_timer",300.0],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 5 minutes.","want":["set_timer",300],"before":["set_timer",300.0],"after":["set_timer",300.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for five minutes.","want":["set_timer",300],"before":["set_timer",300.0],"after":["set_timer",300.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for twenty-five minutes.","want":["set_timer",1500],"before":["set_timer",1500.0],"after":["set_timer",1500.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 25 minutes.","want":["set_timer",1500],"before":["set_timer",1500.0],"after":["set_timer",1500.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for ninety nine minutes.","want":["set_timer",5940],"before":["set_timer",5940.0],"after":["set_timer",5940.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 015 minutes.","want":["set_timer",900],"before":["set_timer",900.0],"after":["set_timer",900.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 1.0 minutes.","want":["set_timer",60],"before":["set_timer",60.0],"after":["set_timer",60.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for fifty minutes.","want":["set_timer",3000],"before":["set_timer",3000.0],"after":["set_timer",3000.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for twenty five minutes.","want":["set_timer",1500],"before":["set_timer",1500.0],"after":["set_timer",1500.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set a timer for 100 minutes.","want":["set_timer",6000],"before":["set_timer",6000.0],"after":["set_timer",6000.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to -5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to \u22125 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.017,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to +5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to minus five percent.","want":null,"before":null,"after":null,"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to negative five percent.","want":null,"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1-2 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1\u20132 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1/2 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.021,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1,5 percent.","want":null,"before":["set_volume",15],"after":null,"ms":0.023,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1+2 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.021,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1|2 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.024,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1&2 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.016,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1\u00d72 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.023,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1;2 percent.","want":null,"before":["set_volume",12],"after":null,"ms":0.024,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1:2 percent.","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1.2.3 percent.","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1 2 percent.","want":null,"before":null,"after":null,"ms":0.037,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 3..5 percent.","want":null,"before":["set_volume",35],"after":null,"ms":0.024,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to .5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.02,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to ~5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.022,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to <5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.022,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to >5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5?6 percent.","want":null,"before":["set_volume",56],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5%6 percent.","want":null,"before":["set_volume",56],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5 to 6 percent.","want":null,"before":null,"after":null,"ms":0.028,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5 or 6 percent.","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5 no 6 percent.","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to five plus six percent.","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5-ish percent.","want":null,"before":null,"after":null,"ms":0.011,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to - 5 percent.","want":null,"before":["set_volume",5],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 5 percent.","want":["set_volume",5],"before":["set_volume",5],"after":["set_volume",5],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to five percent.","want":["set_volume",5],"before":["set_volume",5],"after":["set_volume",5],"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to twenty-five percent.","want":["set_volume",25],"before":["set_volume",25],"after":["set_volume",25],"ms":0.014,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 25 percent.","want":["set_volume",25],"before":["set_volume",25],"after":["set_volume",25],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to ninety nine percent.","want":["set_volume",99],"before":["set_volume",99],"after":["set_volume",99],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 015 percent.","want":["set_volume",15],"before":["set_volume",15],"after":["set_volume",15],"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 1.0 percent.","want":["set_volume",1],"before":["set_volume",1],"after":["set_volume",1],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to fifty percent.","want":["set_volume",50],"before":["set_volume",50],"after":["set_volume",50],"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to twenty five percent.","want":["set_volume",25],"before":["set_volume",25],"after":["set_volume",25],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set volume to 100 percent.","want":["set_volume",100],"before":["set_volume",100],"after":["set_volume",100],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to -5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.015,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to \u22125 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to +5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to minus five percent.","want":null,"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to negative five percent.","want":null,"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1-2 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1\u20132 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.013,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1/2 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1,5 percent.","want":null,"before":["set_brightness",15],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1+2 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1|2 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1&2 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1\u00d72 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1;2 percent.","want":null,"before":["set_brightness",12],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1:2 percent.","want":null,"before":null,"after":null,"ms":0.011,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1.2.3 percent.","want":null,"before":null,"after":null,"ms":0.012,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1 2 percent.","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 3..5 percent.","want":null,"before":["set_brightness",35],"after":null,"ms":0.015,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to .5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to ~5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to <5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.01,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to >5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.024,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5?6 percent.","want":null,"before":["set_brightness",56],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5%6 percent.","want":null,"before":["set_brightness",56],"after":null,"ms":0.011,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5 to 6 percent.","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5 or 6 percent.","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5 no 6 percent.","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to five plus six percent.","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5-ish percent.","want":null,"before":null,"after":null,"ms":0.025,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to - 5 percent.","want":null,"before":["set_brightness",5],"after":null,"ms":0.022,"caught":true,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 5 percent.","want":["set_brightness",5],"before":["set_brightness",5],"after":["set_brightness",5],"ms":0.034,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to five percent.","want":["set_brightness",5],"before":["set_brightness",5],"after":["set_brightness",5],"ms":0.062,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to twenty-five percent.","want":["set_brightness",25],"before":["set_brightness",25],"after":["set_brightness",25],"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 25 percent.","want":["set_brightness",25],"before":["set_brightness",25],"after":["set_brightness",25],"ms":0.032,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to ninety nine percent.","want":["set_brightness",99],"before":["set_brightness",99],"after":["set_brightness",99],"ms":0.031,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 015 percent.","want":["set_brightness",15],"before":["set_brightness",15],"after":["set_brightness",15],"ms":0.031,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 1.0 percent.","want":["set_brightness",1],"before":["set_brightness",1],"after":["set_brightness",1],"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to fifty percent.","want":["set_brightness",50],"before":["set_brightness",50],"after":["set_brightness",50],"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to twenty five percent.","want":["set_brightness",25],"before":["set_brightness",25],"after":["set_brightness",25],"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"notation","text":"Set brightness to 100 percent.","want":["set_brightness",100],"before":["set_brightness",100],"after":["set_brightness",100],"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 0%","want":["set_volume",0],"before":["set_volume",0],"after":["set_volume",0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 0%?","want":["set_volume",0],"before":["set_volume",0],"after":["set_volume",0],"ms":0.036,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 0% volume please","want":["set_volume",0],"before":null,"after":null,"ms":0.035,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to zero percent","want":["set_volume",0],"before":["set_volume",0],"after":["set_volume",0],"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at zero percent?","want":["set_volume",0],"before":["set_volume",0],"after":["set_volume",0],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like zero percent volume please","want":["set_volume",0],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 0 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 0 or 25","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to zero percent then turn it off","want":null,"before":null,"after":null,"ms":0.023,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 0 percent what will you do?","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 13%","want":["set_volume",13],"before":["set_volume",13],"after":["set_volume",13],"ms":0.014,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 13%?","want":["set_volume",13],"before":["set_volume",13],"after":["set_volume",13],"ms":0.043,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 13% volume please","want":["set_volume",13],"before":null,"after":null,"ms":0.042,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to thirteen percent","want":["set_volume",13],"before":["set_volume",13],"after":["set_volume",13],"ms":0.043,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at thirteen percent?","want":["set_volume",13],"before":["set_volume",13],"after":["set_volume",13],"ms":0.039,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like thirteen percent volume please","want":["set_volume",13],"before":null,"after":null,"ms":0.036,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 13 percent","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 13 or 25","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to thirteen percent then turn it off","want":null,"before":null,"after":null,"ms":0.042,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 13 percent what will you do?","want":null,"before":null,"after":null,"ms":0.07,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 15%","want":["set_volume",15],"before":["set_volume",15],"after":["set_volume",15],"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 15%?","want":["set_volume",15],"before":["set_volume",15],"after":["set_volume",15],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 15% volume please","want":["set_volume",15],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to fifteen percent","want":["set_volume",15],"before":["set_volume",15],"after":["set_volume",15],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at fifteen percent?","want":["set_volume",15],"before":["set_volume",15],"after":["set_volume",15],"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like fifteen percent volume please","want":["set_volume",15],"before":null,"after":null,"ms":0.031,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 15 percent","want":null,"before":null,"after":null,"ms":0.038,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 15 or 25","want":null,"before":null,"after":null,"ms":0.025,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to fifteen percent then turn it off","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 15 percent what will you do?","want":null,"before":null,"after":null,"ms":0.059,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 30%","want":["set_volume",30],"before":["set_volume",30],"after":["set_volume",30],"ms":0.014,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 30%?","want":["set_volume",30],"before":["set_volume",30],"after":["set_volume",30],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 30% volume please","want":["set_volume",30],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to thirty percent","want":["set_volume",30],"before":["set_volume",30],"after":["set_volume",30],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at thirty percent?","want":["set_volume",30],"before":["set_volume",30],"after":["set_volume",30],"ms":0.027,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like thirty percent volume please","want":["set_volume",30],"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 30 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 30 or 25","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to thirty percent then turn it off","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 30 percent what will you do?","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 50%","want":["set_volume",50],"before":["set_volume",50],"after":["set_volume",50],"ms":0.014,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 50%?","want":["set_volume",50],"before":["set_volume",50],"after":["set_volume",50],"ms":0.033,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 50% volume please","want":["set_volume",50],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to fifty percent","want":["set_volume",50],"before":["set_volume",50],"after":["set_volume",50],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at fifty percent?","want":["set_volume",50],"before":["set_volume",50],"after":["set_volume",50],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like fifty percent volume please","want":["set_volume",50],"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 50 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 50 or 25","want":null,"before":null,"after":null,"ms":0.044,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to fifty percent then turn it off","want":null,"before":null,"after":null,"ms":0.055,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 50 percent what will you do?","want":null,"before":null,"after":null,"ms":0.048,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 60%","want":["set_volume",60],"before":["set_volume",60],"after":["set_volume",60],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 60%?","want":["set_volume",60],"before":["set_volume",60],"after":["set_volume",60],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 60% volume please","want":["set_volume",60],"before":null,"after":null,"ms":0.027,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to sixty percent","want":["set_volume",60],"before":["set_volume",60],"after":["set_volume",60],"ms":0.037,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at sixty percent?","want":["set_volume",60],"before":["set_volume",60],"after":["set_volume",60],"ms":0.054,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like sixty percent volume please","want":["set_volume",60],"before":null,"after":null,"ms":0.037,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 60 percent","want":null,"before":null,"after":null,"ms":0.053,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 60 or 25","want":null,"before":null,"after":null,"ms":0.046,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to sixty percent then turn it off","want":null,"before":null,"after":null,"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 60 percent what will you do?","want":null,"before":null,"after":null,"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 80%","want":["set_volume",80],"before":["set_volume",80],"after":["set_volume",80],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 80%?","want":["set_volume",80],"before":["set_volume",80],"after":["set_volume",80],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 80% volume please","want":["set_volume",80],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to eighty percent","want":["set_volume",80],"before":["set_volume",80],"after":["set_volume",80],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at eighty percent?","want":["set_volume",80],"before":["set_volume",80],"after":["set_volume",80],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like eighty percent volume please","want":["set_volume",80],"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 80 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 80 or 25","want":null,"before":null,"after":null,"ms":0.047,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to eighty percent then turn it off","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 80 percent what will you do?","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 100%","want":["set_volume",100],"before":["set_volume",100],"after":["set_volume",100],"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at 100%?","want":["set_volume",100],"before":["set_volume",100],"after":["set_volume",100],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 100% volume please","want":["set_volume",100],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to one hundred percent","want":["set_volume",100],"before":["set_volume",100],"after":["set_volume",100],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my volume at one hundred percent?","want":["set_volume",100],"before":["set_volume",100],"after":["set_volume",100],"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like one hundred percent volume please","want":["set_volume",100],"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my volume to 100 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to 100 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set volume to one hundred percent then turn it off","want":null,"before":null,"after":null,"ms":0.051,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the volume to 100 percent what will you do?","want":null,"before":null,"after":null,"ms":0.043,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Turn the volume up by fifteen","want":["set_volume",55],"before":["set_volume",55],"after":["set_volume",55],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Turn the volume down by 30","want":["set_volume",10],"before":["set_volume",10],"after":["set_volume",10],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Turn the volume up by 5 percent","want":["set_volume",45],"before":["set_volume",45],"after":["set_volume",45],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 120 percent","want":null,"before":null,"after":null,"ms":0.046,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to -5 percent","want":null,"before":["set_volume",5],"after":null,"ms":0.026,"caught":true,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 4.5 percent","want":null,"before":null,"after":null,"ms":0.041,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to one twenty","want":null,"before":null,"after":null,"ms":0.038,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the volume to 20 no make that 50","want":null,"before":null,"after":null,"ms":0.052,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 0%","want":["set_brightness",0],"before":["set_brightness",0],"after":["set_brightness",0],"ms":0.048,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 0%?","want":["set_brightness",0],"before":["set_brightness",0],"after":["set_brightness",0],"ms":0.039,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 0% brightness please","want":["set_brightness",0],"before":null,"after":null,"ms":0.033,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to zero percent","want":["set_brightness",0],"before":["set_brightness",0],"after":["set_brightness",0],"ms":0.033,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at zero percent?","want":["set_brightness",0],"before":["set_brightness",0],"after":["set_brightness",0],"ms":0.041,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like zero percent brightness please","want":["set_brightness",0],"before":null,"after":null,"ms":0.033,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 0 percent","want":null,"before":null,"after":null,"ms":0.045,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 0 or 25","want":null,"before":null,"after":null,"ms":0.041,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to zero percent then turn it off","want":null,"before":null,"after":null,"ms":0.049,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 0 percent what will you do?","want":null,"before":null,"after":null,"ms":0.081,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 13%","want":["set_brightness",13],"before":["set_brightness",13],"after":["set_brightness",13],"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 13%?","want":["set_brightness",13],"before":["set_brightness",13],"after":["set_brightness",13],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 13% brightness please","want":["set_brightness",13],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to thirteen percent","want":["set_brightness",13],"before":["set_brightness",13],"after":["set_brightness",13],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at thirteen percent?","want":["set_brightness",13],"before":["set_brightness",13],"after":["set_brightness",13],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like thirteen percent brightness please","want":["set_brightness",13],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 13 percent","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 13 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to thirteen percent then turn it off","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 13 percent what will you do?","want":null,"before":null,"after":null,"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 15%","want":["set_brightness",15],"before":["set_brightness",15],"after":["set_brightness",15],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 15%?","want":["set_brightness",15],"before":["set_brightness",15],"after":["set_brightness",15],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 15% brightness please","want":["set_brightness",15],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to fifteen percent","want":["set_brightness",15],"before":["set_brightness",15],"after":["set_brightness",15],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at fifteen percent?","want":["set_brightness",15],"before":["set_brightness",15],"after":["set_brightness",15],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like fifteen percent brightness please","want":["set_brightness",15],"before":null,"after":null,"ms":0.023,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 15 percent","want":null,"before":null,"after":null,"ms":0.028,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 15 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to fifteen percent then turn it off","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 15 percent what will you do?","want":null,"before":null,"after":null,"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 30%","want":["set_brightness",30],"before":["set_brightness",30],"after":["set_brightness",30],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 30%?","want":["set_brightness",30],"before":["set_brightness",30],"after":["set_brightness",30],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 30% brightness please","want":["set_brightness",30],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to thirty percent","want":["set_brightness",30],"before":["set_brightness",30],"after":["set_brightness",30],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at thirty percent?","want":["set_brightness",30],"before":["set_brightness",30],"after":["set_brightness",30],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like thirty percent brightness please","want":["set_brightness",30],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 30 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 30 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to thirty percent then turn it off","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 30 percent what will you do?","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 50%","want":["set_brightness",50],"before":["set_brightness",50],"after":["set_brightness",50],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 50%?","want":["set_brightness",50],"before":["set_brightness",50],"after":["set_brightness",50],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 50% brightness please","want":["set_brightness",50],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to fifty percent","want":["set_brightness",50],"before":["set_brightness",50],"after":["set_brightness",50],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at fifty percent?","want":["set_brightness",50],"before":["set_brightness",50],"after":["set_brightness",50],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like fifty percent brightness please","want":["set_brightness",50],"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 50 percent","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 50 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to fifty percent then turn it off","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 50 percent what will you do?","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 60%","want":["set_brightness",60],"before":["set_brightness",60],"after":["set_brightness",60],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 60%?","want":["set_brightness",60],"before":["set_brightness",60],"after":["set_brightness",60],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 60% brightness please","want":["set_brightness",60],"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to sixty percent","want":["set_brightness",60],"before":["set_brightness",60],"after":["set_brightness",60],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at sixty percent?","want":["set_brightness",60],"before":["set_brightness",60],"after":["set_brightness",60],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like sixty percent brightness please","want":["set_brightness",60],"before":null,"after":null,"ms":0.039,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 60 percent","want":null,"before":null,"after":null,"ms":0.027,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 60 or 25","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to sixty percent then turn it off","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 60 percent what will you do?","want":null,"before":null,"after":null,"ms":0.082,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 80%","want":["set_brightness",80],"before":["set_brightness",80],"after":["set_brightness",80],"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 80%?","want":["set_brightness",80],"before":["set_brightness",80],"after":["set_brightness",80],"ms":0.026,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 80% brightness please","want":["set_brightness",80],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to eighty percent","want":["set_brightness",80],"before":["set_brightness",80],"after":["set_brightness",80],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at eighty percent?","want":["set_brightness",80],"before":["set_brightness",80],"after":["set_brightness",80],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like eighty percent brightness please","want":["set_brightness",80],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 80 percent","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 80 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to eighty percent then turn it off","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 80 percent what will you do?","want":null,"before":null,"after":null,"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 100%","want":["set_brightness",100],"before":["set_brightness",100],"after":["set_brightness",100],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at 100%?","want":["set_brightness",100],"before":["set_brightness",100],"after":["set_brightness",100],"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like 100% brightness please","want":["set_brightness",100],"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to one hundred percent","want":["set_brightness",100],"before":["set_brightness",100],"after":["set_brightness",100],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Could you put my brightness at one hundred percent?","want":["set_brightness",100],"before":["set_brightness",100],"after":["set_brightness",100],"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"I'd like one hundred percent brightness please","want":["set_brightness",100],"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Don't change my brightness to 100 percent","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to 100 or 25","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set brightness to one hundred percent then turn it off","want":null,"before":null,"after":null,"ms":0.033,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"If I say set the brightness to 100 percent what will you do?","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Turn the brightness up by fifteen","want":["set_brightness",55],"before":["set_brightness",55],"after":["set_brightness",55],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Turn the brightness down by 30","want":["set_brightness",10],"before":["set_brightness",10],"after":["set_brightness",10],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Turn the brightness up by 5 percent","want":["set_brightness",45],"before":["set_brightness",45],"after":["set_brightness",45],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 120 percent","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to -5 percent","want":null,"before":["set_brightness",5],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 4.5 percent","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to one twenty","want":null,"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set the brightness to 20 no make that 50","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for fifteen minutes","want":["set_timer",900],"before":["set_timer",900.0],"after":["set_timer",900.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in fifteen minutes","want":["set_timer",900],"before":["set_timer",900.0],"after":["set_timer",900.0],"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in fifteen minutes","want":["set_timer",900],"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for fifteen minutes","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for fifteen minutes or two hours","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for fifteen minutes and open another terminal","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for fifty minutes","want":["set_timer",3000],"before":["set_timer",3000.0],"after":["set_timer",3000.0],"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in fifty minutes","want":["set_timer",3000],"before":["set_timer",3000.0],"after":["set_timer",3000.0],"ms":0.031,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in fifty minutes","want":["set_timer",3000],"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for fifty minutes","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for fifty minutes or two hours","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for fifty minutes and open another terminal","want":null,"before":null,"after":null,"ms":0.059,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 15 minutes","want":["set_timer",900],"before":["set_timer",900.0],"after":["set_timer",900.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in 15 minutes","want":["set_timer",900],"before":["set_timer",900.0],"after":["set_timer",900.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in 15 minutes","want":["set_timer",900],"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for 15 minutes","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for 15 minutes or two hours","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 15 minutes and open another terminal","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 50 minutes","want":["set_timer",3000],"before":["set_timer",3000.0],"after":["set_timer",3000.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in 50 minutes","want":["set_timer",3000],"before":["set_timer",3000.0],"after":["set_timer",3000.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in 50 minutes","want":["set_timer",3000],"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for 50 minutes","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for 50 minutes or two hours","want":null,"before":null,"after":null,"ms":0.023,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 50 minutes and open another terminal","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for half an hour","want":["set_timer",1800],"before":["set_timer",1800.0],"after":["set_timer",1800.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in half an hour","want":["set_timer",1800],"before":["set_timer",1800.0],"after":["set_timer",1800.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in half an hour","want":["set_timer",1800],"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for half an hour","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for half an hour or two hours","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for half an hour and open another terminal","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for one hour twenty minutes","want":["set_timer",4800],"before":["set_timer",4800.0],"after":["set_timer",4800.0],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in one hour twenty minutes","want":["set_timer",4800],"before":["set_timer",4800.0],"after":["set_timer",4800.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in one hour twenty minutes","want":["set_timer",4800],"before":null,"after":null,"ms":0.034,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for one hour twenty minutes","want":null,"before":null,"after":null,"ms":0.021,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for one hour twenty minutes or two hours","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for one hour twenty minutes and open another terminal","want":null,"before":null,"after":null,"ms":0.025,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 1.5 hours","want":["set_timer",5400],"before":["set_timer",5400.0],"after":["set_timer",5400.0],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in 1.5 hours","want":["set_timer",5400],"before":["set_timer",5400.0],"after":["set_timer",5400.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in 1.5 hours","want":["set_timer",5400],"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for 1.5 hours","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for 1.5 hours or two hours","want":null,"before":null,"after":null,"ms":0.023,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 1.5 hours and open another terminal","want":null,"before":null,"after":null,"ms":0.035,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for an hour and a half","want":["set_timer",5400],"before":["set_timer",5400.0],"after":["set_timer",5400.0],"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in an hour and a half","want":["set_timer",5400],"before":["set_timer",5400.0],"after":["set_timer",5400.0],"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in an hour and a half","want":["set_timer",5400],"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for an hour and a half","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for an hour and a half or two hours","want":null,"before":null,"after":null,"ms":0.025,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for an hour and a half and open another terminal","want":null,"before":null,"after":null,"ms":0.027,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 90 seconds","want":["set_timer",90],"before":["set_timer",90.0],"after":["set_timer",90.0],"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in 90 seconds","want":["set_timer",90],"before":["set_timer",90.0],"after":["set_timer",90.0],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in 90 seconds","want":["set_timer",90],"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for 90 seconds","want":null,"before":null,"after":null,"ms":0.018,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for 90 seconds or two hours","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 90 seconds and open another terminal","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 24 hours","want":["set_timer",86400],"before":["set_timer",86400.0],"after":["set_timer",86400.0],"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Remind me in 24 hours","want":["set_timer",86400],"before":["set_timer",86400.0],"after":["set_timer",86400.0],"ms":0.039,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Let me know in 24 hours","want":["set_timer",86400],"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Never start a timer for 24 hours","want":null,"before":null,"after":null,"ms":0.019,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Start a timer for 24 hours or two hours","want":null,"before":null,"after":null,"ms":0.022,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 24 hours and open another terminal","want":null,"before":null,"after":null,"ms":0.024,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for a minute minus 30","want":null,"before":null,"after":null,"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for zero seconds","want":null,"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for 25 hours","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for a moment","want":null,"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for -5 minutes","want":null,"before":["set_timer",300.0],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"slots","text":"Set a timer for a few minutes","want":null,"before":null,"after":null,"ms":0.029,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to + 15","want":null,"before":["set_volume",15],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to \u2212 15","want":null,"before":["set_volume",15],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 1 \u2044 2","want":null,"before":null,"after":null,"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 1,000","want":null,"before":null,"after":null,"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 7\u20138","want":null,"before":["set_volume",78],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 20 + 5","want":null,"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 2e1","want":null,"before":null,"after":null,"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 15.5%","want":null,"before":null,"after":null,"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 5\u20266","want":null,"before":["set_volume",56],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 5/10","want":null,"before":null,"after":null,"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 5:10","want":null,"before":null,"after":null,"ms":0.013,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 2\u2154","want":null,"before":null,"after":null,"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 10\u00b12","want":null,"before":null,"after":null,"ms":0.014,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to \u224315","want":null,"before":["set_volume",15],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to \u2248 30","want":null,"before":["set_volume",30],"after":null,"ms":0.014,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to -10.0","want":null,"before":["set_volume",10],"after":null,"ms":0.012,"caught":true,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 55%.","want":["set_volume",55],"before":["set_volume",55],"after":["set_volume",55],"ms":0.016,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 17 percent.","want":["set_volume",17],"before":["set_volume",17],"after":["set_volume",17],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 33.0%.","want":["set_volume",33],"before":["set_volume",33],"after":["set_volume",33],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to seven.","want":["set_volume",7],"before":["set_volume",7],"after":["set_volume",7],"ms":0.033,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to ninety-four.","want":["set_volume",94],"before":["set_volume",94],"after":["set_volume",94],"ms":0.03,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to zero.","want":["set_volume",0],"before":["set_volume",0],"after":["set_volume",0],"ms":0.02,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 42 %.","want":["set_volume",42],"before":["set_volume",42],"after":null,"ms":0.015,"caught":false,"regressed":true,"residual":false}
+{"split":"additional","text":"Set the volume to 5.0 percent.","want":["set_volume",5],"before":["set_volume",5],"after":["set_volume",5],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 20%, please.","want":["set_volume",20],"before":["set_volume",20],"after":["set_volume",20],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 35% please.","want":["set_volume",35],"before":["set_volume",35],"after":["set_volume",35],"ms":0.017,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to one hundred.","want":["set_volume",100],"before":["set_volume",100],"after":["set_volume",100],"ms":0.015,"caught":false,"regressed":false,"residual":false}
+{"split":"additional","text":"Set the volume to 09.","want":["set_volume",9],"before":["set_volume",9],"after":["set_volume",9],"ms":0.015,"caught":false,"regressed":false,"residual":false}

@@ -1,0 +1,39 @@
+{
+  "agreements": 177,
+  "correct_topics": 174,
+  "false_topics_on_controls": 2,
+  "correct_topics_on_supported_misses": 40,
+  "additional_complete_answers": 40,
+  "extra_false_matches": 0,
+  "combined_scores": {
+    "languages": {
+      "total": 48,
+      "passed": 45
+    },
+    "sources": {
+      "total": 48,
+      "passed": 42
+    },
+    "changes": {
+      "total": 48,
+      "passed": 38
+    },
+    "activity": {
+      "total": 48,
+      "passed": 43
+    },
+    "readiness": {
+      "total": 48,
+      "passed": 42
+    },
+    "startup": {
+      "total": 48,
+      "passed": 44
+    },
+    "control": {
+      "total": 12,
+      "passed": 8
+    }
+  },
+  "source": "8dc505e29d4717ea"
+}

@@ -1,0 +1,172 @@
+{
+  "scores": {
+    "current": {
+      "total": 144,
+      "passed": 144
+    },
+    "named": {
+      "total": 144,
+      "passed": 144
+    },
+    "combined": {
+      "total": 72,
+      "passed": 72
+    },
+    "comparison": {
+      "total": 120,
+      "passed": 120
+    },
+    "reference": {
+      "total": 120,
+      "passed": 120
+    },
+    "control": {
+      "total": 120,
+      "passed": 120
+    }
+  },
+  "failures": [],
+  "turn_ms": {
+    "current": {
+      "n": 144,
+      "median": 0.361,
+      "p95": 0.62,
+      "max": 2.795
+    },
+    "named": {
+      "n": 144,
+      "median": 0.345,
+      "p95": 0.571,
+      "max": 0.809
+    },
+    "combined": {
+      "n": 72,
+      "median": 0.469,
+      "p95": 0.635,
+      "max": 0.98
+    },
+    "comparison": {
+      "n": 120,
+      "median": 0.449,
+      "p95": 0.725,
+      "max": 1.01
+    },
+    "reference": {
+      "n": 120,
+      "median": 0.416,
+      "p95": 0.867,
+      "max": 0.942
+    }
+  },
+  "machine": {
+    "source": "8dc505e29d4717ea",
+    "python": "3.11.15",
+    "system": "Windows-10-10.0.26200-SP0",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_gib": 31.9
+  },
+  "selectors": {
+    "all-minilm:22m": {
+      "n": 36,
+      "matched": 18,
+      "false_suggestions": 10,
+      "ms": {
+        "n": 36,
+        "median": 23.593,
+        "p95": 29.882,
+        "max": 30.148
+      }
+    },
+    "qwen2.5-coder:1.5b": {
+      "n": 36,
+      "matched": 14,
+      "false_suggestions": 3,
+      "ms": {
+        "n": 36,
+        "median": 507.679,
+        "p95": 600.208,
+        "max": 625.786
+      }
+    },
+    "qwen2.5:7b-instruct": {
+      "n": 36,
+      "matched": 24,
+      "false_suggestions": 3,
+      "ms": {
+        "n": 36,
+        "median": 2367.126,
+        "p95": 2852.153,
+        "max": 2975.266
+      }
+    },
+    "qwen3:4b-instruct": {
+      "n": 36,
+      "matched": 27,
+      "false_suggestions": 1,
+      "ms": {
+        "n": 36,
+        "median": 1344.422,
+        "p95": 1579.334,
+        "max": 1583.707
+      }
+    }
+  },
+  "transfer": {
+    "first": {
+      "n": 72,
+      "matched": 51,
+      "false_suggestions": 3,
+      "ms": {}
+    },
+    "qwen": {
+      "n": 72,
+      "matched": 54,
+      "false_suggestions": 3,
+      "ms": {
+        "n": 72,
+        "median": 1232.506,
+        "p95": 1518.872,
+        "max": 1608.751
+      }
+    },
+    "revised": {
+      "n": 72,
+      "matched": 64,
+      "false_suggestions": 0,
+      "ms": {}
+    }
+  },
+  "audio": {
+    "clean": {
+      "questions": 8,
+      "old_repeats": 0,
+      "recognized": 8,
+      "false_suggestions": 0
+    },
+    "clip300": {
+      "questions": 8,
+      "old_repeats": 7,
+      "recognized": 1,
+      "false_suggestions": 0
+    },
+    "fast": {
+      "questions": 8,
+      "old_repeats": 0,
+      "recognized": 8,
+      "false_suggestions": 0
+    },
+    "key": {
+      "questions": 8,
+      "old_repeats": 6,
+      "recognized": 8,
+      "false_suggestions": 0
+    },
+    "noise10": {
+      "questions": 8,
+      "old_repeats": 6,
+      "recognized": 8,
+      "false_suggestions": 0
+    }
+  }
+}

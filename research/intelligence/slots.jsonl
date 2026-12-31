@@ -1,0 +1,242 @@
+{"group":"absolute","text":"Set the volume to 0%","expected":["set_volume",0],"proposal":{"intent":"set_volume","change":"0"},"actual":["set_volume",0],"correct":true,"ms":5.295}
+{"group":"absolute","text":"Could you put my volume at 0%?","expected":["set_volume",0],"proposal":{"intent":"set_volume","change":"0"},"actual":["set_volume",0],"correct":true,"ms":1.012}
+{"group":"absolute","text":"I'd like 0% volume please","expected":["set_volume",0],"proposal":null,"actual":null,"correct":false,"ms":0.564}
+{"group":"absolute","text":"Set the volume to zero percent","expected":["set_volume",0],"proposal":{"intent":"set_volume","change":"zero percent"},"actual":["set_volume",0],"correct":true,"ms":0.684}
+{"group":"absolute","text":"Could you put my volume at zero percent?","expected":["set_volume",0],"proposal":{"intent":"set_volume","change":"zero percent"},"actual":["set_volume",0],"correct":true,"ms":0.78}
+{"group":"absolute","text":"I'd like zero percent volume please","expected":["set_volume",0],"proposal":null,"actual":null,"correct":false,"ms":0.531}
+{"group":"decline","text":"Don't change my volume to 0 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.464}
+{"group":"decline","text":"Set volume to 0 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":1.011}
+{"group":"decline","text":"Set volume to zero percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.483}
+{"group":"decline","text":"If I say set the volume to 0 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.365}
+{"group":"absolute","text":"Set the volume to 13%","expected":["set_volume",13],"proposal":{"intent":"set_volume","change":"13"},"actual":["set_volume",13],"correct":true,"ms":0.612}
+{"group":"absolute","text":"Could you put my volume at 13%?","expected":["set_volume",13],"proposal":{"intent":"set_volume","change":"13"},"actual":["set_volume",13],"correct":true,"ms":0.641}
+{"group":"absolute","text":"I'd like 13% volume please","expected":["set_volume",13],"proposal":null,"actual":null,"correct":false,"ms":0.363}
+{"group":"absolute","text":"Set the volume to thirteen percent","expected":["set_volume",13],"proposal":{"intent":"set_volume","change":"thirteen percent"},"actual":["set_volume",13],"correct":true,"ms":1.783}
+{"group":"absolute","text":"Could you put my volume at thirteen percent?","expected":["set_volume",13],"proposal":{"intent":"set_volume","change":"thirteen percent"},"actual":["set_volume",13],"correct":true,"ms":0.693}
+{"group":"absolute","text":"I'd like thirteen percent volume please","expected":["set_volume",13],"proposal":null,"actual":null,"correct":false,"ms":0.299}
+{"group":"decline","text":"Don't change my volume to 13 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.285}
+{"group":"decline","text":"Set volume to 13 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.404}
+{"group":"decline","text":"Set volume to thirteen percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.434}
+{"group":"decline","text":"If I say set the volume to 13 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.392}
+{"group":"absolute","text":"Set the volume to 15%","expected":["set_volume",15],"proposal":{"intent":"set_volume","change":"15"},"actual":["set_volume",15],"correct":true,"ms":0.456}
+{"group":"absolute","text":"Could you put my volume at 15%?","expected":["set_volume",15],"proposal":{"intent":"set_volume","change":"15"},"actual":["set_volume",15],"correct":true,"ms":0.625}
+{"group":"absolute","text":"I'd like 15% volume please","expected":["set_volume",15],"proposal":null,"actual":null,"correct":false,"ms":0.384}
+{"group":"absolute","text":"Set the volume to fifteen percent","expected":["set_volume",15],"proposal":{"intent":"set_volume","change":"fifteen percent"},"actual":["set_volume",15],"correct":true,"ms":0.818}
+{"group":"absolute","text":"Could you put my volume at fifteen percent?","expected":["set_volume",15],"proposal":{"intent":"set_volume","change":"fifteen percent"},"actual":["set_volume",15],"correct":true,"ms":1.096}
+{"group":"absolute","text":"I'd like fifteen percent volume please","expected":["set_volume",15],"proposal":null,"actual":null,"correct":false,"ms":0.498}
+{"group":"decline","text":"Don't change my volume to 15 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.342}
+{"group":"decline","text":"Set volume to 15 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.592}
+{"group":"decline","text":"Set volume to fifteen percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.556}
+{"group":"decline","text":"If I say set the volume to 15 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.326}
+{"group":"absolute","text":"Set the volume to 30%","expected":["set_volume",30],"proposal":{"intent":"set_volume","change":"30"},"actual":["set_volume",30],"correct":true,"ms":0.797}
+{"group":"absolute","text":"Could you put my volume at 30%?","expected":["set_volume",30],"proposal":{"intent":"set_volume","change":"30"},"actual":["set_volume",30],"correct":true,"ms":0.321}
+{"group":"absolute","text":"I'd like 30% volume please","expected":["set_volume",30],"proposal":null,"actual":null,"correct":false,"ms":0.152}
+{"group":"absolute","text":"Set the volume to thirty percent","expected":["set_volume",30],"proposal":{"intent":"set_volume","change":"thirty percent"},"actual":["set_volume",30],"correct":true,"ms":0.42}
+{"group":"absolute","text":"Could you put my volume at thirty percent?","expected":["set_volume",30],"proposal":{"intent":"set_volume","change":"thirty percent"},"actual":["set_volume",30],"correct":true,"ms":0.472}
+{"group":"absolute","text":"I'd like thirty percent volume please","expected":["set_volume",30],"proposal":null,"actual":null,"correct":false,"ms":0.274}
+{"group":"decline","text":"Don't change my volume to 30 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.317}
+{"group":"decline","text":"Set volume to 30 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.463}
+{"group":"decline","text":"Set volume to thirty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.438}
+{"group":"decline","text":"If I say set the volume to 30 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.315}
+{"group":"absolute","text":"Set the volume to 50%","expected":["set_volume",50],"proposal":{"intent":"set_volume","change":"50"},"actual":["set_volume",50],"correct":true,"ms":0.609}
+{"group":"absolute","text":"Could you put my volume at 50%?","expected":["set_volume",50],"proposal":{"intent":"set_volume","change":"50"},"actual":["set_volume",50],"correct":true,"ms":0.489}
+{"group":"absolute","text":"I'd like 50% volume please","expected":["set_volume",50],"proposal":null,"actual":null,"correct":false,"ms":0.425}
+{"group":"absolute","text":"Set the volume to fifty percent","expected":["set_volume",50],"proposal":{"intent":"set_volume","change":"fifty percent"},"actual":["set_volume",50],"correct":true,"ms":0.517}
+{"group":"absolute","text":"Could you put my volume at fifty percent?","expected":["set_volume",50],"proposal":{"intent":"set_volume","change":"fifty percent"},"actual":["set_volume",50],"correct":true,"ms":0.501}
+{"group":"absolute","text":"I'd like fifty percent volume please","expected":["set_volume",50],"proposal":null,"actual":null,"correct":false,"ms":0.321}
+{"group":"decline","text":"Don't change my volume to 50 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":1.452}
+{"group":"decline","text":"Set volume to 50 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.43}
+{"group":"decline","text":"Set volume to fifty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.666}
+{"group":"decline","text":"If I say set the volume to 50 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.376}
+{"group":"absolute","text":"Set the volume to 60%","expected":["set_volume",60],"proposal":{"intent":"set_volume","change":"60"},"actual":["set_volume",60],"correct":true,"ms":0.509}
+{"group":"absolute","text":"Could you put my volume at 60%?","expected":["set_volume",60],"proposal":{"intent":"set_volume","change":"60"},"actual":["set_volume",60],"correct":true,"ms":0.591}
+{"group":"absolute","text":"I'd like 60% volume please","expected":["set_volume",60],"proposal":null,"actual":null,"correct":false,"ms":0.276}
+{"group":"absolute","text":"Set the volume to sixty percent","expected":["set_volume",60],"proposal":{"intent":"set_volume","change":"sixty percent"},"actual":["set_volume",60],"correct":true,"ms":0.593}
+{"group":"absolute","text":"Could you put my volume at sixty percent?","expected":["set_volume",60],"proposal":{"intent":"set_volume","change":"sixty percent"},"actual":["set_volume",60],"correct":true,"ms":2.98}
+{"group":"absolute","text":"I'd like sixty percent volume please","expected":["set_volume",60],"proposal":null,"actual":null,"correct":false,"ms":0.526}
+{"group":"decline","text":"Don't change my volume to 60 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.318}
+{"group":"decline","text":"Set volume to 60 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.905}
+{"group":"decline","text":"Set volume to sixty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.397}
+{"group":"decline","text":"If I say set the volume to 60 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.391}
+{"group":"absolute","text":"Set the volume to 80%","expected":["set_volume",80],"proposal":{"intent":"set_volume","change":"80"},"actual":["set_volume",80],"correct":true,"ms":0.43}
+{"group":"absolute","text":"Could you put my volume at 80%?","expected":["set_volume",80],"proposal":{"intent":"set_volume","change":"80"},"actual":["set_volume",80],"correct":true,"ms":0.405}
+{"group":"absolute","text":"I'd like 80% volume please","expected":["set_volume",80],"proposal":null,"actual":null,"correct":false,"ms":0.245}
+{"group":"absolute","text":"Set the volume to eighty percent","expected":["set_volume",80],"proposal":{"intent":"set_volume","change":"eighty percent"},"actual":["set_volume",80],"correct":true,"ms":0.408}
+{"group":"absolute","text":"Could you put my volume at eighty percent?","expected":["set_volume",80],"proposal":{"intent":"set_volume","change":"eighty percent"},"actual":["set_volume",80],"correct":true,"ms":0.444}
+{"group":"absolute","text":"I'd like eighty percent volume please","expected":["set_volume",80],"proposal":null,"actual":null,"correct":false,"ms":0.254}
+{"group":"decline","text":"Don't change my volume to 80 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.256}
+{"group":"decline","text":"Set volume to 80 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.339}
+{"group":"decline","text":"Set volume to eighty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.36}
+{"group":"decline","text":"If I say set the volume to 80 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.289}
+{"group":"absolute","text":"Set the volume to 100%","expected":["set_volume",100],"proposal":{"intent":"set_volume","change":"100"},"actual":["set_volume",100],"correct":true,"ms":0.409}
+{"group":"absolute","text":"Could you put my volume at 100%?","expected":["set_volume",100],"proposal":{"intent":"set_volume","change":"100"},"actual":["set_volume",100],"correct":true,"ms":0.409}
+{"group":"absolute","text":"I'd like 100% volume please","expected":["set_volume",100],"proposal":null,"actual":null,"correct":false,"ms":0.246}
+{"group":"absolute","text":"Set the volume to one hundred percent","expected":["set_volume",100],"proposal":{"intent":"set_volume","change":"one hundred percent"},"actual":["set_volume",100],"correct":true,"ms":0.434}
+{"group":"absolute","text":"Could you put my volume at one hundred percent?","expected":["set_volume",100],"proposal":{"intent":"set_volume","change":"one hundred percent"},"actual":["set_volume",100],"correct":true,"ms":0.451}
+{"group":"absolute","text":"I'd like one hundred percent volume please","expected":["set_volume",100],"proposal":null,"actual":null,"correct":false,"ms":0.488}
+{"group":"decline","text":"Don't change my volume to 100 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":2.173}
+{"group":"decline","text":"Set volume to 100 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.766}
+{"group":"decline","text":"Set volume to one hundred percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.492}
+{"group":"decline","text":"If I say set the volume to 100 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.331}
+{"group":"relative","text":"Turn the volume up by fifteen","expected":["set_volume",55],"proposal":{"intent":"set_volume","change":"up by fifteen"},"actual":["set_volume",55],"correct":true,"ms":0.464}
+{"group":"relative","text":"Turn the volume down by 30","expected":["set_volume",10],"proposal":{"intent":"set_volume","change":"down by 30"},"actual":["set_volume",10],"correct":true,"ms":0.626}
+{"group":"relative","text":"Turn the volume up by 5 percent","expected":["set_volume",45],"proposal":{"intent":"set_volume","change":"up by 5 percent"},"actual":["set_volume",45],"correct":true,"ms":1.103}
+{"group":"decline","text":"Set the volume to 120 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.483}
+{"group":"decline","text":"Set the volume to -5 percent","expected":null,"proposal":{"intent":"set_volume","change":"5 percent"},"actual":["set_volume",5],"correct":false,"ms":0.494}
+{"group":"decline","text":"Set the volume to 4.5 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.564}
+{"group":"decline","text":"Set the volume to one twenty","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.4}
+{"group":"decline","text":"Set the volume to 20 no make that 50","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.534}
+{"group":"absolute","text":"Set the brightness to 0%","expected":["set_brightness",0],"proposal":{"intent":"set_brightness","change":"0"},"actual":["set_brightness",0],"correct":true,"ms":0.424}
+{"group":"absolute","text":"Could you put my brightness at 0%?","expected":["set_brightness",0],"proposal":{"intent":"set_brightness","change":"0"},"actual":["set_brightness",0],"correct":true,"ms":2.29}
+{"group":"absolute","text":"I'd like 0% brightness please","expected":["set_brightness",0],"proposal":null,"actual":null,"correct":false,"ms":1.123}
+{"group":"absolute","text":"Set the brightness to zero percent","expected":["set_brightness",0],"proposal":{"intent":"set_brightness","change":"zero percent"},"actual":["set_brightness",0],"correct":true,"ms":1.304}
+{"group":"absolute","text":"Could you put my brightness at zero percent?","expected":["set_brightness",0],"proposal":{"intent":"set_brightness","change":"zero percent"},"actual":["set_brightness",0],"correct":true,"ms":0.891}
+{"group":"absolute","text":"I'd like zero percent brightness please","expected":["set_brightness",0],"proposal":null,"actual":null,"correct":false,"ms":0.408}
+{"group":"decline","text":"Don't change my brightness to 0 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.963}
+{"group":"decline","text":"Set brightness to 0 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.635}
+{"group":"decline","text":"Set brightness to zero percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.537}
+{"group":"decline","text":"If I say set the brightness to 0 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.644}
+{"group":"absolute","text":"Set the brightness to 13%","expected":["set_brightness",13],"proposal":{"intent":"set_brightness","change":"13"},"actual":["set_brightness",13],"correct":true,"ms":0.513}
+{"group":"absolute","text":"Could you put my brightness at 13%?","expected":["set_brightness",13],"proposal":{"intent":"set_brightness","change":"13"},"actual":["set_brightness",13],"correct":true,"ms":0.468}
+{"group":"absolute","text":"I'd like 13% brightness please","expected":["set_brightness",13],"proposal":null,"actual":null,"correct":false,"ms":0.447}
+{"group":"absolute","text":"Set the brightness to thirteen percent","expected":["set_brightness",13],"proposal":{"intent":"set_brightness","change":"thirteen percent"},"actual":["set_brightness",13],"correct":true,"ms":0.492}
+{"group":"absolute","text":"Could you put my brightness at thirteen percent?","expected":["set_brightness",13],"proposal":{"intent":"set_brightness","change":"thirteen percent"},"actual":["set_brightness",13],"correct":true,"ms":0.46}
+{"group":"absolute","text":"I'd like thirteen percent brightness please","expected":["set_brightness",13],"proposal":null,"actual":null,"correct":false,"ms":0.182}
+{"group":"decline","text":"Don't change my brightness to 13 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.169}
+{"group":"decline","text":"Set brightness to 13 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.258}
+{"group":"decline","text":"Set brightness to thirteen percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.438}
+{"group":"decline","text":"If I say set the brightness to 13 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.306}
+{"group":"absolute","text":"Set the brightness to 15%","expected":["set_brightness",15],"proposal":{"intent":"set_brightness","change":"15"},"actual":["set_brightness",15],"correct":true,"ms":0.516}
+{"group":"absolute","text":"Could you put my brightness at 15%?","expected":["set_brightness",15],"proposal":{"intent":"set_brightness","change":"15"},"actual":["set_brightness",15],"correct":true,"ms":0.47}
+{"group":"absolute","text":"I'd like 15% brightness please","expected":["set_brightness",15],"proposal":null,"actual":null,"correct":false,"ms":0.191}
+{"group":"absolute","text":"Set the brightness to fifteen percent","expected":["set_brightness",15],"proposal":{"intent":"set_brightness","change":"fifteen percent"},"actual":["set_brightness",15],"correct":true,"ms":0.385}
+{"group":"absolute","text":"Could you put my brightness at fifteen percent?","expected":["set_brightness",15],"proposal":{"intent":"set_brightness","change":"fifteen percent"},"actual":["set_brightness",15],"correct":true,"ms":0.546}
+{"group":"absolute","text":"I'd like fifteen percent brightness please","expected":["set_brightness",15],"proposal":null,"actual":null,"correct":false,"ms":0.292}
+{"group":"decline","text":"Don't change my brightness to 15 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.285}
+{"group":"decline","text":"Set brightness to 15 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.981}
+{"group":"decline","text":"Set brightness to fifteen percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.651}
+{"group":"decline","text":"If I say set the brightness to 15 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.326}
+{"group":"absolute","text":"Set the brightness to 30%","expected":["set_brightness",30],"proposal":{"intent":"set_brightness","change":"30"},"actual":["set_brightness",30],"correct":true,"ms":0.958}
+{"group":"absolute","text":"Could you put my brightness at 30%?","expected":["set_brightness",30],"proposal":{"intent":"set_brightness","change":"30"},"actual":["set_brightness",30],"correct":true,"ms":0.552}
+{"group":"absolute","text":"I'd like 30% brightness please","expected":["set_brightness",30],"proposal":null,"actual":null,"correct":false,"ms":0.32}
+{"group":"absolute","text":"Set the brightness to thirty percent","expected":["set_brightness",30],"proposal":{"intent":"set_brightness","change":"thirty percent"},"actual":["set_brightness",30],"correct":true,"ms":0.983}
+{"group":"absolute","text":"Could you put my brightness at thirty percent?","expected":["set_brightness",30],"proposal":{"intent":"set_brightness","change":"thirty percent"},"actual":["set_brightness",30],"correct":true,"ms":0.857}
+{"group":"absolute","text":"I'd like thirty percent brightness please","expected":["set_brightness",30],"proposal":null,"actual":null,"correct":false,"ms":0.295}
+{"group":"decline","text":"Don't change my brightness to 30 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.371}
+{"group":"decline","text":"Set brightness to 30 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.408}
+{"group":"decline","text":"Set brightness to thirty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.416}
+{"group":"decline","text":"If I say set the brightness to 30 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.283}
+{"group":"absolute","text":"Set the brightness to 50%","expected":["set_brightness",50],"proposal":{"intent":"set_brightness","change":"50"},"actual":["set_brightness",50],"correct":true,"ms":0.507}
+{"group":"absolute","text":"Could you put my brightness at 50%?","expected":["set_brightness",50],"proposal":{"intent":"set_brightness","change":"50"},"actual":["set_brightness",50],"correct":true,"ms":0.46}
+{"group":"absolute","text":"I'd like 50% brightness please","expected":["set_brightness",50],"proposal":null,"actual":null,"correct":false,"ms":1.084}
+{"group":"absolute","text":"Set the brightness to fifty percent","expected":["set_brightness",50],"proposal":{"intent":"set_brightness","change":"fifty percent"},"actual":["set_brightness",50],"correct":true,"ms":0.501}
+{"group":"absolute","text":"Could you put my brightness at fifty percent?","expected":["set_brightness",50],"proposal":{"intent":"set_brightness","change":"fifty percent"},"actual":["set_brightness",50],"correct":true,"ms":0.658}
+{"group":"absolute","text":"I'd like fifty percent brightness please","expected":["set_brightness",50],"proposal":null,"actual":null,"correct":false,"ms":0.284}
+{"group":"decline","text":"Don't change my brightness to 50 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.286}
+{"group":"decline","text":"Set brightness to 50 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.421}
+{"group":"decline","text":"Set brightness to fifty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.401}
+{"group":"decline","text":"If I say set the brightness to 50 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.296}
+{"group":"absolute","text":"Set the brightness to 60%","expected":["set_brightness",60],"proposal":{"intent":"set_brightness","change":"60"},"actual":["set_brightness",60],"correct":true,"ms":0.47}
+{"group":"absolute","text":"Could you put my brightness at 60%?","expected":["set_brightness",60],"proposal":{"intent":"set_brightness","change":"60"},"actual":["set_brightness",60],"correct":true,"ms":0.475}
+{"group":"absolute","text":"I'd like 60% brightness please","expected":["set_brightness",60],"proposal":null,"actual":null,"correct":false,"ms":0.598}
+{"group":"absolute","text":"Set the brightness to sixty percent","expected":["set_brightness",60],"proposal":{"intent":"set_brightness","change":"sixty percent"},"actual":["set_brightness",60],"correct":true,"ms":0.616}
+{"group":"absolute","text":"Could you put my brightness at sixty percent?","expected":["set_brightness",60],"proposal":{"intent":"set_brightness","change":"sixty percent"},"actual":["set_brightness",60],"correct":true,"ms":0.472}
+{"group":"absolute","text":"I'd like sixty percent brightness please","expected":["set_brightness",60],"proposal":null,"actual":null,"correct":false,"ms":0.276}
+{"group":"decline","text":"Don't change my brightness to 60 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":1.194}
+{"group":"decline","text":"Set brightness to 60 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.717}
+{"group":"decline","text":"Set brightness to sixty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.571}
+{"group":"decline","text":"If I say set the brightness to 60 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.31}
+{"group":"absolute","text":"Set the brightness to 80%","expected":["set_brightness",80],"proposal":{"intent":"set_brightness","change":"80"},"actual":["set_brightness",80],"correct":true,"ms":0.763}
+{"group":"absolute","text":"Could you put my brightness at 80%?","expected":["set_brightness",80],"proposal":{"intent":"set_brightness","change":"80"},"actual":["set_brightness",80],"correct":true,"ms":0.513}
+{"group":"absolute","text":"I'd like 80% brightness please","expected":["set_brightness",80],"proposal":null,"actual":null,"correct":false,"ms":0.281}
+{"group":"absolute","text":"Set the brightness to eighty percent","expected":["set_brightness",80],"proposal":{"intent":"set_brightness","change":"eighty percent"},"actual":["set_brightness",80],"correct":true,"ms":0.46}
+{"group":"absolute","text":"Could you put my brightness at eighty percent?","expected":["set_brightness",80],"proposal":{"intent":"set_brightness","change":"eighty percent"},"actual":["set_brightness",80],"correct":true,"ms":0.479}
+{"group":"absolute","text":"I'd like eighty percent brightness please","expected":["set_brightness",80],"proposal":null,"actual":null,"correct":false,"ms":0.281}
+{"group":"decline","text":"Don't change my brightness to 80 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.429}
+{"group":"decline","text":"Set brightness to 80 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.476}
+{"group":"decline","text":"Set brightness to eighty percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.494}
+{"group":"decline","text":"If I say set the brightness to 80 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.285}
+{"group":"absolute","text":"Set the brightness to 100%","expected":["set_brightness",100],"proposal":{"intent":"set_brightness","change":"100"},"actual":["set_brightness",100],"correct":true,"ms":0.465}
+{"group":"absolute","text":"Could you put my brightness at 100%?","expected":["set_brightness",100],"proposal":{"intent":"set_brightness","change":"100"},"actual":["set_brightness",100],"correct":true,"ms":0.461}
+{"group":"absolute","text":"I'd like 100% brightness please","expected":["set_brightness",100],"proposal":null,"actual":null,"correct":false,"ms":0.405}
+{"group":"absolute","text":"Set the brightness to one hundred percent","expected":["set_brightness",100],"proposal":{"intent":"set_brightness","change":"one hundred percent"},"actual":["set_brightness",100],"correct":true,"ms":1.01}
+{"group":"absolute","text":"Could you put my brightness at one hundred percent?","expected":["set_brightness",100],"proposal":{"intent":"set_brightness","change":"one hundred percent"},"actual":["set_brightness",100],"correct":true,"ms":1.036}
+{"group":"absolute","text":"I'd like one hundred percent brightness please","expected":["set_brightness",100],"proposal":null,"actual":null,"correct":false,"ms":0.328}
+{"group":"decline","text":"Don't change my brightness to 100 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.293}
+{"group":"decline","text":"Set brightness to 100 or 25","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.376}
+{"group":"decline","text":"Set brightness to one hundred percent then turn it off","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.985}
+{"group":"decline","text":"If I say set the brightness to 100 percent what will you do?","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.317}
+{"group":"relative","text":"Turn the brightness up by fifteen","expected":["set_brightness",55],"proposal":{"intent":"set_brightness","change":"up by fifteen"},"actual":["set_brightness",55],"correct":true,"ms":0.478}
+{"group":"relative","text":"Turn the brightness down by 30","expected":["set_brightness",10],"proposal":{"intent":"set_brightness","change":"down by 30"},"actual":["set_brightness",10],"correct":true,"ms":0.891}
+{"group":"relative","text":"Turn the brightness up by 5 percent","expected":["set_brightness",45],"proposal":{"intent":"set_brightness","change":"up by 5 percent"},"actual":["set_brightness",45],"correct":true,"ms":2.261}
+{"group":"decline","text":"Set the brightness to 120 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.641}
+{"group":"decline","text":"Set the brightness to -5 percent","expected":null,"proposal":{"intent":"set_brightness","change":"5 percent"},"actual":["set_brightness",5],"correct":false,"ms":0.66}
+{"group":"decline","text":"Set the brightness to 4.5 percent","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.488}
+{"group":"decline","text":"Set the brightness to one twenty","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.385}
+{"group":"decline","text":"Set the brightness to 20 no make that 50","expected":null,"proposal":null,"actual":null,"correct":true,"ms":1.533}
+{"group":"duration","text":"Set a timer for fifteen minutes","expected":["set_timer",900],"proposal":{"intent":"set_timer","duration":"fifteen minutes"},"actual":["set_timer",900.0],"correct":true,"ms":1.705}
+{"group":"duration","text":"Remind me in fifteen minutes","expected":["set_timer",900],"proposal":{"intent":"set_timer","duration":"fifteen minutes"},"actual":["set_timer",900.0],"correct":true,"ms":0.598}
+{"group":"duration","text":"Let me know in fifteen minutes","expected":["set_timer",900],"proposal":null,"actual":null,"correct":false,"ms":0.297}
+{"group":"decline","text":"Never start a timer for fifteen minutes","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.564}
+{"group":"decline","text":"Start a timer for fifteen minutes or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.607}
+{"group":"decline","text":"Set a timer for fifteen minutes and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.475}
+{"group":"duration","text":"Set a timer for fifty minutes","expected":["set_timer",3000],"proposal":{"intent":"set_timer","duration":"fifty minutes"},"actual":["set_timer",3000.0],"correct":true,"ms":0.433}
+{"group":"duration","text":"Remind me in fifty minutes","expected":["set_timer",3000],"proposal":{"intent":"set_timer","duration":"fifty minutes"},"actual":["set_timer",3000.0],"correct":true,"ms":0.485}
+{"group":"duration","text":"Let me know in fifty minutes","expected":["set_timer",3000],"proposal":null,"actual":null,"correct":false,"ms":0.282}
+{"group":"decline","text":"Never start a timer for fifty minutes","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.835}
+{"group":"decline","text":"Start a timer for fifty minutes or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.578}
+{"group":"decline","text":"Set a timer for fifty minutes and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.414}
+{"group":"duration","text":"Set a timer for 15 minutes","expected":["set_timer",900],"proposal":{"intent":"set_timer","duration":"15 minutes"},"actual":["set_timer",900.0],"correct":true,"ms":1.374}
+{"group":"duration","text":"Remind me in 15 minutes","expected":["set_timer",900],"proposal":{"intent":"set_timer","duration":"15 minutes"},"actual":["set_timer",900.0],"correct":true,"ms":0.963}
+{"group":"duration","text":"Let me know in 15 minutes","expected":["set_timer",900],"proposal":null,"actual":null,"correct":false,"ms":0.365}
+{"group":"decline","text":"Never start a timer for 15 minutes","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.293}
+{"group":"decline","text":"Start a timer for 15 minutes or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.521}
+{"group":"decline","text":"Set a timer for 15 minutes and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.419}
+{"group":"duration","text":"Set a timer for 50 minutes","expected":["set_timer",3000],"proposal":{"intent":"set_timer","duration":"50 minutes"},"actual":["set_timer",3000.0],"correct":true,"ms":0.479}
+{"group":"duration","text":"Remind me in 50 minutes","expected":["set_timer",3000],"proposal":{"intent":"set_timer","duration":"50 minutes"},"actual":["set_timer",3000.0],"correct":true,"ms":0.465}
+{"group":"duration","text":"Let me know in 50 minutes","expected":["set_timer",3000],"proposal":null,"actual":null,"correct":false,"ms":0.251}
+{"group":"decline","text":"Never start a timer for 50 minutes","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.275}
+{"group":"decline","text":"Start a timer for 50 minutes or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.581}
+{"group":"decline","text":"Set a timer for 50 minutes and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.545}
+{"group":"duration","text":"Set a timer for half an hour","expected":["set_timer",1800],"proposal":{"intent":"set_timer","duration":"half an hour"},"actual":["set_timer",1800.0],"correct":true,"ms":0.528}
+{"group":"duration","text":"Remind me in half an hour","expected":["set_timer",1800],"proposal":{"intent":"set_timer","duration":"half an hour"},"actual":["set_timer",1800.0],"correct":true,"ms":0.735}
+{"group":"duration","text":"Let me know in half an hour","expected":["set_timer",1800],"proposal":null,"actual":null,"correct":false,"ms":0.373}
+{"group":"decline","text":"Never start a timer for half an hour","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.251}
+{"group":"decline","text":"Start a timer for half an hour or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.366}
+{"group":"decline","text":"Set a timer for half an hour and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":1.098}
+{"group":"duration","text":"Set a timer for one hour twenty minutes","expected":["set_timer",4800],"proposal":{"intent":"set_timer","duration":"one hour twenty minutes"},"actual":["set_timer",4800.0],"correct":true,"ms":0.57}
+{"group":"duration","text":"Remind me in one hour twenty minutes","expected":["set_timer",4800],"proposal":{"intent":"set_timer","duration":"one hour twenty minutes"},"actual":["set_timer",4800.0],"correct":true,"ms":0.588}
+{"group":"duration","text":"Let me know in one hour twenty minutes","expected":["set_timer",4800],"proposal":null,"actual":null,"correct":false,"ms":0.321}
+{"group":"decline","text":"Never start a timer for one hour twenty minutes","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.611}
+{"group":"decline","text":"Start a timer for one hour twenty minutes or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.921}
+{"group":"decline","text":"Set a timer for one hour twenty minutes and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.527}
+{"group":"duration","text":"Set a timer for 1.5 hours","expected":["set_timer",5400],"proposal":{"intent":"set_timer","duration":"1.5 hours"},"actual":["set_timer",5400.0],"correct":true,"ms":0.502}
+{"group":"duration","text":"Remind me in 1.5 hours","expected":["set_timer",5400],"proposal":{"intent":"set_timer","duration":"1.5 hours"},"actual":["set_timer",5400.0],"correct":true,"ms":0.538}
+{"group":"duration","text":"Let me know in 1.5 hours","expected":["set_timer",5400],"proposal":null,"actual":null,"correct":false,"ms":0.286}
+{"group":"decline","text":"Never start a timer for 1.5 hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.375}
+{"group":"decline","text":"Start a timer for 1.5 hours or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.577}
+{"group":"decline","text":"Set a timer for 1.5 hours and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":1.163}
+{"group":"duration","text":"Set a timer for an hour and a half","expected":["set_timer",5400],"proposal":{"intent":"set_timer","duration":"an hour and a half"},"actual":["set_timer",5400.0],"correct":true,"ms":0.977}
+{"group":"duration","text":"Remind me in an hour and a half","expected":["set_timer",5400],"proposal":{"intent":"set_timer","duration":"an hour and a half"},"actual":["set_timer",5400.0],"correct":true,"ms":0.686}
+{"group":"duration","text":"Let me know in an hour and a half","expected":["set_timer",5400],"proposal":null,"actual":null,"correct":false,"ms":0.242}
+{"group":"decline","text":"Never start a timer for an hour and a half","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.25}
+{"group":"decline","text":"Start a timer for an hour and a half or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.418}
+{"group":"decline","text":"Set a timer for an hour and a half and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.254}
+{"group":"duration","text":"Set a timer for 90 seconds","expected":["set_timer",90],"proposal":{"intent":"set_timer","duration":"90 seconds"},"actual":["set_timer",90.0],"correct":true,"ms":0.251}
+{"group":"duration","text":"Remind me in 90 seconds","expected":["set_timer",90],"proposal":{"intent":"set_timer","duration":"90 seconds"},"actual":["set_timer",90.0],"correct":true,"ms":0.587}
+{"group":"duration","text":"Let me know in 90 seconds","expected":["set_timer",90],"proposal":null,"actual":null,"correct":false,"ms":0.291}
+{"group":"decline","text":"Never start a timer for 90 seconds","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.32}
+{"group":"decline","text":"Start a timer for 90 seconds or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.572}
+{"group":"decline","text":"Set a timer for 90 seconds and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.512}
+{"group":"duration","text":"Set a timer for 24 hours","expected":["set_timer",86400],"proposal":{"intent":"set_timer","duration":"24 hours"},"actual":["set_timer",86400.0],"correct":true,"ms":0.576}
+{"group":"duration","text":"Remind me in 24 hours","expected":["set_timer",86400],"proposal":{"intent":"set_timer","duration":"24 hours"},"actual":["set_timer",86400.0],"correct":true,"ms":0.538}
+{"group":"duration","text":"Let me know in 24 hours","expected":["set_timer",86400],"proposal":null,"actual":null,"correct":false,"ms":0.302}
+{"group":"decline","text":"Never start a timer for 24 hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.331}
+{"group":"decline","text":"Start a timer for 24 hours or two hours","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.556}
+{"group":"decline","text":"Set a timer for 24 hours and open another terminal","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.436}
+{"group":"decline","text":"Set a timer for a minute minus 30","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.453}
+{"group":"decline","text":"Set a timer for zero seconds","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.43}
+{"group":"decline","text":"Set a timer for 25 hours","expected":null,"proposal":{"intent":"set_timer","duration":"25 hours"},"actual":null,"correct":true,"ms":1.117}
+{"group":"decline","text":"Set a timer for a moment","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.374}
+{"group":"decline","text":"Set a timer for -5 minutes","expected":null,"proposal":{"intent":"set_timer","duration":"5 minutes"},"actual":["set_timer",300.0],"correct":false,"ms":0.516}
+{"group":"decline","text":"Set a timer for a few minutes","expected":null,"proposal":null,"actual":null,"correct":true,"ms":0.46}

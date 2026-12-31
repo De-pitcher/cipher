@@ -150,7 +150,7 @@ def test_llm_cannot_confirm_for_the_user(wiped):
     client = FakeClient(["/wipe disk\n/wipe desk\n/get_time"])
     brain = Brain(client)
     replies = say(brain, "clean everything up")
-    assert "one action at a time" in " ".join(replies)
+    assert "didn't run anything" in " ".join(replies)
     assert brain.conversation.pending is None and wiped == [] and len(client.requests) == 1
 
 

@@ -270,6 +270,18 @@ def test_index_selection_cannot_authorize_side_effects(lab):
     assert "nothing waiting" in lab.say("yes")
 
 
+def test_selection_invalidated_while_model_is_choosing(lab, monkeypatch):
+    lab.say("Open Atlas API in the terminal")
+    shell, = resources.registry.running()
+    def changed(*args):
+        shell.revision += 1
+        return [5]
+    monkeypatch.setattr(lab.brain, "_pick_index", changed)
+    assert "Nothing changed" in lab.say("Could you get the dev site running here?")
+    assert "nothing waiting" in lab.say("Yes")
+    assert not shell.process.children_started
+
+
 def test_model_choice_cannot_contact_github_without_approval(lab, monkeypatch):
     calls = []
     monkeypatch.setattr(workspace, "identity", lambda kind: calls.append(kind) or "Observed.")
@@ -339,3 +351,125 @@ def test_unrelated_or_external_listener_is_not_a_success(monkeypatch):
     conn = SimpleNamespace(status=servers.psutil.CONN_LISTEN, laddr=SimpleNamespace(ip="192.0.2.1", port=8000))
     proc = SimpleNamespace(children=lambda recursive: [], net_connections=lambda kind: [conn])
     assert servers.listening(proc) is None
+
+
+@pytest.mark.parametrize("followup", [
+    "How many of these of those are Python?",
+    "How many are Python files?",
+    "Of those files how many are Python?",
+    "How many of those files in Orion are Python?",
+])
+def test_file_followups_use_the_original_snapshot(lab, followup):
+    (lab.project / "module.py").touch()
+    assert "2 files" in lab.say("Many files are in Orion Project.")
+    (lab.project / "extra.py").touch()
+    assert "1 Python file" in lab.say(followup)
+    assert lab.brain.model_seconds == 0
+
+
+def test_conflicting_file_scope_needs_clarification(lab):
+    (lab.project / "module.py").touch()
+    lab.say("Count files in Orion.")
+    assert "previous count for Orion?" in lab.say("How many of those files in server projects are Python?")
+    assert "1 Python file" in lab.say("Yes")
+
+
+def test_siblings_and_subsets_keep_the_same_snapshot(lab):
+    for name in ("one.py", "one.ts", "two.tsx", "three.log"):
+        (lab.project / name).touch()
+    assert "5 files" in lab.say("Count files in Orion")
+    (lab.project / "late.py").touch()
+    assert "1 Python file" in lab.say("And the Python ones?")
+    assert "0 TypeScript files" in lab.say("How many of those are TypeScript?")
+    assert "2 TypeScript files" in lab.say("How many are TypeScript files?")
+    assert "1 log file" in lab.say("What about log?")
+    assert "1 Python file" in lab.say("Just Python.")
+    assert "2 Python files" in lab.say("Count Python files in Orion")
+    assert lab.brain.model_seconds == 0
+
+
+def test_no_auto_filter_when_subject_is_ambiguous_or_stale(lab):
+    lab.say("Count files in Orion")
+    result = lab.brain.conversation.file_set
+    for text in ("Python or TypeScript", "Don't count Python", "Delete Python files",
+                 "What about Python in Atlas", "Does Python run here?"):
+        assert result.continuation(text) is None
+    lab.say("Hello")
+    assert "no longer current" in lab.say("How many of those are Python?")
+
+
+def test_filter_can_move_to_a_named_or_clarified_project(lab):
+    (lab.project / "orion.py").touch()
+    (lab.app / "api.ts").touch()
+    lab.say("How many files are in Orion?")
+    assert "Which project should I count Python files in?" in lab.say("What about Python in another project?")
+    assert "Atlas API has 0 Python files" in lab.say("Atlas API")
+    assert "Atlas API has 1 TypeScript file" in lab.say("And the TypeScript ones?")
+    assert "Orion has 1 Python file" in lab.say("What about Python in Orion?")
+    assert lab.brain.model_seconds == 0
+
+
+def test_stop_it_requires_recent_unchanged_job_and_confirmation(lab):
+    lab.say("Open Atlas API and start the server")
+    lab.say("Yes")
+    shell, = resources.registry.running()
+    assert "Terminate" in lab.say("Stop it")
+    assert shell.server.live
+    shell.revision += 1
+    assert "changed" in lab.say("Yes")
+    assert shell.server.live
+    assert "Nothing stopped" in lab.say("Stop it")
+
+
+def test_stop_it_during_a_question_cancels_instead_of_retargeting(lab):
+    lab.say("Open Atlas API and start the server")
+    lab.say("Yes")
+    shell, = resources.registry.running()
+    lab.say("Close the terminal")
+    assert "cancelled" in lab.say("Stop it")
+    assert "nothing waiting" in lab.say("yes")
+    assert shell.server.live and shell.live
+
+
+def test_stop_it_from_status_leaves_shell_open(lab,monkeypatch):
+    monkeypatch.setattr(servers,"listening",lambda proc:5555)
+    lab.say("Open Atlas API and start the server")
+    lab.say("Yes")
+    shell, = resources.registry.running()
+    assert "5555" in lab.say("Is the server running?")
+    assert "Terminate" in lab.say("Stop it")
+    assert "still open" in lab.say("Yes")
+    assert resources.registry.shells()==[shell]
+
+
+@pytest.mark.parametrize("url,owner", [
+    ("git@work:demo/repo.git", "demo"),
+    ("ssh://git@work/demo/repo.git", "demo"),
+    ("ssh://git@ssh.github.com:443/demo/repo.git", "demo"),
+    ("https://work/demo/repo.git", None),
+    ("git@other:demo/repo.git", None),
+    ("git@work.invalid:demo/repo.git", None),
+])
+def test_github_alias_uses_only_local_host_mapping(lab, monkeypatch, url, owner):
+    home = lab.project
+    (home / ".ssh").mkdir()
+    (home / ".ssh/config").write_text(
+        "Host other\n HostName code.example.org\nHost work\n HostName ssh.github.com\n Port 443\n")
+    monkeypatch.setattr(workspace.Path, "home", lambda: home)
+    monkeypatch.setattr(workspace, "git", lambda *args: url)
+    result = lab.say("Who is the repository owner?")
+    assert ("belongs to demo" if owner else "couldn't verify") in result
+    assert not lab.brain.model_seconds
+
+
+def test_stop_project_requires_a_matching_live_service(lab):
+    assert "Nothing stopped" in lab.say("Stop the project")
+    lab.say("Open Atlas API and start the server")
+    lab.say("Yes")
+    target, = resources.registry.running()
+    assert "Terminate the server process" in lab.say("I stop the project.")
+    assert target.server.live
+    lab.say("Cancel")
+    lab.say("Count files in Orion")
+    assert "Nothing stopped" in lab.say("Stop the project.")
+    assert target.server.live

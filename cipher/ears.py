@@ -57,11 +57,18 @@ class Recording:
         self._transcribe, self._so_far, self._live = transcribe, so_far, live
         self._span, self._decode = span, decode
         self.preview_used = False
+        self.uncertain_onset = False
         self._ended, self._audio, self._text, self._error = Event(), None, "", None
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
 
     def finish(self, audio: np.ndarray | None) -> None:
+        if audio is not None and len(audio):
+            # Audio already active in the first 20 ms can mean a lost first word.
+            # This is only a warning. Never infer the missing words or record off-key.
+            first = audio[:SAMPLE_RATE // 50]
+            sample = audio[:SAMPLE_RATE * 8]
+            self.uncertain_onset = bool(np.mean(first * first) >= max(.005**2, .15**2 * np.mean(sample * sample)))
         self._audio = audio
         self._ended.set()
 

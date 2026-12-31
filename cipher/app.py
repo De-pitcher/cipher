@@ -13,6 +13,12 @@ from .conversation import Conversation
 KEEP_WARM_SECONDS = 600  # must be shorter than keep_alive in config.toml
 
 
+class SpeechTurn(Event):
+    """A cancellation signal owned by exactly one push-to-talk gesture."""
+    uncertain_onset = False
+    interrupted_prompt = False
+
+
 class Assistant:
     def __init__(self, mute: bool = False, use_mic: bool = True):
         print("Loading models...")
@@ -30,16 +36,30 @@ class Assistant:
         self._turn_done.set()  # load Qwen in the background, never block direct commands
         self._listening = False  # True while the hotkey is held
         self.timings = False
+        self._router = None
+        self._shadow = None
+        self._transcribing = False
         self._keys: queue.Queue = queue.Queue()
         self._recordings: queue.Queue = queue.Queue()
 
     def handle(self, text: str, cancel: Event) -> None:
+        self._interrupt_warmup()
         with self._turn:
+            if cancel.is_set():
+                return
             try:
                 self._reply(text, cancel)
             finally:
+                if (getattr(self, "timings", False) and CONFIG.get("routing", {}).get("shadow")
+                        and not cancel.is_set() and self.brain.shadow_candidate):
+                    self._shadow = text, self.brain.shadow_candidate, self.brain.conversation.turn, cancel
                 self.brain.trim()
                 self._turn_done.set()
+
+    def _interrupt_warmup(self):
+        signal = getattr(getattr(self, "brain", None), "warm_cancel", None)
+        if signal is not None:
+            signal.set()
 
     def _warm_loop(self) -> None:
         """Between requests, let the LLM read the last turn, and keep it loaded."""
@@ -48,12 +68,35 @@ class Assistant:
             self._turn_done.clear()
             if completed and getattr(self.brain, "route", "model") not in ("", "model") and self.brain.model_seconds == 0:
                 continue
-            while self._listening or self._turn.locked() or (self.speaker and self.speaker.preparing()):
+            signal = self.brain.warm_cancel = Event()
+            while self._listening or getattr(self, "_transcribing", False) or self._turn.locked() or (
+                    self.speaker and self.speaker.preparing()):
                 time.sleep(0.05)  # speech first: both need the processor
+            if signal.is_set():
+                continue
             try:
-                self.brain.warm_up()
+                if getattr(self, "_shadow", None):
+                    self._compare_routes(signal)
+                if not signal.is_set():
+                    self.brain.warm_up()
             except Exception as e:
                 print(f"[warm-up error] {e}")
+
+    def _compare_routes(self, signal):
+        from .routing import Router
+        (text, candidate, turn, cancel), self._shadow = self._shadow, None
+        if cancel.is_set() or turn != self.brain.conversation.turn:
+            return
+        self._router = self._router or Router()
+        observed = self._router.observe(text, signal)
+        if signal.is_set() or cancel.is_set():
+            return
+        if observed:
+            ranked, elapsed = observed
+            labels = ", ".join(f"{label} {score:.2f}" for label, score in ranked)
+            print(f"        [shadow turn {turn}, model {candidate}, MiniLM {elapsed:.1f} ms, {labels}]")
+        else:
+            print(f"        [shadow turn {turn}, MiniLM unavailable]")
 
     def _reply(self, text: str, cancel: Event) -> None:
         start, first = time.perf_counter(), None
@@ -64,6 +107,9 @@ class Assistant:
             print(f"Cipher: {sentence}")
             if self.speaker:
                 self.speaker.say(sentence)
+                if cancel.is_set():
+                    self.speaker.stop()
+                    break
         if first is not None:
             print(f"        [first sentence {first:.1f}s, total {time.perf_counter() - start:.1f}s]")
             if getattr(self, "timings", False):
@@ -127,7 +173,7 @@ class Assistant:
                     self._handle_speech(recording, cancel, released)
                 except Exception as e:
                     print(f"[error] {e}")
-                    if self.speaker:
+                    if self.speaker and not cancel.is_set():
                         self.speaker.say("Sorry, something went wrong.")
         except KeyboardInterrupt:
             pass
@@ -136,14 +182,21 @@ class Assistant:
 
     def _interrupt_and_listen(self) -> None:
         self._listening = True  # before stop(), or _announce could slip in between
+        unheard = getattr(self._cancel, "interrupted_prompt", False)
         self._cancel.set()
+        self._cancel = SpeechTurn()
+        self._interrupt_warmup()
         if self.speaker:
+            self._cancel.interrupted_prompt = unheard or not self.speaker.idle()
             self.speaker.stop()
         self._keys.put(("down", None))
 
     def _stop_listening(self) -> None:
+        self._transcribing = True
         self._listening = False
-        self._keys.put(("up", time.perf_counter()))
+        # Bind the token here. A new key-down can precede the recorder draining
+        # this event, in which case its transcript must never become a new turn.
+        self._keys.put(("up", (time.perf_counter(), self._cancel)))
 
     def _record_loop(self) -> None:
         while True:
@@ -155,14 +208,27 @@ class Assistant:
                     continue
                 recording = self.ears.stop()
                 if recording is not None:
-                    self._cancel = Event()
-                    self._recordings.put((recording, self._cancel, released))
+                    timestamp, token = released
+                    self._recordings.put((recording, token, timestamp))
+                elif released[1] is self._cancel:
+                    self._transcribing = False
             except Exception as e:
+                self._transcribing = False
                 print(f"[microphone error] {e}")
 
     def _handle_speech(self, recording, cancel: Event, released: float) -> None:
+        if cancel.is_set():
+            return
         start = time.perf_counter()
-        text = recording.text()
+        try:
+            text = recording.text()
+        finally:
+            if cancel is self._cancel:
+                self._transcribing = False
+        if cancel.is_set():
+            return
+        if isinstance(cancel, SpeechTurn):
+            cancel.uncertain_onset = recording.uncertain_onset
         ready = time.perf_counter()
         if not text:
             print("(heard nothing)")

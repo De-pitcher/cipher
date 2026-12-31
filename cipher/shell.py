@@ -40,6 +40,7 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -Action {
     $v = $s.view
     if ($v.ReadInt32(0) -ne -1 -or !$s.guard.WaitOne(0)) { return }
     $child = $null
+    $redraw = $false
     try {
         if ($v.ReadInt32(0) -ne -1) { return }
         $v.Write(0, [int]-2)
@@ -51,16 +52,21 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -Action {
         $start.UseShellExecute = $false
         $start.WorkingDirectory = $s.folder
         foreach ($name in $s.clean) { $start.EnvironmentVariables.Remove($name) }
-        if ($v.ReadInt32(48) -eq 1 -and $s.server) {
+        $operation = $v.ReadInt32(48)
+        if ($operation -eq 1 -and $s.server) {
             $start.FileName = $s.server
             $start.Arguments = $s.arguments
-        } elseif ($v.ReadInt32(48) -eq 0 -and $s.program) {
+        } elseif ($operation -eq 0 -and $s.program) {
             $key = [byte[]]::new(43)
             $null = $v.ReadArray(4, $key, 0, 43)
             $start.FileName = $s.program
             $start.Arguments = '--settings "' + $s.settings + '"'
             $start.EnvironmentVariables['CIPHER_TOKEN'] = [Text.Encoding]::ASCII.GetString($key)
         } else { return }
+        # OnIdle is still inside PSReadLine, which owns the original input row.
+        $title = [Console]::Title
+        [Console]::WriteLine()
+        $redraw = $true
         $child = [Diagnostics.Process]::Start($start)
         $v.Write(0, [int]$child.Id)
     } catch {
@@ -68,10 +74,23 @@ $null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -Action {
     } finally {
         $s.guard.ReleaseMutex()
     }
-    if ($child) {
-        $child.WaitForExit()
-        $child.Dispose()
-        [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    if ($redraw) {
+        try {
+            if ($child) { $child.WaitForExit() }
+        } finally {
+            if ($child) { $child.Dispose() }
+            if ($operation -eq 0 -and $Host.UI.SupportsVirtualTerminal) {
+                # A terminated full-screen client can leave its alternate
+                # buffer active with the cursor hidden and text styled.
+                $esc = [char]27
+                [Console]::Write("$esc[?1049l$esc[0m$esc[?25h")
+            }
+            try { [Console]::Title = $title } catch {}
+            # A forced stop can leave a partial line. Choose the row after
+            # output *and* scrolling, instead of PSReadLine's saved prompt row.
+            if ([Console]::CursorLeft -ne 0) { [Console]::WriteLine() }
+            [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt($null, [int][Console]::CursorTop)
+        }
     }
 }
 # Bootstrap completed. The idle callback still has to verify the prompt.

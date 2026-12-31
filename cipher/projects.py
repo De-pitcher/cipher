@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
+import numpy as np
+
 from . import discovery, metadata
 from .config import CONFIG
 from .numbers import parse_number
@@ -65,6 +67,8 @@ def _grams(word: str) -> set[str]:
 
 class Catalog(list):
     """Build name, token and relationship indexes once for each published revision."""
+    PACK_AT = 1000
+
     def __init__(self, records, settings):
         super().__init__(_names(records, settings))
         self.records = records
@@ -117,6 +121,15 @@ class Catalog(list):
             for word in keywords:
                 self.topics[word].add(path)
         self.groups = groups
+        # At scale repeated tokens can match almost every project. Pack the
+        # postings once per catalog and keep the original path/name tie break.
+        self._packed = None
+        if len(self) >= self.PACK_AT:
+            self._ordered = sorted(self, key=lambda p: (p.path, p.name))
+            ids = {p: i for i, p in enumerate(self._ordered)}
+            self._packed = {gram: np.fromiter((ids[p] for p in group), dtype=np.int32)
+                            for gram, group in self.grams.items()}
+            self.grams.clear()
         for path, record in records.items():
             if path not in self.by_path:
                 continue
@@ -145,6 +158,14 @@ class Catalog(list):
         """Avoid running edit distance against every installed project."""
         if len(self) <= 64:
             return self
+        if self._packed is not None:
+            votes = np.zeros(len(self._ordered), dtype=np.int32)
+            for gram in _grams("".join(words)):
+                ids = self._packed.get(gram)
+                if ids is not None:
+                    votes[ids] += 1
+            order = np.argsort(-votes, kind="stable")[:64]
+            return [self._ordered[i] for i in order if votes[i]]
         counts = Counter()
         for gram in sorted(_grams("".join(words))):
             counts.update(self.grams.get(gram, ()))
@@ -448,6 +469,12 @@ def refine(said: str, matches: list[Project], options: list[Project]) -> list[in
     sound = _sound(words)
     if not sound:
         return []
+    # A complete offered label outranks a shared prefix. Preserve a genuine
+    # collision, including projects that sound alike after normalization.
+    exact = [i for i, (p, label) in enumerate(zip(matches, options))
+             if sound in {_sound(p.name), _sound(label.name)}]
+    if exact:
+        return exact
     # Word boundaries matter: "api" must not select "capital". Joining adjacent
     # words lets "back end" match "backend" and "P. O. S." match "POS".
     hits = set()

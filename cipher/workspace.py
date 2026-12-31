@@ -104,6 +104,48 @@ class FileSet:
         return FileSet(self.project, Counter({k: self.counts[k] for k in keys}), self.scope)
 
 
+@dataclass(frozen=True)
+class FileResult:
+    """Keep the source for a different filter and the selection for a subset."""
+    source: FileSet
+    selected: FileSet
+    extension: str
+    turn: int
+
+    @property
+    def project(self):
+        return self.source.project
+
+    def continuation(self, words):
+        """Resolve one facet. Every other word must belong to the count request."""
+        tokens = words.casefold().split()
+        if not tokens or len(tokens) > 20:
+            return None
+        links = {"and", "also", "what", "how", "about", "the", "those", "these", "ones",
+                 "there", "of", "them", "many", "are", "is", "files", "file", "just", "only",
+                 "please", "that", "within", "from", "out", "same", "for", "dot", "figure",
+                 "break", "could", "you", "give", "me", "number"}
+        # Never silently consume an explicit new project, task, or second filter.
+        if not re.fullmatch(r"[\w\s]+", words):
+            return None
+        found = []
+        for i, token in enumerate(tokens):
+            pair = " ".join(tokens[i:i+2])
+            if " " in pair and pair in EXTENSIONS:
+                found.append((i, i+2))
+            elif token in EXTENSIONS or token not in links and token in self.source.counts:
+                found.append((i, i+1))
+        if len(found) != 1:
+            return None
+        start, end = found[0]
+        rest = set(tokens[:start]+tokens[end:])
+        if rest - links or rest and not rest.intersection({
+                "and", "about", "many", "only", "just", "those", "these", "within", "ones",
+                "figure", "number", "break", "them", "also", "dot"}):
+            return None
+        return " ".join(words.split()[start:end])
+
+
 def enumerate_files(project):
     root = project.path
     # A nested package may belong to an enclosing Git repository.
@@ -122,15 +164,48 @@ def enumerate_files(project):
     return FileSet(project, counts, scope)
 
 
+def _github_ssh_host(host):
+    """Read simple host aliases locally. Never invoke SSH or evaluate Match exec."""
+    host = host.casefold()
+    allowed = {"github.com", "ssh.github.com"}
+    if host in allowed:
+        return True
+    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", host):
+        return False
+    config = discovery.read(Path.home() / ".ssh" / "config", 65537)
+    if len(config) > 65536:
+        return False
+    selected = False
+    for line in config.splitlines():
+        line = line.partition("#")[0].strip().casefold()
+        parts = re.split(r"\s*=\s*|\s+", line, maxsplit=1)
+        if len(parts) != 2:
+            continue
+        key, value = parts
+        if key in {"include", "match"}:
+            return False  # Effective settings depend on other files or conditions.
+        if key == "host":
+            names = value.split()
+            selected = host in names and not any(n.startswith("!") for n in names)
+        elif key == "hostname" and selected:
+            return value.strip('"') in allowed
+    return False
+
+
 def github_owner(remote):
     """Accept only known GitHub fetch URL shapes. Discard userinfo, query and fragment."""
-    match = re.fullmatch(r"git@github\.com:([^/]+)/[^/\s]+", remote, re.I)
+    match = re.fullmatch(r"git@([a-z0-9._-]+):([^/]+)/[^/\s]+", remote, re.I)
     if match:
-        owner = match[1]
+        if not _github_ssh_host(match[1]):
+            return None
+        owner = match[2]
     else:
         try:
             url = urlsplit(remote)
-            if url.hostname != "github.com" or url.scheme not in {"https", "ssh", "git"}:
+            if url.scheme == "ssh":
+                if not _github_ssh_host(url.hostname or ""):
+                    return None
+            elif url.hostname != "github.com" or url.scheme not in {"https", "git"}:
                 return None
             owner, _ = url.path.strip("/").split("/")
         except ValueError:

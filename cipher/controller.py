@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass
 
-from . import recovery, tools
+from . import numbers, recovery, tools
 from .intent import Intent, valid
 
 GREETING = re.compile(r"(?:hello|hi|hey)(?: cipher)?", re.I)
@@ -19,6 +19,47 @@ CONTROLS = {"terminal_status", "check_agent", "stop_agent", "stop_in_shell", "cl
             "file_count", "git_identity", "server_status", "stop_server", "start_server",
             "parent_projects", "list_projects", "find_projects", "get_time", "get_system_info"}
 LAUNCH = {"open_terminal", "open_app", "initialize_agent", "start_agent", "start_server"}
+QUANTITIES = {"set_timer", "cancel_timer", "set_volume", "set_brightness"}
+READ_ONLY = {"file_count", "get_time", "get_system_info", "check_agent", "terminal_status",
+             "server_status", "check_timers", "parent_projects", "list_projects",
+             "find_projects", "describe_project", "project_facts"}
+CONFIRMED = {"close_terminal", "stop_agent", "stop_in_shell", "stop_server", "start_server",
+             "start_agent", "initialize_agent", "cancel_timer"}
+NEGATED = re.compile(r"\b(?:no|not|never|don't|didn't|shouldn't)\b", re.I)
+QUANTITY_WARNING = "I couldn't verify that number. Please say one value with its unit."
+
+
+def intact_quantity(plan, raw, cleaned):
+    if plan.name not in QUANTITIES:
+        return True
+    return numbers.intact(raw, cleaned, duration=plan.name.endswith("_timer"))
+
+
+def requested_quantity(words):
+    """Resolve an indirect measurement only if its entire value and unit parse.
+
+    Return an unapproved proposal. Ranges, corrections and unrelated clauses
+    cannot be reduced to the first number that happens to match.
+    """
+    words = words.casefold()
+    desire = re.fullmatch(r"(?:i (?:would like|want|need)|i'd like|give me) (.+)", words)
+    reminder = re.fullmatch(r"(?:alert me|notify me|let me know|tell me) in (.+)", words)
+    if reminder:
+        plan = Intent("set_timer", {"duration": reminder[1]})
+    elif desire:
+        value = desire[1]
+        match = re.fullmatch(r"(.+?) (?:screen )?(volume|brightness)", value)
+        if match:
+            plan = Intent("set_" + match[2], {"change": match[1]})
+        elif match := re.fullmatch(r"(?:my |the )?(?:screen )?(volume|brightness) (?:at|to) (.+)", value):
+            plan = Intent("set_" + match[1], {"change": match[2]})
+        elif match := re.fullmatch(r"(?:a )?(.+?) timer", value):
+            plan = Intent("set_timer", {"duration": match[1]})
+        else:
+            return None
+    else:
+        return None
+    return plan if valid(plan) else None
 
 
 @dataclass(frozen=True)
@@ -27,13 +68,27 @@ class Turn:
     words: str
     candidates: tuple[Intent, ...]
     refusal: str = ""
+    read_back: bool = False
+
+    def onset_policy(self):
+        """Preserve safe queries and existing confirmations. Review immediate effects."""
+        if not self.candidates:
+            return "repeat"
+        if all(p.name in READ_ONLY or p.name in CONFIRMED or
+               p.name in {"set_volume", "set_brightness"} and not p.args.get("change")
+               for p in self.candidates):
+            return "normal"
+        if len(self.candidates) == 1 and self.candidates[0].name in {
+                "set_timer", "set_volume", "set_brightness", "open_app"}:
+            return "review"
+        return "repeat"
 
     def interrupts(self, pending, conversational=False):
         if not pending or isinstance(pending, tools.Confirm):
             return False
         if isinstance(pending, tools.Ask) and pending.slot not in {"project", "task", "identity"}:
             return False  # opaque free dictation, e.g. a note
-        if self.refusal or conversational or GREETING.fullmatch(self.words):
+        if self.refusal or self.read_back or conversational or GREETING.fullmatch(self.words):
             return True
         if any(p.name in CONTROLS for p in self.candidates):
             return True
@@ -47,13 +102,32 @@ class Turn:
         """An inferred tool cannot reverse direction, erase constraints or grant consent."""
         if plan.name == "answer":
             return True
+        # Preserve the actual target. The language model sometimes copies a
+        # project from an example in its prompt even when none was spoken.
+        if project := plan.args.get("project"):
+            target = " ".join(re.findall(r"\w+", project.casefold().replace("_", " ")))
+            spoken = " ".join(re.findall(r"\w+", self.text.casefold().replace("_", " ")))
+            if not target or f" {target} " not in f" {spoken} ":
+                return False
+        if not intact_quantity(plan, self.text, self.words):
+            return False
+        if NEGATED.search(self.words):
+            return False
+        if plan.name in QUANTITIES:
+            # A generated value cannot silently replace an explicit spoken digit.
+            digits = re.findall(r"\d+(?:\.\d+)?", self.text)
+            if digits and digits != re.findall(r"\d+(?:\.\d+)?", " ".join(plan.args.values())):
+                return False
+        if plan.name in {"stop_agent", "stop_server", "stop_in_shell", "close_terminal"}:
+            if re.search(r"\b(?:launch|start|open up|get .+ running|spin up|fire up)\b", self.words, re.I):
+                return False
+        if plan.name in LAUNCH and re.search(r"\b(?:exit|quit|shut down|terminate|stop|close)\b", self.words, re.I):
+            return False
         if (ENDING.match(self.words) or QUESTION.match(self.words)) and plan.name in LAUNCH:
             return False
         if QUESTION.match(self.words) and plan.name in {"stop_agent", "close_terminal", "stop_server", "stop_in_shell"}:
             return False
         if plan.name in {"stop_agent", "close_terminal", "stop_server"} and PROTECT.search(self.words):
-            return False
-        if plan.name in LAUNCH and re.search(r"\b(?:never|don't|do not|not to)\b", self.words, re.I):
             return False
         return True
 
@@ -147,6 +221,13 @@ def inspect(text):
         text = "close the agent terminal" if targets - {""} else "close the terminal"
         words = text
     plans = ranked(text)
+    indirect = requested_quantity(words) if not plans else None
+    if indirect:
+        plans = (indirect,)
+    if any(not intact_quantity(p, text, words) for p in plans):
+        return Turn(text, words, (), QUANTITY_WARNING)
+    if not plans and recovery.constrained_exit(words):
+        plans = (Intent("stop_in_shell", {"request": words}),)
     if ENDING.match(words) and RESOURCE.search(words):
         protected = any(p.name == "stop_in_shell" or
                         (p.name == "stop_server" and not PROTECT.search(p.args.get("project", "")))
@@ -158,4 +239,4 @@ def inspect(text):
             return Turn(text, words, (), "Should I stop an agent or close a terminal? Please name the target.")
     if re.match(r"^(?:don't|do not|never)\b", words, re.I) and RESOURCE.search(words):
         return Turn(text, words, (), "Okay, I won't.")
-    return Turn(text, words, plans)
+    return Turn(text, words, plans, read_back=bool(indirect))

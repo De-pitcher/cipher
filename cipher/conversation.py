@@ -33,6 +33,8 @@ class Conversation:
     def __init__(self, database: Path | None = None):
         self.pending: tuple[Question, float] | None = None
         self.turn = 0
+        self.cancel = None
+        self.foreground = None
         self.misses = 0
         self.file_set = None
         self.intent: Intent | None = None
@@ -43,6 +45,7 @@ class Conversation:
         self.discussed: Project | None = None
         self.subjects: tuple[Path, ...] = ()
         self.comparison: tuple[Path, ...] = ()
+        self.mentions: list[tuple[Project, int]] = []
         self.search_results: tuple[Path, ...] = ()
         self.selection: tuple[str, Path] | None = None
         self.db = None
@@ -71,7 +74,29 @@ class Conversation:
             return candidates
         return sorted(candidates, key=lambda p: -counts.get(p.path, 0))
 
+    def foreground_job(self, terminal):
+        """A deictic reference is valid only for the same recently observed job."""
+        self.foreground = (terminal, terminal.snapshot(), self.turn)
+
+    def recent_job(self, live):
+        if not self.foreground:
+            return None
+        terminal, snapshot, turn = self.foreground
+        active = [t for t in live if t.server or t.agent]
+        if (self.turn == turn + 1 and active == [terminal] and terminal.snapshot() == snapshot
+                and terminal.project.path in self.subjects):
+            return terminal
+        return None
+
+    def mention(self, items):
+        """Bound references to observed project IDs in this conversation only."""
+        paths = {item.path for item in items}
+        older = [(item, turn) for item, turn in self.mentions
+                 if item.path not in paths and self.turn - turn <= 8]
+        self.mentions = ([(item, self.turn) for item in items] + older)[:4]
+
     def used(self, project: Project, *, confirmed: bool = False) -> None:
+        self.mention([project])
         if self.file_set and self.file_set.project.path != project.path:
             self.file_set = None
         self.discussed = project

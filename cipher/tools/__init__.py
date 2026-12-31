@@ -147,7 +147,20 @@ def match(text: str, session=None):
     """Programmatic entry point using the same ranking as a spoken turn."""
     from ..controller import inspect as inspect_turn
 
-    return dispatch(inspect_turn(text).candidates, session)
+    turn = inspect_turn(text)
+    return dispatch_turn(turn, session)
+
+
+def dispatch_turn(turn, session):
+    if not turn.read_back:
+        return dispatch(turn.candidates, session)
+    from ..intent import review
+    plan, = turn.candidates
+    # Force the spoken read-back even when the text names an allowed app.
+    prompt = review(plan, "")
+    if not prompt:
+        return plan, "Please restate the command."
+    return plan, Confirm(prompt, lambda: run(plan.name, plan.args, session))
 
 
 def dispatch(candidates, session):
@@ -162,6 +175,8 @@ def dispatch(candidates, session):
 
 def run(name: str, args: dict, session=None, *, defer: bool = False) -> str | Question:
     """Execute a validated action. Only application code may inject a session."""
+    if session and session.cancel and session.cancel.is_set():
+        return "Interrupted."
     if name not in _registry:
         return f"I don't have a tool called {name}."
     func = _registry[name].func

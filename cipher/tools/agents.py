@@ -32,6 +32,12 @@ def interactive_reply(words: str, chosen: str) -> str | None:
     words = re.sub(r"\b(?:um|uh)\s+", "", words.lower()).strip()
     if re.fullmatch(rf"(?:nothing|{NO_TASK})(?: please)?", words):
         return chosen
+    # A short false start before an explicit no-task clause can be a split
+    # pronunciation of "nothing". Never change the body of a coding task.
+    if repeated := re.fullmatch(rf"([a-z]+(?: [a-z]+)?) (?:{NO_TASK})", words):
+        from ..recovery import similarity
+        if similarity(repeated[1].replace(" ", ""), "nothing") >= .8:
+            return chosen
     rest = CORRECTION.sub("", words)
     match = re.fullmatch(rf"{INIT}(?: (?:in|on|for) (.+?))?(?: {NO_TASK})?", rest)
     if not match:
@@ -139,6 +145,8 @@ def _confirm(project: Project, task: str, session, terminal=None) -> Confirm:
             return "That project is no longer available."
         if terminal and (terminal not in resources.registry.shells() or terminal.snapshot() != state):
             return "That terminal is no longer available. Please ask again."
+        if session and session.cancel and session.cancel.is_set():
+            return "Interrupted."
         try:
             if terminal and hasattr(terminal.process, "start_agent"):
                 agent = agents.start(project, task, terminal=terminal)
@@ -153,6 +161,9 @@ def _confirm(project: Project, task: str, session, terminal=None) -> Confirm:
         if session:
             session.used(project, confirmed=True)
             session.last_topic = "terminal"
+            host = next((t for t in resources.registry.running() if t.agent is agent), None)
+            if host:
+                session.foreground_job(host)
         if not task:
             return f"Starting {agent.name} without a task."
         return f"Starting {agent.name}. Keep an eye on its window for questions."
@@ -193,7 +204,12 @@ def check_agent(project: str = "", *, _session=None) -> str | Question:
         project: The project it is working in. Leave empty if not stated
     """
     def check(chosen: Project | None) -> str:
-        return " ".join(_status(agent) for agent in _running(chosen)) or _none(chosen)
+        active = _running(chosen)
+        if _session and len(active) == 1:
+            host = next((t for t in resources.registry.running() if t.agent is active[0]), None)
+            if host:
+                _session.foreground_job(host)
+        return " ".join(_status(agent) for agent in active) or _none(chosen)
 
     return _in_running(project, check, _session) if project.strip() and agents.running() else check(None)
 

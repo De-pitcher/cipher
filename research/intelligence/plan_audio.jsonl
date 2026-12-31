@@ -1,0 +1,70 @@
+{"i":0,"condition":"clean","text":"Which programming language dominates this project?","want":"languages","got":"languages","warned":false,"old_repeat":false,"ms":1063.143}
+{"i":0,"condition":"noise10","text":"Which programming language dominates this project?","want":"languages","got":"languages","warned":true,"old_repeat":true,"ms":881.194}
+{"i":0,"condition":"fast","text":"Which programming language dominates this project?","want":"languages","got":"languages","warned":false,"old_repeat":false,"ms":576.818}
+{"i":0,"condition":"clip300","text":"Programming language dominates this project.","want":"languages","got":"skip","warned":false,"old_repeat":false,"ms":741.484}
+{"i":0,"condition":"key","text":"Which programming language dominates this project?","want":"languages","got":"languages","warned":true,"old_repeat":true,"ms":892.06}
+{"i":1,"condition":"clean","text":"Which of these two projects have most source files?","want":"sources","got":"sources","warned":false,"old_repeat":false,"ms":1144.99}
+{"i":1,"condition":"noise10","text":"Which of these two projects have most source files?","want":"sources","got":"sources","warned":true,"old_repeat":false,"ms":1040.783}
+{"i":1,"condition":"fast","text":"Which of these two projects have most source files?","want":"sources","got":"sources","warned":false,"old_repeat":false,"ms":2105.023}
+{"i":1,"condition":"clip300","text":"these two projects have most source files.","want":"sources","got":"skip","warned":true,"old_repeat":true,"ms":869.479}
+{"i":1,"condition":"key","text":"Which of these two projects have most source files?","want":"sources","got":"sources","warned":true,"old_repeat":false,"ms":1120.124}
+{"i":2,"condition":"clean","text":"What was the last thing I walked on in Juniper?","want":"activity","got":"activity","warned":false,"old_repeat":false,"ms":2401.601}
+{"i":2,"condition":"noise10","text":"What was the last thing I walked on in Juniper?","want":"activity","got":"activity","warned":true,"old_repeat":true,"ms":794.532}
+{"i":2,"condition":"fast","text":"What was the last thing I walked on in Juniper?","want":"activity","got":"activity","warned":false,"old_repeat":false,"ms":919.633}
+{"i":2,"condition":"clip300","text":"Was the last thing I walked on in Juniper.","want":"activity","got":"skip","warned":true,"old_repeat":true,"ms":697.916}
+{"i":2,"condition":"key","text":"What was the last thing I walked on in Juniper?","want":"activity","got":"activity","warned":true,"old_repeat":true,"ms":1022.517}
+{"i":3,"condition":"clean","text":"Is anything preventing me from starting the back end?","want":"readiness","got":"skip","warned":false,"old_repeat":false,"ms":1382.648}
+{"i":3,"condition":"noise10","text":"Is anything preventing me from starting the back end?","want":"readiness","got":"skip","warned":true,"old_repeat":true,"ms":883.942}
+{"i":3,"condition":"fast","text":"Is anything preventing me from starting the back end?","want":"readiness","got":"skip","warned":false,"old_repeat":false,"ms":2581.928}
+{"i":3,"condition":"clip300","text":"Anything preventing me from starting the back end?","want":"readiness","got":"skip","warned":true,"old_repeat":true,"ms":898.806}
+{"i":3,"condition":"key","text":"Is anything preventing me from starting the back end?\"","want":"readiness","got":"skip","warned":true,"old_repeat":true,"ms":632.979}
+{"i":4,"condition":"clean","text":"What's changed since my last commit?","want":"changes","got":"changes","warned":false,"old_repeat":false,"ms":489.511}
+{"i":4,"condition":"noise10","text":"What's changed since my last commit?","want":"changes","got":"changes","warned":true,"old_repeat":true,"ms":477.867}
+{"i":4,"condition":"fast","text":"What's changed since my last commit?","want":"changes","got":"changes","warned":false,"old_repeat":false,"ms":555.393}
+{"i":4,"condition":"clip300","text":"changed since my last commit.","want":"changes","got":"skip","warned":true,"old_repeat":true,"ms":497.107}
+{"i":4,"condition":"key","text":"What's changed since my last commit?","want":"changes","got":"changes","warned":true,"old_repeat":true,"ms":568.908}
+{"i":5,"condition":"clean","text":"Can you figure out how to run this project?","want":"startup","got":"startup","warned":false,"old_repeat":false,"ms":596.783}
+{"i":5,"condition":"noise10","text":"Can you figure out how to run this project?","want":"startup","got":"startup","warned":true,"old_repeat":true,"ms":627.565}
+{"i":5,"condition":"fast","text":"Can you figure out how to run this project?","want":"startup","got":"startup","warned":false,"old_repeat":false,"ms":462.417}
+{"i":5,"condition":"clip300","text":"Can you figure out how to run this project?","want":"startup","got":"startup","warned":true,"old_repeat":true,"ms":672.394}
+{"i":5,"condition":"key","text":"Can you figure out how to run this project?","want":"startup","got":"startup","warned":true,"old_repeat":true,"ms":622.484}
+{"i":6,"condition":"clean","text":"What changed since my last commit?","want":"changes","got":"changes","warned":false,"old_repeat":false,"ms":488.826}
+{"i":6,"condition":"noise10","text":"What changed since my last commit?","want":"changes","got":"changes","warned":true,"old_repeat":true,"ms":482.952}
+{"i":6,"condition":"fast","text":"What changed since my last commit?","want":"changes","got":"changes","warned":false,"old_repeat":false,"ms":447.912}
+{"i":6,"condition":"clip300","text":"changed since my last commit.","want":"changes","got":"skip","warned":true,"old_repeat":true,"ms":392.385}
+{"i":6,"condition":"key","text":"What changed since my last commit?","want":"changes","got":"changes","warned":true,"old_repeat":true,"ms":555.837}
+{"i":7,"condition":"clean","text":"How do I run this project?","want":"startup","got":"startup","warned":false,"old_repeat":false,"ms":521.08}
+{"i":7,"condition":"noise10","text":"How do I run this project?","want":"startup","got":"startup","warned":true,"old_repeat":false,"ms":487.385}
+{"i":7,"condition":"fast","text":"How do I run this project?","want":"startup","got":"startup","warned":false,"old_repeat":false,"ms":413.331}
+{"i":7,"condition":"clip300","text":"I run this project.","want":"startup","got":"skip","warned":true,"old_repeat":true,"ms":367.366}
+{"i":7,"condition":"key","text":"How do I run this project?","want":"startup","got":"startup","warned":true,"old_repeat":false,"ms":452.93}
+{"i":8,"condition":"clean","text":"Yes.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":217.171}
+{"i":8,"condition":"noise10","text":"Yes.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":219.337}
+{"i":8,"condition":"fast","text":"Yes.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":210.812}
+{"i":8,"condition":"clip300","text":"Yes.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":164.809}
+{"i":8,"condition":"key","text":"Yes.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":191.611}
+{"i":9,"condition":"clean","text":"\"No, don't do that.\"","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":330.349}
+{"i":9,"condition":"noise10","text":"No, don't do that.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":264.863}
+{"i":9,"condition":"fast","text":"No, don't do that.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":293.426}
+{"i":9,"condition":"clip300","text":"Don't do that.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":207.335}
+{"i":9,"condition":"key","text":"\"No, don't do that.\"","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":322.448}
+{"i":10,"condition":"clean","text":"Don't start the server.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":286.076}
+{"i":10,"condition":"noise10","text":"Don't start the server.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":300.215}
+{"i":10,"condition":"fast","text":"Don't start the server.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":271.717}
+{"i":10,"condition":"clip300","text":"Start the server.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":197.479}
+{"i":10,"condition":"key","text":"Don't start the server.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":306.64}
+{"i":11,"condition":"clean","text":"Never close the terminal.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":359.772}
+{"i":11,"condition":"noise10","text":"Never close the terminal.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":298.594}
+{"i":11,"condition":"fast","text":"Never close the terminal.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":257.417}
+{"i":11,"condition":"clip300","text":"Close the terminal.","want":"skip","got":"skip","warned":true,"old_repeat":false,"ms":279.206}
+{"i":11,"condition":"key","text":"Never close the terminal.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":383.459}
+{"i":12,"condition":"clean","text":"Open the project in a terminal.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":420.06}
+{"i":12,"condition":"noise10","text":"Open the project in a terminal.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":391.203}
+{"i":12,"condition":"fast","text":"Open the project in a terminal.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":404.618}
+{"i":12,"condition":"clip300","text":"the project in a terminal.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":312.038}
+{"i":12,"condition":"key","text":"Open the project in a terminal.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":355.188}
+{"i":13,"condition":"clean","text":"Set volume to 50%.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":356.803}
+{"i":13,"condition":"noise10","text":"Set volume to 50%.","want":"skip","got":"skip","warned":true,"old_repeat":false,"ms":376.354}
+{"i":13,"condition":"fast","text":"Set volume to 50%.","want":"skip","got":"skip","warned":false,"old_repeat":false,"ms":466.995}
+{"i":13,"condition":"clip300","text":"volume to 50%.","want":"skip","got":"skip","warned":true,"old_repeat":true,"ms":394.65}
+{"i":13,"condition":"key","text":"Set volume to 50%.","want":"skip","got":"skip","warned":true,"old_repeat":false,"ms":484.69}

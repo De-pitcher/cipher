@@ -11,12 +11,16 @@ if __name__ == "__main__":
     parser.add_argument("--text", action="store_true", help="type instead of talking (no microphone)")
     parser.add_argument("--mute", action="store_true", help="print replies without speaking")
     parser.add_argument("--timings", action="store_true", help="report speech, routing and language model latency")
+    parser.add_argument("--investigate", action="store_true",
+                        help="try read-only project reasoning alongside the existing voice controls")
     inspection = parser.add_mutually_exclusive_group()
     inspection.add_argument("--inventory", choices=("list", "refresh", "members", "clear"),
                             help="manage the local project index")
     inspection.add_argument("--find", metavar="DESCRIPTION", help="search project names and metadata locally")
     inspection.add_argument("--profile", metavar="NAME", help="inspect the evidence behind a project description")
     args = parser.parse_args()
+    if args.investigate:
+        CONFIG.setdefault("routing", {})["investigate"] = True
     try:
         index = Inventory(ROOT / ".cipher" / "inventory.sqlite3", CONFIG["projects"], CONFIG.get("retrieval"))
     except (OSError, sqlite3.Error) as exc:

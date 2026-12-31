@@ -5,9 +5,7 @@ from dataclasses import replace
 from threading import Event
 from typing import Iterator
 
-import ollama
-
-from . import controller, projects, tools, resources, recovery
+from . import controller, inference, investigation, projects, tools, resources, recovery
 from .config import CONFIG
 from .conversation import Conversation
 from .intent import Intent, decode, generate, review
@@ -45,7 +43,9 @@ REMAINDER = re.compile(r"(?:.*\b(?:terminal|window|remaining|still open)\b.* )?(
 
 class Brain:
     def __init__(self, client=None, conversation: Conversation | None = None):
-        self._client = client or ollama.Client()
+        self._client = client
+        self.warm_cancel = Event()
+        self.shadow_candidate = None
         self._history: list[dict] = []
         self.conversation = conversation or Conversation()
         self.route = ""
@@ -54,8 +54,9 @@ class Brain:
     def warm_up(self) -> None:
         """Have Ollama load the model and read everything up to the next request, so that
         request doesn't pay for it. Cheap when there is nothing new to read."""
-        for _ in generate(self._client, [*self._context(), {"role": "user", "content": "Hi"}], limit=1):
-            pass
+        history = [*self._context(), {"role": "user", "content": "Hi"}]
+        inference.complete(self._client, lambda client: generate(client, history, limit=1),
+                           self.warm_cancel, budget=90)
 
     def _context(self):
         history = self._history[-CONFIG["llm"].get("context_messages", 7):]
@@ -76,11 +77,51 @@ class Brain:
         if cancel.is_set():
             return  # the user is already speaking again; let those words be the answer
         self.route, self.model_seconds = "direct", 0.0
+        self.shadow_candidate = None
         session = self.conversation
+        session.cancel = cancel
         session.turn += 1
         turn = controller.inspect(text)
         pending = session.pending
         session.current_words = turn.words.casefold()
+        if cancel.is_set():
+            return
+        stop_reference = re.fullmatch(r"(?:stop|end|terminate) (?:it|that|that one)", turn.words, re.I)
+        if pending and stop_reference:
+            session.pending = session.intent = session.selection = None
+            yield from self._say("I cancelled the request. Nothing was stopped.", cancel)
+            return
+        # An interrupted read-back or a clipped "yes" cannot grant permission.
+        # Consume the old confirmation even if the new recording was incomplete.
+        if getattr(cancel, "interrupted_prompt", False):
+            if pending and isinstance(pending[0], Confirm):
+                session.pending = session.intent = session.selection = None
+                pending = None
+            cancel.interrupted_prompt = False
+        # A complete evidence request can be answered even with an onset warning.
+        # This path has no access to command dispatch or to an old approval.
+        # Keep free dictation opaque, including explicitly labelled agent tasks.
+        if (CONFIG.get("routing", {}).get("investigate")
+                and not (pending and isinstance(pending[0], Ask) and pending[0].slot == "dictation")
+                and (query := investigation.plan(text))):
+            session.pending = session.selection = session.intent = None
+            session.misses = 0
+            self.route = "investigation"
+            result = investigation.answer(query, session)
+            if not cancel.is_set():
+                session.intent = Intent("investigate", {})
+                self._remember({"role": "user", "content": text})
+                yield from self._tell(result, cancel)
+            return
+        if getattr(cancel, "uncertain_onset", False) and (stop_reference or not (
+                NO.fullmatch(turn.words) or CANCEL.fullmatch(turn.words) or controller.GREETING.fullmatch(turn.words))):
+            policy = turn.onset_policy()
+            if pending or policy == "repeat":
+                session.pending = session.intent = session.selection = None
+                yield from self._say("I may have missed the beginning. Please hold the key before speaking and repeat that.", cancel)
+                return
+            if policy == "review":
+                turn = replace(turn, read_back=True)
         if pending and turn.interrupts(pending[0], CAPABILITIES.fullmatch(turn.words)):
             session.pending = session.intent = session.selection = None
             pending = None
@@ -112,9 +153,29 @@ class Brain:
         self.conversation.intent = None
         self.conversation.selection = None
         words = turn.words
-        if CANCEL.fullmatch(words) or NO.fullmatch(words):
+        if stop_reference:
+            host = session.recent_job(resources.registry.running())
+            if not host:
+                yield from self._say("Which server or agent should I stop? Nothing stopped.", cancel)
+                return
+            if host.server:
+                plan = Intent("stop_server", {})
+            elif host.agent.process is not host.process:
+                plan = Intent("stop_in_shell", {"request": words})
+            else:
+                plan = Intent("stop_agent", {})
+            turn = replace(turn, candidates=(plan,), refusal="")
+            self.route = "follow-up"
+        elif CANCEL.fullmatch(words) or NO.fullmatch(words):
             yield from self._say("Okay, I won't.", cancel)
             return
+        if (not pending and session.file_set and session.file_set.turn + 1 == session.turn
+                and not turn.refusal and not any(p.name == "file_count" for p in turn.candidates)):
+            followup = tools.observations.followup(session.file_set, words)
+            if followup:
+                plan = Intent("file_count", followup)
+                turn = replace(turn, candidates=(plan,))
+                self.route = "follow-up"
         if controller.GREETING.fullmatch(words):
             yield from self._say("Hello!", cancel)
             return
@@ -146,12 +207,24 @@ class Brain:
         self.conversation.last_topic = ""
         if cancel.is_set():
             return
-        fast = tools.dispatch(turn.candidates, session)
+        fast = tools.dispatch_turn(turn, session)
         if fast is not None:
             plan, result = fast
+        elif getattr(cancel, "uncertain_onset", False):
+            yield from self._say("Please repeat the full request.", cancel)
+            return
         elif corrected := recovery.propose(words, self.conversation):
             self.route = "recovery"
             plan, result = corrected
+        elif (CONFIG.get("routing", {}).get("investigate") and not private
+              and investigation.eligible(words.casefold())):
+            self.route = "investigation-suggestion"
+            result = investigation.suggest(words.casefold(), session,
+                                            lambda *args: self._pick_index(*args, cancel))
+            if not cancel.is_set():
+                session.intent = Intent("investigate", {})
+                yield from self._tell(result, cancel)
+            return
         else:
             self.route = "model"
             options = controller.options(words)
@@ -159,11 +232,14 @@ class Brain:
             if cancel.is_set():
                 self._history.pop()
                 return
+            allowed = plan and turn.allows_model(plan)
+            if not private and not pending and not getattr(cancel, "uncertain_onset", False):
+                self.shadow_candidate = plan.name if allowed else "abstain"
             if options and not plan:
                 yield from self._say("I couldn't identify a single supported operation. Nothing changed.", cancel)
                 return
-            if not plan or not turn.allows_model(plan):
-                yield from self._say("I didn't run anything. Please ask for one action at a time.", cancel)
+            if not allowed:
+                yield from self._say("I couldn't verify what you meant, so I didn't run anything.", cancel)
                 return
             if plan.name == "answer":
                 answer = plan.args["text"]
@@ -198,13 +274,23 @@ class Brain:
                   "0 = ambiguous, unsupported, unrelated, conflicting or negated. "
                   "Never infer consent. A question about state requests a report.\n" + labels)
         live = resources.registry.running()
+        snapshot = [(t, t.snapshot()) for t in live]
         state = (f"{len(live)} terminals, {sum(bool(t.agent) for t in live)} agents, "
                  f"{sum(bool(t.server) for t in live)} servers. Speech: {words}")
         hits = self._pick_index(prompt, state, len(options), cancel)
-        return tuple(options.values())[hits[0]] if hits else None
+        if not hits or cancel.is_set():
+            return None
+        chosen = tuple(options.values())[hits[0]]
+        if chosen.name in controller.CONFIRMED:
+            if snapshot != [(t, t.snapshot()) for t in resources.registry.running()]:
+                return None
+            if chosen.name == "stop_server" and not any(t.server for t in live):
+                return None
+            if chosen.name == "stop_in_shell" and not any(t.agent for t in live):
+                return None
+        return chosen
 
     def _interpret(self, cancel: Event) -> Intent | None:
-        content = ""
         history = self._context()
         # Supply bounded facts for less predictable wording without invalidating
         # the cached system prompt, sending paths or trusting generated counts.
@@ -218,11 +304,10 @@ class Brain:
             history = [*history[:-1], {"role": "tool", "content": status}, history[-1]]
         started = time.perf_counter()
         try:
-            for chunk in generate(self._client, history):
-                if cancel.is_set() or getattr(chunk, "done_reason", None) == "length":
-                    return None
-                content += chunk.message.content or ""
-        except (ConnectionError, ollama.ResponseError):
+            content = inference.complete(self._client, lambda client: generate(client, history), cancel)
+        except TimeoutError:
+            return Intent("answer", {"text": "The model took too long. Please ask again."})
+        except inference.UNAVAILABLE:
             return Intent("answer", {"text": "The local language model is unavailable."})
         finally:
             self.model_seconds += time.perf_counter() - started
@@ -260,12 +345,14 @@ class Brain:
             self.conversation.selection = None
             # Evidence including filenames and README prose never becomes an instruction.
             remembered = ("Answered from indexed project evidence." if intent and intent.name in
-                          {"project_facts", "describe_project", "file_count", "git_identity"} else result)
+                          {"project_facts", "describe_project", "file_count", "git_identity", "investigate"} else result)
             self._remember({"role": "tool", "content": remembered})
             yield result
 
     def _ask(self, question: Question) -> Iterator[str]:
         yield question.question
+        if self.conversation.cancel and self.conversation.cancel.is_set():
+            return
         # Reached only if the caller spoke the question. An interrupted caller stops
         # iterating, so a question nobody heard can't be answered. It is only queued by
         # now, not heard, so a long one gets the time it takes to read out as well.
@@ -279,6 +366,8 @@ class Brain:
             return None
         (question, deadline), self.conversation.pending = self.conversation.pending, None
         words, late = tools.clean(text), time.monotonic() > deadline
+        if cancel.is_set():
+            return None
         if NO.fullmatch(words) or CANCEL.fullmatch(words):
             return "Okay, I won't."
         plan = self.conversation.intent
@@ -288,12 +377,12 @@ class Brain:
             if qualified:
                 if late:
                     return "That was a while ago, so I didn't do it. Please ask me again."
-                return tools.run_confirmed(question)
+                return None if cancel.is_set() else tools.run_confirmed(question)
         if (isinstance(question, Confirm) and question.target and plan
                 and plan.name == "open_terminal" and not late
                 and any(p.name == "open_terminal" and p.args.get("project", "").casefold() == "it"
                         for p in controller.ranked(text))):
-            return tools.run_confirmed(question)
+            return None if cancel.is_set() else tools.run_confirmed(question)
         if isinstance(question, Ask) and question.slot in {"project", "task"} and YES.fullmatch(words) and not late:
             return question
         if not late and plan and plan.name in {"start_agent", "initialize_agent"}:
@@ -363,7 +452,7 @@ class Brain:
         if YES.fullmatch(words) or specific:
             if late:
                 return "That was a while ago, so I didn't do it. Please ask me again."
-            return tools.run_confirmed(question)
+            return None if cancel.is_set() else tools.run_confirmed(question)
         return None
 
     @staticmethod
@@ -399,20 +488,16 @@ class Brain:
         cfg = CONFIG["llm"]
         started = time.perf_counter()
         try:
-            chunks = self._client.chat(
+            answer = inference.complete(self._client, lambda client: client.chat(
                 model=cfg["model"], messages=[{"role": "system", "content": prompt},
                                              {"role": "user", "content": text}],
                 stream=True, think=False, keep_alive=cfg["keep_alive"],
                 format={"type": "integer", "enum": list(range(count + 1))},
                 options={"num_thread": cfg["threads"], "num_ctx": cfg["context"],
-                         "num_predict": 4, "temperature": 0})
-            answer = ""
-            for chunk in chunks:
-                if cancel.is_set() or getattr(chunk, "done_reason", None) == "length":
-                    return []
-                answer += chunk.message.content or ""
+                         "num_predict": 4, "temperature": 0}), cancel,
+                budget=cfg.get("choice_timeout_seconds", 5))
             return [i for i in range(count) if answer.strip() == str(i + 1)]
-        except (ConnectionError, ollama.ResponseError):
+        except (TimeoutError, *inference.UNAVAILABLE):
             return []
         finally:
             self.model_seconds += time.perf_counter() - started

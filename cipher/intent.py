@@ -124,6 +124,8 @@ def valid(intent: Intent) -> bool:
 
 def review(plan: Intent, spoken: str) -> str | None:
     """Model inference can get the direction, time or application wrong even with valid JSON."""
+    if plan.name == "open_terminal" and plan.args.get("project"):
+        return f"Open a terminal for {plan.args['project']}?"
     if plan.name == "git_identity" and re.search(r"\b(?:account|login|cli|gh|github)\b", plan.args["kind"], re.I):
         return "Check the active GitHub CLI login? This may contact GitHub."
     if plan.name in {"set_volume", "set_brightness"} and plan.args.get("change"):

@@ -2,7 +2,7 @@
 import re
 from difflib import SequenceMatcher
 
-from . import projects, spelling, tools
+from . import projects, resources, spelling, tools
 from .intent import valid
 
 # Only non-destructive intents with a verifiable target are eligible.
@@ -13,6 +13,26 @@ QUESTION = re.compile(r"^(?:is|are|do|does|did|can|will|why|what|how|which|where
 
 def _skeleton(word):
     return tuple(spelling.EQUIVALENTS.get(c, c) for c in word if c not in "aeiouwy")
+
+
+def constrained_exit(words):
+    """Join split syllables only in a complete, shell-preserving exit request.
+
+    Require a unique live child, the same sound pattern for the whole action
+    and agent name, and a separate confirmation through stop_in_shell.
+    """
+    if " from " not in words.casefold():
+        return False
+    match = re.fullmatch(rf"([a-z]+(?: [a-z]+){{1,3}}) from {tools.agents.SHELL}", words, re.I)
+    if not match or re.search(r"\b(?:no|not|never|don't)\b", words, re.I):
+        return False
+    live = resources.registry.running()
+    if len(live) != 1 or not live[0].agent or live[0].agent.process is live[0].process:
+        return False
+    def sounds(phrase):
+        joined = "".join(phrase.casefold().split()).replace("th", "t").replace("x", "s")
+        return _skeleton(joined)
+    return sounds(match[1]) == sounds("exit " + live[0].agent.adapter.name)
 
 
 def similarity(heard, expected):

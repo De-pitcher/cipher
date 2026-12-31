@@ -82,6 +82,18 @@ def test_interactive_launch_in_owned_shell_and_back(session):
     assert terminal.live
 
 
+def test_stop_it_keeps_agent_host(session):
+    session("Open Cipher in the terminal")
+    host, = resources.registry.running()
+    host.process.start_agent = lambda *args: Process()
+    session("Initialize Claude in it")
+    session("Yes")
+    assert "keep PowerShell" in session("Stop it")
+    assert host.agent
+    assert "still open" in session("Yes")
+    assert resources.registry.shells() == [host]
+
+
 def test_failed_task_and_failed_stop_remain_visible(session, monkeypatch):
     say = session
     say("Open a terminal in Orbit")
@@ -303,3 +315,34 @@ def test_stop_request_can_be_refused_in_context(session):
     assert "won't" in session("No, leave that window alone.")
     assert "nothing waiting" in session("Yes")
     assert len(resources.registry.running()) == 1
+
+
+def test_exact_offered_project_beats_a_shared_prefix(session):
+    root = projects.find("Cipher")[0].path.parent
+    (root / "Cipher-agent-test").mkdir()
+    (root / "Cipher-agent-test/pyproject.toml").touch()
+    projects._inventory.refresh()
+    assert "Which one" in session("Start Claude in Decipher.")
+    assert "What should Claude do in Cipher?" in session("Cipher.")
+    assert "without a task?" in session("Not in no task.")
+    assert not agents.running()
+
+
+def test_split_verb_and_agent_only_propose_a_constrained_exit(session):
+    from cipher import recovery
+
+    words = "A zit cloth from the current terminal"
+    assert not recovery.constrained_exit(words)
+    session("Open a terminal in Cipher.")
+    host, = resources.registry.running()
+    host.process.start_agent = lambda *_: Process()
+    session("Initialize Claude in it")
+    session("Yes")
+    assert not recovery.constrained_exit("Do not exit Claude from the current terminal")
+    assert not recovery.constrained_exit("Read the log from the current terminal")
+    assert "keep PowerShell" in session(words + ".")
+    assert agents.running() and host.live
+    session("No")
+    assert agents.running() and host.live
+    session("Open a terminal in Orbit")
+    assert not recovery.constrained_exit(words)

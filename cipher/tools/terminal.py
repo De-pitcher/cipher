@@ -46,6 +46,8 @@ def open_terminal(project: str = "", *, _session=None) -> str | Question:
 def _open(chosen: Project, session) -> str:
     if session and not projects.available(chosen.path):
         return "That project is no longer available."
+    if session and session.cancel and session.cancel.is_set():
+        return "Interrupted."
     try:
         resources.registry.track(chosen, console.open_shell(chosen.path))
     except OSError:

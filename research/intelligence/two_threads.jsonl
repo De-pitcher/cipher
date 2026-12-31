@@ -1,0 +1,8 @@
+{"pair":0,"i":4,"mode":"during2","active":true,"ms":4407.67,"text":"Open Orion in the terminal.","after_key_ms":10300.234,"model":{"first":136548.504,"wall":146848.878,"pieces":24}}
+{"pair":1,"i":17,"mode":"during2","active":true,"ms":1634.878,"text":"Stop the server.","after_key_ms":10129.087,"model":{"first":2316.508,"wall":12445.672,"pieces":24}}
+{"pair":2,"i":21,"mode":"during2","active":true,"ms":3310.064,"text":"How many of those are Python?","after_key_ms":10592.804,"model":{"first":2144.993,"wall":12737.85,"pieces":24}}
+{"pair":3,"i":8,"mode":"during2","active":true,"ms":2589.205,"text":"How many terminals are open?","after_key_ms":9730.376,"model":{"first":2575.146,"wall":12305.57,"pieces":24}}
+{"pair":4,"i":16,"mode":"during2","active":true,"ms":1995.603,"text":"Is the server running?","after_key_ms":10498.076,"model":{"first":1999.247,"wall":12497.448,"pieces":24}}
+{"pair":5,"i":30,"mode":"during2","active":true,"ms":3585.378,"text":"Don't close the terminal.","after_key_ms":10492.319,"model":{"first":2146.292,"wall":12638.712,"pieces":24}}
+{"pair":6,"i":11,"mode":"during2","active":true,"ms":3219.05,"text":"Exit Claude from the current terminal.","after_key_ms":10624.877,"model":{"first":2272.093,"wall":12897.009,"pieces":24}}
+{"pair":7,"i":26,"mode":"during2","active":true,"ms":3150.491,"text":"Set a timer for 15 minutes.","after_key_ms":10577.171,"model":{"first":2274.074,"wall":12851.26,"pieces":24}}

@@ -68,7 +68,7 @@ def test(*, host=None):
         while read(rx,buf,len(buf),c.byref(count),None) and count.value:
             messages.put(buf.raw[:count.value])
         messages.put(None)
-    def until(marker):
+    def until(marker, after=b""):
         deadline = time.monotonic()+18
         all_bytes = b""
         while True:
@@ -82,8 +82,12 @@ def test(*, host=None):
                 send(b"\x1b[1;1R")
             all_bytes += chunk
             clean = re.sub(rb"\x1b\[[0-?]*[ -/]*[@-~]",b"",all_bytes)
+            if after:
+                _, found, clean = clean.partition(after)
+                if not found:
+                    continue
             if marker in clean:
-                return
+                return clean
     start = time.perf_counter()
     try:
         stdin,tx = channel()
@@ -108,6 +112,14 @@ def test(*, host=None):
                      "function global:prompt { 'LAB-PROMPT> ' }\n")
             folder, flags, env = str(HERE), 0x80000, None
             if host is not None:
+                setup += """
+$global:LabTitle = [Console]::Title
+$global:LabPromptCount = 0
+function global:prompt {
+    $global:LabPromptCount++
+    'LAB-' + $global:LabPromptCount + '-ROW-' + [Console]::CursorTop + '-TITLE-' + ([Console]::Title -eq $global:LabTitle) + ' LAB-PROMPT> '
+}
+"""
                 setup += host.command[-1]
                 folder, flags = str(host.folder), flags | 0x400
                 pairs = sorted(host.env.items(), key=lambda p: p[0].upper())

@@ -5,7 +5,34 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Experimental workspace investigations
+
+- Add `--investigate` for read-only language rankings, source comparisons, Git
+  changes, latest commit evidence and static development startup checks.
+- Retain recent project references across file inventories. Let a complete
+  read-only question proceed despite an onset warning. A clipped confirmation
+  still cannot approve a change.
+- Offer a bounded, confirmable interpretation for unmatched workspace questions.
+  The model cannot supply a shell command or a project path to an investigation.
+
+### Speech priority and contextual requests
+
+- Cancel local inference and stale recordings on a new push-to-talk gesture.
+  Check for a missed first word and invalidate interrupted confirmations.
+- Preserve source and filtered file counts separately. Resolve a recent server
+  or agent before asking for approval to stop it.
+- Check raw numeric text before punctuation cleanup. Read back indirect requests
+  for levels and timers. Reject invented project names in model output.
+- Speed up fuzzy project lookup in catalogs of at least 1,000 entries.
+  Compare MiniLM suggestions in the background with `--timings`.
+
 ### Conversation control and workspace operations
+
+- Restore the PowerShell prompt below child output, including after a full-screen
+  agent exits. Keep terminal history and restore the original window title.
+- Prefer exact spoken project labels during disambiguation. Resolve simple SSH
+  aliases locally for GitHub owner questions and reuse the last file count for
+  spoken follow-ups. Ask for clarification if the requested scope changes.
 
 - Recognize a new status or control request during project selection or task dictation.
   Keep an explicit literal dictation channel and check qualified launch approvals.
