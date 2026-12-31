@@ -5,15 +5,26 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Experimental workspace investigations
+### Agent mode
 
-- Add `--investigate` for read-only language rankings, source comparisons, Git
-  changes, latest commit evidence and static development startup checks.
-- Retain recent project references across file inventories. Let a complete
-  read-only question proceed despite an onset warning. A clipped confirmation
-  still cannot approve a change.
-- Offer a bounded, confirmable interpretation for unmatched workspace questions.
-  The model cannot supply a shell command or a project path to an investigation.
+- Add `--agent`: the local model looks through projects, files, Git history and running
+  apps until it can answer, then speaks in its own words. It can compare two projects,
+  find the code that answers a question and follow up on earlier answers.
+- Lookups only read, and files that hold secrets are skipped. A computer control can be
+  proposed only before anything was read, and goes through the usual confirmation.
+- Don't speak an answer about a project or this computer until something was looked up.
+- Add an optional Gemini model, off by default. When it is set up it handles everything that isn't a
+  simple command, and `--agent` isn't needed.
+- Projects whose own rules say the code must not be exposed stay with the local model, along with their
+  sister repositories. There is no list to keep.
+- Add media keys, reminders, weather, websites, web search, screenshots, screen lock, closing apps and
+  opening projects in VS Code or File Explorer. `open_app` now finds everything in the Start menu.
+- Several easy requests can be made at once. Every turn is part of one conversation, so corrections
+  and "tell me more" work.
+
+- Remove `--investigate`. The model now looks things up itself and understands wording that fixed rules missed.
+- Keep failed turns out of the chat history. The chat model repeated an earlier
+  "please repeat that" as if it were an answer.
 
 ### Speech priority and contextual requests
 

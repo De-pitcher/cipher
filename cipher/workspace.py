@@ -15,6 +15,31 @@ from .projects import Project
 EXTENSIONS = {"python": ("py", "pyi"), "typescript": ("ts", "tsx"), "javascript": ("js", "jsx", "mjs", "cjs"),
               "c sharp": ("cs",), "markdown": ("md", "markdown"), "rust": ("rs",), "golang": ("go",)}
 LIMIT = 100_000
+LANGUAGES = {
+    "Python": ("py", "pyi", "pyw"),
+    "JavaScript": ("js", "jsx", "cjs", "mjs"),
+    "TypeScript": ("ts", "tsx", "mts", "cts"),
+    "Java": ("java",),
+    "C#": ("cs",),
+    "Go": ("go",),
+    "Rust": ("rs",),
+    "Swift": ("swift",),
+    "Kotlin": ("kt", "kts"),
+    "Ruby": ("rb",),
+    "PHP": ("php",),
+    "Dart": ("dart",),
+    "Scala": ("scala",),
+    "C": ("c",),
+    "C++": ("cc", "cpp", "cxx", "hpp"),
+    "F#": ("fs", "fsx"),
+    "Visual Basic": ("vb",),
+    "Lua": ("lua",),
+    "Elixir": ("ex", "exs"),
+    "Vue": ("vue",),
+    "Svelte": ("svelte",),
+    "R": ("r",),
+    "Zig": ("zig",),
+}
 
 
 class Unavailable(Exception):
@@ -31,7 +56,7 @@ def executable(name):
     raise Unavailable(f"I couldn't find {name} on the search path.")
 
 
-def _read(program, args, cwd):
+def _read(program, args, cwd, empty=None):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
     env.update(GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GH_PROMPT_DISABLED="1",
                GH_NO_UPDATE_NOTIFIER="1")
@@ -41,6 +66,8 @@ def _read(program, args, cwd):
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired):
         raise Unavailable(f"I couldn't finish checking {program}.") from None
+    if empty is not None and result.returncode == empty:
+        return ""
     if result.returncode:
         raise Unavailable(f"I couldn't verify that with {program}.")
     return result.stdout.decode("utf-8", errors="replace").strip("\r\n")
@@ -48,6 +75,14 @@ def _read(program, args, cwd):
 
 def git(folder, *args):
     return _read("git", ["-c", "core.fsmonitor=false", "-c", "core.quotePath=false", *args], folder)
+
+
+def grep(folder, text):
+    """Lines containing a literal text, as "file:line:content". Ignored and binary files are left out."""
+    return _read("git", ["-c", "core.fsmonitor=false", "-c", "core.quotePath=false", "grep", "-I", "-n", "-i", "-F",
+                         "--untracked", "--no-color", "--max-count=3", "-e", text, "--", ".",
+                         *(f":(exclude,icase)*{end}" for end in (".json", ".jsonl", ".lock", ".svg", ".map", ".html", ".csv"))],
+                 folder, empty=1).splitlines()
 
 
 def _disk_files(root):

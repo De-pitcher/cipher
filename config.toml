@@ -55,6 +55,17 @@ sources = []              # opt in to any of 'vscode', 'jetbrains', 'claude', 'c
 [projects.nicknames]
 # shop = 'my-company-storefront-v2'
 
+# A fast, capable model for everything Cipher can do. Off by default, because it uses the internet.
+# Save your key in the GEMINI_API_KEY environment variable, never in a file.
+# It can read every project, except those whose own AGENTS.md, CLAUDE.md or similar says that the code must
+# not be exposed or shared, and their sister repositories. The local model answers about those.
+# On the free tier Google may use what you send, and people may read it.
+[cloud]
+provider = ""             # "gemini"
+model = "gemini-3.5-flash-lite"
+thinking = "low"          # minimal | low | medium | high, or "" for the model's own default
+private = []              # more projects to keep on this computer
+
 # Coding agents use the cloud and your account with them, so they are off by default.
 [agents]
 program = ""              # "claude" for Claude Code, which must be installed and signed in

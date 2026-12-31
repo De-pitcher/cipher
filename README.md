@@ -144,21 +144,41 @@ comparison separately, set `shadow = false` under `[routing]` in `config.local.t
 
 ### Conversation and memory
 
-To try experimental project investigations, launch with
-`uv run python main.py --investigate --timings`. Normal desktop and agent
-controls are still live. The investigation itself only reads local facts. Try
-counting files in two projects, then ask “Which of those two has more source
-files?” Other examples include “What changed since my last commit in Orion?”
-and “Is anything preventing me from starting the backend?” An unfamiliar
-question may lead to a proposed interpretation. Confirming the interpretation
-only authorizes a check. Starting a server is a separate request.
+### The assistant
 
-Project references for these checks last up to eight turns. The language ranking
-is by recognized filename extensions. Recent work reports the latest commit for
-the folder and Git status, without attributing the work to a particular person.
-Commit titles may be spoken aloud. Startup checks inspect local files and leave
-ports, external services and runtime configuration unverified. See the
-[experiment notes](research/intelligence/INVESTIGATIONS.md) for coverage and known misses.
+With a cloud model, Cipher understands free speech, looks things up and uses the computer:
+
+- "What projects do I have?", "What was the last change in Orion, and which files did it touch?",
+  "How does Orion handle payments?", "How are Orion and Orion API related?"
+- "Set the volume to 40 and open Spotify", "Skip this song", "Remind me to call Ada in twenty
+  minutes", "What's the weather in Lagos?", "Search YouTube for lofi beats", "Open Orion in VS Code"
+
+To set it up, create a key in Google AI Studio, save it as the `GEMINI_API_KEY` environment variable
+(never in a file here), and add this to `config.local.toml`. Then start Cipher as usual.
+
+```toml
+[cloud]
+provider = "gemini"
+```
+
+It is off by default, because it sends what you say, the conversation, project names and excerpts of
+project files to Google. On the free tier Google may use them to improve its products, and people may
+read them.
+
+There is no list of projects to keep. A project stays on your computer if its own `AGENTS.md`,
+`CLAUDE.md`, `GEMINI.md`, `.cursorrules` or Copilot instructions say that the code must not be exposed or
+shared. So do repositories with the same owner, and those that carry the family's name or mention it in
+their README or manifest. The local model answers about these, which can take a minute. Add others with
+`private = ["orion"]`. See [sharing.py](cipher/sharing.py). If speech recognition garbles a private
+project's name, the question itself can still be sent, but not the project's files.
+
+Reading never changes anything, and files that hold secrets are skipped. Easy things, such as the volume
+or opening an app, happen at once. Closing an app, terminals, servers and agents are confirmed first. After
+reading something in a turn, Cipher can't also use a control in it, so text in a file can't trigger one.
+Weather comes from Open-Meteo, which receives only the city.
+
+Without a cloud model, `--agent` lets the local model look through projects in the same way. Expect 25 to
+80 seconds for an answer on a laptop without a graphics card.
 
 Try “How many files are in Cipher?”, “And the Python ones?”, then “How many
 are TypeScript files?” Each new file type uses the original count. “Of those”

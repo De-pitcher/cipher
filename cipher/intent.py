@@ -4,7 +4,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from . import tools
+from . import apps, tools
 from .config import CONFIG
 from .numbers import parse_duration, parse_level
 
@@ -103,7 +103,7 @@ def valid(intent: Intent) -> bool:
     except TypeError:
         return False
     if name == "open_app":
-        return args["name"].replace("_", " ").lower() in CONFIG["apps"]
+        return apps.find(args["name"]) is not None
     if name == "terminal_status":
         return args.get("detail", "live") in {"live", "total", "last"}
     if name == "start_server" and args.get("location"):
@@ -139,6 +139,14 @@ def review(plan: Intent, spoken: str) -> str | None:
         return f"Set the {device} to {parse_level(value, 50)} percent?"
     if plan.name == "set_timer":
         return f"Start a timer for {plan.args['duration']}?"
+    if plan.name == "lock_computer":
+        return "Lock the screen?"
+    if plan.name == "open_website":
+        return f"Open {plan.args['site']}?"
+    if plan.name == "search_web":
+        return f"Search the web for {plan.args['query']}?"
+    if plan.name == "remind_me":
+        return f"Remind you in {plan.args['duration']}: {plan.args['about']}?"
     if plan.name == "open_app":
         app = plan.args["name"].replace("_", " ").lower()
         if app not in spoken.lower():

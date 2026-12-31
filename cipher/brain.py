@@ -5,7 +5,7 @@ from dataclasses import replace
 from threading import Event
 from typing import Iterator
 
-from . import controller, inference, investigation, projects, tools, resources, recovery
+from . import apps, controller, inference, projects, tools, resources, recovery
 from .config import CONFIG
 from .conversation import Conversation
 from .intent import Intent, decode, generate, review
@@ -30,6 +30,14 @@ TASK_SECONDS = 300  # long dictation can take several minutes before the key is 
 SPEECH_RATE = 12  # characters a second, on the slow side; the time to hear the question is extra
 YES = re.compile(r"(?:yes|yeah|yep|yup|sure|ok|okay|confirm|do it|go ahead)"
                  r"(?: (?:yes|sure|confirm|do it|go ahead|i'm sure))?", re.I)
+# With a cloud model, fixed phrases only handle what must be instant or exact. It understands the rest.
+INSTANT = {"set_timer", "cancel_timer", "check_timers", "set_volume", "set_brightness", "get_time", "get_system_info",
+           "media_control", "lock_computer", "take_screenshot", "open_app", "open_terminal", "close_terminal", "start_agent",
+           "initialize_agent", "stop_agent", "stop_in_shell", "start_server", "stop_server", "remember_project",
+           "forget_project", "file_count", "git_identity"}
+# Easy to undo, so a clear request doesn't need a second yes.
+EASY = {"set_volume", "set_brightness", "set_timer", "remind_me", "media_control", "open_app", "open_website", "search_web",
+        "open_project", "take_screenshot", "lock_computer"}
 NO = re.compile(r"(?:no|nope|nah|don't|cancel|stop|never ?mind)"
                 r"(?: (?:no|thanks|thank you|don't|cancel|stop|never ?mind|it|that))*", re.I)
 CANCEL = re.compile(r"(?:(?:no|nope) )?(?:please )?(?:leave (?:that|the|this) (?:window|terminal|agent|project) alone|"
@@ -41,6 +49,22 @@ FOLLOW_UP = re.compile(r"(?:are you (?:really )?(?:sure|certain)|did you (?:actu
 REMAINDER = re.compile(r"(?:.*\b(?:terminal|window|remaining|still open)\b.* )?(?:please )?close (?:it|that one|the other one)(?: as well| too)?", re.I)
 
 
+def _said(plan, text, session):
+    """Whether what a control would open or send out came from the user's own words."""
+    heard = " ".join(re.findall(r"[a-z0-9]+", text.casefold()))
+    if plan.name == "open_website":
+        site = re.sub(r"^(?:https?://)?(?:www\.)?", "", plan.args["site"].casefold()).split(".")[0]
+        return site in heard.replace(" ", "")
+    if plan.name == "search_web":
+        asked = [w for w in re.findall(r"[a-z0-9]{4,}", plan.args["query"].casefold())]
+        return sum(w in heard for w in asked) * 2 >= len(asked)
+    if plan.name == "open_project":
+        name = " ".join(re.findall(r"[a-z0-9]+", plan.args["project"].casefold()))
+        known = {p.name.casefold() for p in (session.discussed, session.focus) if p}
+        return f" {name} " in f" {heard} " or plan.args["project"].casefold() in known
+    return True
+
+
 class Brain:
     def __init__(self, client=None, conversation: Conversation | None = None):
         self._client = client
@@ -50,10 +74,16 @@ class Brain:
         self.conversation = conversation or Conversation()
         self.route = ""
         self.model_seconds = 0.0
+        self.explorer = None  # explore.Explorer with --agent
+        if CONFIG.get("routing", {}).get("agent"):
+            from .explore import Explorer
+            self.explorer = Explorer()
 
     def warm_up(self) -> None:
         """Have Ollama load the model and read everything up to the next request, so that
         request doesn't pay for it. Cheap when there is nothing new to read."""
+        if self.explorer:
+            return self.explorer.warm(self.warm_cancel)
         history = [*self._context(), {"role": "user", "content": "Hi"}]
         inference.complete(self._client, lambda client: generate(client, history, limit=1),
                            self.warm_cancel, budget=90)
@@ -74,6 +104,15 @@ class Brain:
 
     def reply(self, text: str, cancel: Event) -> Iterator[str]:
         """Yield the reply one sentence at a time."""
+        said = []
+        self._noted = self._dictated = False
+        for sentence in self._reply(text, cancel):
+            said.append(sentence)
+            yield sentence
+        if self.explorer and not self._noted and not self._dictated and not cancel.is_set():
+            self.explorer.note(text, " ".join(said))
+
+    def _reply(self, text: str, cancel: Event) -> Iterator[str]:
         if cancel.is_set():
             return  # the user is already speaking again; let those words be the answer
         self.route, self.model_seconds = "direct", 0.0
@@ -98,27 +137,21 @@ class Brain:
                 session.pending = session.intent = session.selection = None
                 pending = None
             cancel.interrupted_prompt = False
-        # A complete evidence request can be answered even with an onset warning.
-        # This path has no access to command dispatch or to an old approval.
-        # Keep free dictation opaque, including explicitly labelled agent tasks.
-        if (CONFIG.get("routing", {}).get("investigate")
-                and not (pending and isinstance(pending[0], Ask) and pending[0].slot == "dictation")
-                and (query := investigation.plan(text))):
-            session.pending = session.selection = session.intent = None
-            session.misses = 0
-            self.route = "investigation"
-            result = investigation.answer(query, session)
-            if not cancel.is_set():
-                session.intent = Intent("investigate", {})
-                self._remember({"role": "user", "content": text})
-                yield from self._tell(result, cancel)
-            return
-        if getattr(cancel, "uncertain_onset", False) and (stop_reference or not (
+        smart = self.explorer and self.explorer.ready(text, session)
+        if smart:
+            turn = replace(turn, candidates=tuple(
+                p for p in turn.candidates if p.name in INSTANT
+                and (p.name != "open_app" or apps.find(p.args["name"], exact=True))))
+        elif self.explorer and {p.name for p in turn.candidates} == {"project_facts"}:
+            turn = replace(turn, candidates=())  # a keyword lookup; the model can read the files
+        # Looking something up is harmless, so it doesn't need a perfect recording.
+        open_question = bool(self.explorer and not pending and not turn.candidates and not turn.refusal and not stop_reference)
+        if getattr(cancel, "uncertain_onset", False) and not open_question and (stop_reference or not (
                 NO.fullmatch(turn.words) or CANCEL.fullmatch(turn.words) or controller.GREETING.fullmatch(turn.words))):
             policy = turn.onset_policy()
             if pending or policy == "repeat":
                 session.pending = session.intent = session.selection = None
-                yield from self._say("I may have missed the beginning. Please hold the key before speaking and repeat that.", cancel)
+                yield from self._retry("I may have missed the beginning. Please hold the key before speaking and repeat that.", cancel)
                 return
             if policy == "review":
                 turn = replace(turn, read_back=True)
@@ -127,6 +160,7 @@ class Brain:
             pending = None
         dictating = pending and isinstance(pending[0], Ask) and pending[0].slot == "task"
         private = dictating or any(p.args.get("task") for p in turn.candidates)
+        self._dictated = bool(private)
         self._remember({"role": "user", "content": "Coding task supplied." if private else text})
         if not pending:
             session.misses = 0
@@ -185,13 +219,13 @@ class Brain:
         if words.lower() == "you tell me" and len(self._history) > 1 and "Hello!" in self._history[-2]["content"]:
             yield from self._say(HELP, cancel)
             return
-        if CAPABILITIES.fullmatch(words):
+        if CAPABILITIES.fullmatch(words) and not smart:
             yield from self._say(HELP, cancel)
             return
         if YES.fullmatch(words) or re.fullmatch(rf"(?:{YES.pattern}) {tools.agents.NO_TASK}", words, re.I):
             yield from self._say("There's nothing waiting for confirmation.", cancel)
             return
-        if (COMPOUND.search(words) and COMPOUND.search(tools.clean(tools.without_task(text)))
+        if (not open_question and COMPOUND.search(words) and COMPOUND.search(tools.clean(tools.without_task(text)))
                 and not any(p.name == "start_server" for p in turn.candidates)):
             yield from self._say(ONE_AT_A_TIME, cancel)
             return
@@ -210,20 +244,14 @@ class Brain:
         fast = tools.dispatch_turn(turn, session)
         if fast is not None:
             plan, result = fast
-        elif getattr(cancel, "uncertain_onset", False):
-            yield from self._say("Please repeat the full request.", cancel)
+        elif getattr(cancel, "uncertain_onset", False) and not self.explorer:
+            yield from self._retry("Please repeat the full request.", cancel)
             return
-        elif corrected := recovery.propose(words, self.conversation):
+        elif not smart and (corrected := recovery.propose(words, self.conversation)):
             self.route = "recovery"
             plan, result = corrected
-        elif (CONFIG.get("routing", {}).get("investigate") and not private
-              and investigation.eligible(words.casefold())):
-            self.route = "investigation-suggestion"
-            result = investigation.suggest(words.casefold(), session,
-                                            lambda *args: self._pick_index(*args, cancel))
-            if not cancel.is_set():
-                session.intent = Intent("investigate", {})
-                yield from self._tell(result, cancel)
+        elif self.explorer:
+            yield from self._explore(text, turn, cancel)
             return
         else:
             self.route = "model"
@@ -236,10 +264,10 @@ class Brain:
             if not private and not pending and not getattr(cancel, "uncertain_onset", False):
                 self.shadow_candidate = plan.name if allowed else "abstain"
             if options and not plan:
-                yield from self._say("I couldn't identify a single supported operation. Nothing changed.", cancel)
+                yield from self._retry("I couldn't identify a single supported operation. Nothing changed.", cancel)
                 return
             if not allowed:
-                yield from self._say("I couldn't verify what you meant, so I didn't run anything.", cancel)
+                yield from self._retry("I couldn't verify what you meant, so I didn't run anything.", cancel)
                 return
             if plan.name == "answer":
                 answer = plan.args["text"]
@@ -266,6 +294,48 @@ class Brain:
                 yield from self._say(answer.args["text"] if answer and answer.name == "answer" else result, cancel)
             return
         yield from self._tell(result, cancel)
+
+    def _explore(self, text, turn, cancel):
+        """Let the model look around before it answers. A control it proposes is checked
+        and read back like any other inferred command."""
+        self.route = "agent"
+        self._history.pop()  # its answers can quote files, so they stay in its own memory
+        self._noted, done, asked = True, [], False
+        for kind, value in self.explorer.ask(text, self.conversation, cancel):
+            self.model_seconds = self.explorer.seconds
+            if cancel.is_set():
+                return
+            if kind == "say":
+                yield value
+                continue
+            if asked:
+                yield "Ask me again for the rest after that."
+                break
+            for sentence in self._do(value, text, turn, cancel):
+                done.append(sentence)
+                yield sentence
+            asked = self.conversation.pending is not None
+        if done and not cancel.is_set():
+            self.explorer.note(text, " ".join(done))
+        self.model_seconds = self.explorer.seconds
+
+    def _do(self, plan, text, turn, cancel):
+        """Run a control the model asked for, or ask first."""
+        smart = self.explorer.answered_by != "local"
+        unnamed = {k: v for k, v in plan.args.items() if k != "project"} if smart else plan.args
+        if not turn.allows_model(Intent(plan.name, unnamed)):
+            yield "I couldn't verify what you meant, so I didn't change anything."
+            return
+        self.conversation.intent = plan
+        prompt = review(plan, text)
+        if smart and plan.name in EASY and _said(plan, text, self.conversation):
+            prompt = None
+        elif not prompt and smart and plan.name in EASY:
+            prompt = f"Open {plan.args.get('project', 'that')}?"
+        if not prompt and getattr(cancel, "uncertain_onset", False) and plan.name not in controller.READ_ONLY | EASY:
+            prompt = f"Did you want me to {plan.name.replace('_', ' ')}?"
+        run = lambda: tools.run(plan.name, plan.args, self.conversation)  # noqa: E731
+        yield from self._tell(Confirm(prompt, run) if prompt else run(), cancel)
 
     def _choose(self, options, words, cancel):
         """Select an index or abstain, without chat history or project contents."""
@@ -313,6 +383,16 @@ class Brain:
             self.model_seconds += time.perf_counter() - started
         return decode(content)
 
+    def _retry(self, text: str, cancel: Event) -> Iterator[str]:
+        """Say that a turn failed, and forget it. The chat model copies its own earlier
+        replies, so a remembered "please repeat that" comes back as an answer."""
+        if self._history and self._history[-1]["role"] == "user":
+            self._history.pop()
+        for sentence in SENTENCE_END.split(text):
+            if cancel.is_set():
+                break
+            yield sentence
+
     def _say(self, text: str, cancel: Event) -> Iterator[str]:
         self._remember({"role": "assistant", "content": Intent("answer", {"text": text}).encode()})
         for sentence in SENTENCE_END.split(text.strip()):
@@ -345,7 +425,7 @@ class Brain:
             self.conversation.selection = None
             # Evidence including filenames and README prose never becomes an instruction.
             remembered = ("Answered from indexed project evidence." if intent and intent.name in
-                          {"project_facts", "describe_project", "file_count", "git_identity", "investigate"} else result)
+                          {"project_facts", "describe_project", "file_count", "git_identity"} else result)
             self._remember({"role": "tool", "content": remembered})
             yield result
 
