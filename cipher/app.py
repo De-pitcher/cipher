@@ -30,6 +30,11 @@ class Assistant:
             from .ears import Ears
             self.ears = Ears()
         self.brain = Brain(conversation=Conversation(ROOT / ".cipher" / "projects.sqlite3"))
+        self.cloud_ears = None
+        if use_mic and getattr(getattr(self.brain, "explorer", None), "remote", None):
+            from . import cloud_ears
+            if cloud_ears.enabled():
+                self.cloud_ears = cloud_ears.CloudEars(self.brain.explorer)
         self._cancel = Event()  # belongs to the newest turn; set to interrupt it
         self._turn = threading.Lock()  # held while a request is being handled
         self._turn_done = Event()
@@ -226,7 +231,10 @@ class Assistant:
             return
         start = time.perf_counter()
         try:
-            text = recording.text()
+            text, better = recording.text(), None
+            local = time.perf_counter()
+            if getattr(self, "cloud_ears", None) and not cancel.is_set():
+                better = self.cloud_ears.improve(text, recording.audio, self.brain.conversation, cancel)
         finally:
             if cancel is self._cancel:
                 self._transcribing = False
@@ -238,6 +246,9 @@ class Assistant:
         if not text:
             print("(heard nothing)")
             return
+        if better and self.timings:
+            print(f"        [this computer heard: {text}; Gemini took {ready - local:.1f}s]")
+        text = better or text
         print(f"You: {text}   [transcribed in {ready - start:.1f}s]")
         if self.timings:
             print(f"        [release to text {(ready - released)*1000:.1f} ms, "

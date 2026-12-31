@@ -101,6 +101,9 @@ def _survey(found):
                 or family and any(w in about.setdefault(root, _describes(root)) for w in family)
                 or any(f in p.path.parents for f in ruled - spaces)):
             private.add(p.path)
+    # A package belongs to the project around it, for whatever reason that one is private.
+    around = private - spaces
+    private |= {p.path for p in found if not around.isdisjoint(p.path.parents)}
     return frozenset(private), family
 
 
@@ -149,6 +152,12 @@ def mentions_private(text):
     theirs |= {"".join(w[0] for w in words(p.name)) for p in private() if len(words(p.name)) > 2}
     full = any(len(n.split()) > 1 and f" {n} " in f" {said} " for n in (" ".join(words(p.name)) for p in private()))
     return full or bool(set(said.split()) & (theirs - (ours - family) - GENERIC))
+
+
+def names(limit=300):
+    """The projects that may be sent, by name. Whole projects come before the packages inside them."""
+    shared = sorted((p for p in projects.known() if allowed(p)), key=lambda p: len(p.path.parts))
+    return list(dict.fromkeys(p.name for p in shared if not mentions_private(p.name)))[:limit]
 
 
 _aliases: dict[Path, int] = {}
