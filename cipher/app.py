@@ -115,6 +115,11 @@ class Assistant:
             if getattr(self, "timings", False):
                 print(f"        [{self.brain.route}, first reply {first*1000:.1f} ms, "
                       f"language model {self.brain.model_seconds*1000:.1f} ms]")
+                explorer = getattr(self.brain, "explorer", None)
+                if explorer and self.brain.route == "agent":
+                    print(f"        [answered by {explorer.answered_by}]")
+                    for name, args, seconds in explorer.steps:
+                        print(f"        [{name} {', '.join(map(str, args.values()))}, {seconds * 1000:.0f} ms]")
 
     def _announce_loop(self) -> None:
         """Speak what background jobs have to say, once there is a quiet moment."""

@@ -2,13 +2,12 @@
 
 ## Decision
 
-Keep the experiment opt-in. The previous six failures now have useful answers in
-a replay against local repositories. On fresh phrasings the fast path answered
-214 of 288 supported cases, below the 95% target. The evidence retrieval is useful
-today. Project scope and understanding unfamiliar questions still need evaluation.
+`--investigate` was removed in favour of a model that looks things up itself (`cipher/explore.py`).
+On fresh phrasings the fixed rules answered 214 of 288 supported cases, below the 95% target, and
+couldn't understand unfamiliar questions.
 
-Run `uv run python main.py --investigate --timings`. The normal voice commands
-remain live. For a simulation with no desktop actions, run the experiments below.
+This page is kept as a record. The scripts that import `cipher.investigation` or `cipher.evidence`
+need commit `3014bed`.
 
 [Interactive results and failure browser](dashboard.html) ·
 [Regression and speech results](workspace_results.json) ·
@@ -155,6 +154,12 @@ no plan recovered 40 more complete answers, for 254/288 (88.2%). This is an
 optimistic post-hoc estimate. It skips the cost of confirmation, eligibility
 checks and the consequences of a wrong suggestion. It still misses the target.
 Neither classifier is authorized to act.
+
+## Learned router
+
+A router built on two local embedding models was also tried. On 300 supported and 201 unsupported
+questions, written before tuning, it answered 88% of the supported ones, compared with 47% for the fixed
+rules. It wrongly answered 9 unsupported ones. Both targets were missed, so it was never released.
 
 ## Speech
 

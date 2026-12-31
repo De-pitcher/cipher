@@ -57,7 +57,7 @@ def test_fast_path_info(text):
 
 @pytest.mark.parametrize("name", ["powershell", "notepad.exe & calc", "C:\\Windows\\System32\\cmd.exe"])
 def test_open_app_rejects_anything_off_the_allowlist(launched, name):
-    assert "allowed apps" in tools.run("open_app", {"name": name})
+    assert "can't find an app" in tools.run("open_app", {"name": name})
     assert launched == []
 
 
@@ -183,7 +183,8 @@ def test_cancel_stops_reply():
 
 def test_history_is_trimmed_to_start_at_a_user_message():
     limit = CONFIG["llm"]["max_history"]
-    brain = Brain(FakeClient(*[["Ok."] for _ in range(limit * 2)]))
+    reply = intent.Intent("answer", {"text": "Ok."}).encode()
+    brain = Brain(FakeClient(*[[reply] for _ in range(limit * 2)]))
     for i in range(limit * 2):
         list(brain.reply(f"message {i}", Event()))
         brain.trim()

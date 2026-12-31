@@ -84,8 +84,10 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 - [x] Keep scoped file counts, Git identity distinctions and terminal references across turns.
 - [x] Preview an indexed project's startup command and require approval before execution.
 - [x] Verify a disposable npm process and listener in Windows PowerShell, stop it and reuse the shell.
-- [x] Answer read-only project questions behind `--investigate` and log MiniLM suggestions without acting on them.
-- [ ] Reach 95% on unseen wording and decline 98% of unsupported questions before enabling it by default.
+- [x] Log MiniLM suggestions without acting on them.
+- [x] Let the local model look through projects, files and Git history to answer, behind `--agent`.
+- [x] Offer an optional cloud model that answers and acts, and respects each project's own rules.
+- [ ] Make local agent mode fast enough for conversation, then make it the default.
 - [ ] Validate live microphone sessions, additional application stacks and agent lifecycle failures.
 - [ ] Benchmark unseen conversations with ambiguous targets before adding more multi-step plans.
 
