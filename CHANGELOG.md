@@ -5,6 +5,17 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Misheard names
+
+- Tell the cloud model the names of the projects it may see and the words in `[stt]`, so it can work out which one
+  was misheard. A misheard project is read back before it is opened.
+- Never claim that something was done when it wasn't, or read out the model's reasoning.
+- Say so when a project has no commits. An empty result led to made-up ones.
+- Fix: keep packages inside a restricted project on this computer too.
+- Add `speech = true` under `[cloud]`, off by default, to have Gemini transcribe open questions. The local
+  transcript decides first whether a recording may be sent, and is used if Gemini fails.
+- Add `scripts/bench_ears.py` to compare both on your own voice.
+
 ### Agent mode
 
 - Add `--agent`: the local model looks through projects, files, Git history and running

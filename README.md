@@ -165,7 +165,8 @@ It is off by default, because it sends what you say, the conversation, project n
 project files to Google. On the free tier Google may use them to improve its products, and people may
 read them.
 
-There is no list of projects to keep. A project stays on your computer if its own `AGENTS.md`,
+There is no list of projects to keep. The names of the projects that may be sent go along with every
+question. A project stays on your computer if its own `AGENTS.md`,
 `CLAUDE.md`, `GEMINI.md`, `.cursorrules` or Copilot instructions say that the code must not be exposed or
 shared. So do repositories with the same owner, and those that carry the family's name or mention it in
 their README or manifest. The local model answers about these, which can take a minute. Add others with
@@ -218,6 +219,36 @@ delete that file. Configured nicknames stay intact.
 Cipher uses Cohere Transcribe 2 Nano, which runs on the processor and copes well with accents and
 noise. If it isn't downloaded, or takes too long on your computer, Cipher says so when it starts and
 uses Whisper instead. To choose Whisper yourself, set `model` under `[stt]`.
+
+### A second opinion from Gemini
+
+With the [cloud model](#the-assistant) set up, Gemini can also transcribe what you say. It knows the names
+of your projects that may be sent, and your technical words. It is off by default, because it sends
+recordings of your voice to Google. On the free tier Google may use them, and people may listen to them.
+
+```toml
+[cloud]
+provider = "gemini"
+speech = true
+```
+
+Your computer always transcribes first. The recording is sent only if that text could be sent too, so it stays
+here when it is heard as being about a restricted project. If the name of one is misheard, Cipher
+can't tell, and the recording can still be sent. Exact commands, answers to a question, tasks for an agent
+and speech longer than 30 seconds are never sent. If Gemini fails or takes longer than 5 seconds, Cipher uses
+the local text. Each request also counts towards your Gemini limit.
+
+You may not need it. Cipher already tells the cloud model the names of your projects, so it can usually work out a
+misheard one from the text alone, without a recording. On 25 sentences read by one person, Gemini got 8% of words
+wrong and the local engine 16%, but it added 3.5 seconds to each question.
+To see whether it helps with your voice, record the sentences and compare:
+
+```powershell
+uv run python scripts/bench_ears.py record    # nothing is sent
+uv run python scripts/bench_ears.py compare   # sends the recordings
+```
+
+### Speed
 
 Cohere can begin decoding a short command while you pause with the key held down. After
 release, Cipher checks the full recording and decodes it again if speech continued.

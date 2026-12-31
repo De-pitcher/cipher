@@ -65,6 +65,9 @@ provider = ""             # "gemini"
 model = "gemini-3.5-flash-lite"
 thinking = "low"          # minimal | low | medium | high, or "" for the model's own default
 private = []              # more projects to keep on this computer
+speech = false            # also send recordings of your voice, for a better transcript. Recordings that are heard
+                          # as naming a restricted project, answers to a question and agent tasks stay here
+speech_model = "gemini-transcribe-1"
 
 # Coding agents use the cloud and your account with them, so they are off by default.
 [agents]

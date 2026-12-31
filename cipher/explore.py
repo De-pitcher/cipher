@@ -124,6 +124,21 @@ def _named(words, catalog):
     return list({p.path: p for _, _, matches in spans for p in matches}.values())
 
 
+NOT_DONE = "I haven't done that. Please ask me for it on its own."
+UNCLEAR = "I'm not sure what you mean. What should I look at?"
+# Now and then the cloud model writes its reasoning as if it were the answer.
+MUSING = re.compile(r"(?:the user|wait,|let's (?:see|check)|since (?:i|the user)\b|looking at the instructions)", re.I)
+
+
+def _heard():
+    """What the user is likely to say, so the model can tell which name was misheard."""
+    return ("\nTechnical words they use: " + ", ".join(CONFIG["stt"]["words"]) + ". Their projects: " +
+            ", ".join(sharing.names()) + ".\nIf they name a project that isn't there, use the one that sounds most like it, and call the tool you need with "
+            "its correct name straight away, without searching for it first. "
+            "If a word already makes sense, such as a tool or a technology, it is not a project. "
+            "Say only the answer or your question to them, never your reasoning.")
+
+
 def _initials(name):
     return "".join(w[0] for w in re.findall(r"[a-z0-9]+", name.casefold()))
 
@@ -210,9 +225,13 @@ def project_overview(project):
     return "\n".join(parts)
 
 
+# A blank result invites a model to make something up.
+NO_COMMITS = "{} has no commits. Nothing in it was ever committed. Tell the user that, and don't describe another project."
+
+
 def _log(p, count, *extra):
     return workspace.git(p.path, "log", f"-{count}", "--no-show-signature", "--date=short",
-                         "--format=%h %cd %an: %s", *extra, "--", ".")
+                         "--format=%h %cd %an: %s", *extra, "--", ".") or NO_COMMITS.format(p.name)
 
 
 def git_history(project, count=5, details=False):
@@ -226,7 +245,7 @@ def git_history(project, count=5, details=False):
     count = max(1, min(int(count), 20))
     if details:
         log = workspace.git(p.path, "log", f"-{min(count, 5)}", "--no-show-signature", "--date=short",
-                            "--stat=80", "--stat-count=8", "--format=%n%h %cd %an: %s%n%b", "--", ".")
+                            "--stat=80", "--stat-count=8", "--format=%n%h %cd %an: %s%n%b", "--", ".") or NO_COMMITS.format(p.name)
     else:
         log = _log(p, count)
     status = workspace.git(p.path, "status", "--porcelain", "--", ".").splitlines()
@@ -608,7 +627,7 @@ class Explorer:
         note = f"[It is {now}. Cipher runs in the folder {Path.cwd().name}." + (f" Last project discussed: {about.name}." if about else "") + "]"
         system = self._system()
         if remote:
-            system["content"] = CLOUD_SYSTEM
+            system["content"] = CLOUD_SYSTEM + _heard()
         messages = [system, *self._past(remote),
                     {"role": "user", "content": f"{note} {question}"}]
         stream = remote or self.stream
@@ -641,8 +660,11 @@ class Explorer:
                     continue  # keep it back until it is clear whether the model looked
                 if ready and not calls:
                     for sentence in ready:
-                        if not self.steps and CLAIM.search(sentence):
-                            yield "say", UNDONE
+                        if remote and not said and MUSING.match(sentence.strip()):
+                            yield "say", UNCLEAR
+                            return
+                        if false := self._false_claim(sentence):
+                            yield "say", false
                             return
                         if sentence := spoken(sentence):
                             said.append(sentence)
@@ -659,9 +681,12 @@ class Explorer:
                                  (" If no tool is needed, give your answer again." if remote else "") + "]"})
                 continue
             if not calls or number == steps - 1:
+                if remote and not said and MUSING.match(text.strip()):
+                    yield "say", UNCLEAR
+                    return
                 if last := spoken(text):
-                    if not self.steps and CLAIM.search(last):
-                        yield "say", UNDONE
+                    if false := self._false_claim(last):
+                        yield "say", false
                         return
                     said.append(last)
                     yield "say", sharing.reveal(last)
@@ -670,7 +695,11 @@ class Explorer:
                 self._remember(question, " ".join(said), bool(remote))
                 return
             wanted = [c for c in calls if c[0] == "control_computer" or c[0] in CLOUD_CONTROLS]
-            if wanted and not self.steps:
+            # Finding which project was meant doesn't read its files, so it can still be opened. An unspoken name is
+            # read back first.
+            found = remote and all(name == "find_projects" for name, _, _ in self.steps) and all(
+                name == "open_project" for name, _ in wanted)
+            if wanted and (not self.steps or found):
                 if remote:
                     wanted = [(name, {k: sharing.reveal(str(v)) for k, v in args.items()}) for name, args in wanted]
                     bad = {name for name, args in wanted if name != "open_app" and not control(name, args)}
@@ -695,6 +724,15 @@ class Explorer:
             self._look(messages, calls[:3], seen, session, parts, remote)
             if number == steps - 2:
                 messages[-1]["content"] += "\nAnswer now with what you have."
+
+    def _false_claim(self, sentence):
+        """What to say instead when the model says it did something. Controls end the turn, so it never has."""
+        if not self.steps:
+            return UNDONE if CLAIM.search(sentence) else ""
+        # Once it has read something, "has been changed" can be a fact about a project.
+        refused = any(name == "control_computer" or name in CLOUD_CONTROLS for name, _, _ in self.steps)
+        claim = CLAIM.search(sentence)
+        return NOT_DONE if claim and (refused or claim[0][:1] in "iI" and claim[0][1:2] in " '") else ""
 
     def _remember(self, question, answer, shareable):
         self.history = [*self.history, {"role": "user", "content": question}, {"role": "assistant", "content": answer}][-16:]

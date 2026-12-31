@@ -133,6 +133,20 @@ def test_a_rule_covers_its_family(tmp_path, monkeypatch):
     assert not sharing.allowed(projects.Project("new", tmp_path / "new"))
 
 
+def test_a_package_inside_a_private_project_is_private(tmp_path, monkeypatch):
+    items = [projects.Project(n, tmp_path / f) for n, f in (("Falcon", "falcon"), ("Garden", "garden"), ("icons", "garden/packages/icons"))]
+    for item in items:
+        item.path.mkdir(parents=True)
+    (items[0].path / "AGENTS.md").write_text("Never share our codebase.")
+    (items[0].path / ".git").mkdir()
+    (items[0].path / ".git" / "config").write_text('[remote "origin"]\n\turl = https://example.com/falcon/app.git\n')
+    (items[1].path / "README.md").write_text("Part of Falcon.")  # private only because of what it says
+    monkeypatch.setitem(CONFIG["projects"], "folders", [str(tmp_path)])
+    monkeypatch.setattr(projects, "known", lambda: items)
+    monkeypatch.setattr(sharing, "_seen", None)
+    assert not [p.name for p in items if sharing.allowed(p)]
+
+
 def test_a_clear_request_runs_and_several_run_together(lab, monkeypatch):
     ran = []
     monkeypatch.setattr(tools, "run", lambda name, args, *_, **__: ran.append((name, args)) or "Done.")
@@ -233,3 +247,44 @@ def test_search_leaves_secrets_out(lab):
     found = explore.call("search_files", {"project": "birch", "text": "needle"})
     assert "a.py:1" in found and ".env" not in found
     assert explore.call("search_files", {"project": "birch", "text": "--version"}) == "Nothing found."
+
+
+def test_the_model_knows_which_names_may_have_been_misheard(lab):
+    b = brain(text("Fine."))
+    ask(b, "Is there anything fun in Burch?")
+    system = json.loads(b.sent[0])["systemInstruction"]["parts"][0]["text"]
+    assert "Birch" in system and "Ledger" not in system and "Cedar" not in system
+
+
+@pytest.mark.parametrize("parts", [("The user says more. Wait, about what?",), ("The user is ", "asking for more")])
+def test_reasoning_is_never_read_out(lab, parts):
+    assert ask(brain(text(*parts)), "Actually I meant the other word") == [explore.UNCLEAR]
+
+
+def test_nothing_is_claimed_that_was_refused(lab, monkeypatch):
+    monkeypatch.setattr(tools, "run", lambda *_, **__: pytest.fail("ran after reading"))
+    opening = [{"functionCall": {"name": "open_app", "args": {"name": "calculator"}, "id": "c2"}}]
+    b = brain(use("read_file", project="birch", path="README.md"), opening,
+              text("I have opened the calculator for you."))
+    assert ask(b, "What is Birch for?")[-1] == explore.NOT_DONE
+
+
+def test_a_fact_about_a_project_is_not_a_claim(lab):
+    b = brain(use("read_file", project="birch", path="README.md"), text("The shop page has been changed."))
+    assert ask(b, "What is Birch for?")[-1] == "The shop page has been changed."
+
+
+def test_a_misheard_project_is_read_back_before_it_opens(lab, monkeypatch):
+    ran = []
+    monkeypatch.setattr(tools, "run", lambda name, args, *_, **__: ran.append(args["project"]) or "Opening.")
+    b = brain(use("find_projects", about="bird"), use("open_project", project="birch", where="editor"))
+    assert "birch" in ask(b, "Get bird up in VS Code")[-1].casefold() and not ran
+    ask(b, "Yes")
+    assert ran == ["birch"]
+
+
+def test_a_project_without_commits_says_so(lab):
+    subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+                    "commit", "-q", "--allow-empty", "-m", "unrelated"], cwd=lab[0].path, check=True)
+    for details in (True, False):
+        assert "no commits" in explore.call("git_history", {"project": "birch", "count": 2, "details": details})

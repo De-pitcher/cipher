@@ -88,6 +88,8 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 - [x] Let the local model look through projects, files and Git history to answer, behind `--agent`.
 - [x] Offer an optional cloud model that answers and acts, and respects each project's own rules.
 - [ ] Make local agent mode fast enough for conversation, then make it the default.
+- [x] Offer Gemini as a second opinion on what was said, for speech that may leave the computer.
+- [x] Work out misheard project names from the text, which is faster than a second transcript.
 - [ ] Validate live microphone sessions, additional application stacks and agent lifecycle failures.
 - [ ] Benchmark unseen conversations with ambiguous targets before adding more multi-step plans.
 

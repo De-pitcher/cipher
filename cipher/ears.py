@@ -72,6 +72,10 @@ class Recording:
         self._audio = audio
         self._ended.set()
 
+    @property
+    def audio(self) -> np.ndarray | None:
+        return self._audio
+
     def text(self) -> str:
         """Wait for the rest of the words."""
         self._thread.join()

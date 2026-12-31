@@ -6,6 +6,7 @@ environment variable and is only ever sent to Google in a request header.
 """
 
 import asyncio
+import base64
 import json
 import os
 import queue
@@ -20,8 +21,12 @@ from .config import CONFIG
 from .inference import interruptible
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:streamGenerateContent?alt=sse"
+WHOLE = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 KEY = "GEMINI_API_KEY"
 SECONDS = 12  # for one model turn; the local model takes over after that
+HEAR_SECONDS = 5  # for one transcript; the local one is ready by then
+
+
 def key():
     """The key, also when it was saved in Windows after this terminal was opened."""
     if value := os.environ.get(KEY):
@@ -117,6 +122,32 @@ class Gemini:
             except httpx.HTTPError:
                 pass
         asyncio.run_coroutine_threadsafe(touch(), loop)
+
+    def hear(self, wav, names, cancel, model=None):
+        """What a recording says, and what went wrong. Either can be None."""
+        model = model or CONFIG.get("cloud", {}).get("speech_model", "gemini-transcribe-1")
+        # The default mode is literal. The other one rewrites what was said and follows spoken edits.
+        body = {"contents": [{"role": "user", "parts": [
+                    {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(wav).decode()}}]}],
+                "generationConfig": {"audioTranscriptionConfig": {"languageCodes": ["en-US"], "customVocabulary": names}}}
+        loop, client = self._connection()
+
+        async def read():
+            reply = await client.post(WHOLE.format(model), json=body, headers={"x-goog-api-key": key()})
+            if reply.status_code != 200:
+                return None, _problem(reply.status_code, reply.text)
+            parts = reply.json()["candidates"][0].get("content", {}).get("parts", ())
+            return " ".join("".join(p.get("text", "") for p in parts).split()) or None, None
+
+        try:
+            done = asyncio.run_coroutine_threadsafe(interruptible(read, cancel, HEAR_SECONDS), loop).result()
+            return done or (None, None)
+        except TimeoutError:
+            return None, "Gemini took too long to transcribe"
+        except (OSError, httpx.HTTPError):
+            return None, "I can't reach Gemini"
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            return None, "Gemini sent something I couldn't read"
 
     def __call__(self, messages, cancel, limit):
         events, started = queue.Queue(), time.perf_counter()
