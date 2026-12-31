@@ -8,7 +8,7 @@ to be read aloud, so it can't trigger an action.
 Each program has an adapter (see claude_code.py) with:
 
     name                      what to call it
-    launch(url) -> command    fixed words only, never the task
+    launch(url, interactive=...) -> command    fixed words only, never the task
     environment(token)        extra environment variables, and None for ones to remove
     receive(agent, report)    turns a report into calls to the agent, and returns the answer
 """
@@ -20,7 +20,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .. import console, jobs
+from .. import console, jobs, resources
 from ..config import CONFIG
 from ..projects import Project
 from .claude_code import ClaudeCode
@@ -39,7 +39,8 @@ class Agent:
     def __init__(self, project: Project, task: str, adapter):
         self.project, self.task, self.adapter = project, task, adapter
         self.token = secrets.token_urlsafe(32)
-        self.state = "starting"  # starting, working, waiting or finished
+        self.state = "starting" if task else "idle"
+        self.stopping = False
         self.doing = ""          # one of the adapter's fixed phrases, never the agent's words
         self.summary = ""        # the agent's words: only for announce()
         self.since = time.monotonic()
@@ -72,8 +73,9 @@ class Agent:
 
     def failed(self, reason: str) -> None:
         self.summary = ""
-        self._change("finished")
-        jobs.announcements.put(f"{self.name} stopped, because {reason}.")
+        self._change("failed", reason)
+        live = " Its terminal is still open." if self.process and self.process.poll() is None else ""
+        jobs.announcements.put(f"{self.name} couldn't complete the request because {reason}.{live}")
 
     def _watch(self, cancelled: threading.Event) -> str | None:
         """Runs until the window closes."""
@@ -87,7 +89,9 @@ class Agent:
         with _lock:
             if self in _agents:
                 _agents.remove(self)
-        return None if self.state == "finished" else f"{self.name} was closed before it finished."
+        if self.stopping or self.state in {"finished", "idle", "failed"}:
+            return None
+        return f"{self.name} was closed before it finished."
 
 
 def adapter():
@@ -96,7 +100,7 @@ def adapter():
     return chosen and chosen()
 
 
-def start(project: Project, task: str) -> Agent:
+def start(project: Project, task: str, terminal=None) -> Agent:
     program = adapter()
     agent = Agent(project, task, program)
     env = console.environment()
@@ -108,7 +112,14 @@ def start(project: Project, task: str) -> Agent:
     with _lock:
         _agents.append(agent)  # before it starts, so its first report is recognized
     try:
-        agent.process = console.start(program.launch(_listen()), project.path, env)
+        command = program.launch(_listen(), interactive=not task)
+        if terminal:
+            agent.process = terminal.process.start_agent(command, env, project.path)
+            terminal.agent = agent
+            terminal.revision += 1
+        else:
+            agent.process = console.start(command, project.path, env)
+            resources.registry.track(project, agent.process, agent)
     except OSError:
         with _lock:
             _agents.remove(agent)
@@ -119,12 +130,21 @@ def start(project: Project, task: str) -> Agent:
 
 def stop(agent: Agent) -> bool:
     """Close its window. False if it wouldn't close."""
+    agent.stopping = True
+    try:
+        if agent.process.poll() is None:
+            console.end(agent.process)
+    except OSError:
+        pass
+    if agent.process.poll() is None:
+        agent.stopping = False
+        return False
     if agent.job:
         agent.job.cancel()
     with _lock:
         if agent in _agents:
             _agents.remove(agent)
-    return console.end(agent.process)
+    return True
 
 
 def running() -> list[Agent]:

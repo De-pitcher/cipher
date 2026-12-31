@@ -112,6 +112,31 @@ def test_an_accidental_tap_is_not_transcribed():
     assert recording.text() == ""
 
 
+@pytest.mark.parametrize("resumed", [False, True])
+def test_preview_is_only_reused_when_speech_has_not_continued(resumed):
+    prefix = seconds(1)
+    preview = threading.Event()
+    def decode(audio):
+        preview.set()
+        return "first"
+    def span(audio):
+        return 0, len(audio) - 200
+    recording = Recording(lambda _: "first and second", lambda: prefix, True, span, decode)
+    assert preview.wait(3)
+    recording.finish(seconds(2) if resumed else prefix)
+    assert recording.text() == ("first and second" if resumed else "first")
+    assert recording.preview_used is not resumed
+
+
+def test_dropped_preview_is_never_a_command():
+    preview = threading.Event()
+    rec = Recording(lambda _: "close", lambda: seconds(1), True, lambda _: (0, 5000),
+                    lambda _: preview.set() or "close")
+    assert preview.wait(3)
+    rec.finish(None)
+    assert rec.text() == ""
+
+
 @pytest.fixture
 def engines(monkeypatch):
     monkeypatch.setattr(whisper, "Whisper", lambda model: f"whisper {model}")
@@ -161,7 +186,7 @@ def test_spelling(heard, fixed):
     assert spelling.fix(heard, WORDS) == fixed
 
 
-def test_from_the_hotkey_to_the_reply(monkeypatch):
+def test_from_the_hotkey_to_the_reply(monkeypatch, tmp_path, capsys):
     """The app's own loop, with a fake microphone that delivers one second of sound at once."""
     class FakeStream:
         def __init__(self, callback, **kwargs):
@@ -175,8 +200,10 @@ def test_from_the_hotkey_to_the_reply(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "sounddevice", NS(InputStream=FakeStream))
     monkeypatch.setattr(ears, "load", lambda: NS(live=True, transcribe=lambda audio: f"{len(audio)} samples in cypher"))
-    monkeypatch.setattr("cipher.app.Brain", lambda: NS(warm_up=lambda: None))
+    monkeypatch.setattr("cipher.app.ROOT", tmp_path)
+    monkeypatch.setattr("cipher.app.Brain", lambda conversation: NS(warm_up=lambda: None))
     app, heard = Assistant(mute=True), []
+    app.timings = True
     app.handle = lambda text, cancel: heard.append(text)
     threading.Thread(target=app._record_loop, daemon=True).start()
     for _ in range(2):  # the second one must not contain the first
@@ -184,3 +211,4 @@ def test_from_the_hotkey_to_the_reply(monkeypatch):
         app._stop_listening()
         app._handle_speech(*app._recordings.get(timeout=5))
     assert heard == ["16000 samples in Cipher"] * 2
+    assert capsys.readouterr().out.count("release to text") == 2

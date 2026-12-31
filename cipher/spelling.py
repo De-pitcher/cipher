@@ -10,6 +10,25 @@ ALIKE = 0.83  # "Cypher" and "Cipher"
 SHORTEST = 5  # shorter words resemble too many others, so they have to match exactly
 WORD = re.compile(r"[^\W_]+")
 
+# Consonant skeleton for names in a known slot. Never apply this to free dictation.
+SOUNDS = ("ckq", "dt", "fv", "bp", "sz", "gj")
+EQUIVALENTS = {letter: group for group in SOUNDS for letter in group}
+
+
+def name_pattern(word: str) -> str:
+    """Allow alternate vowels and voiced consonants in a known spoken name."""
+    consonants = re.sub("[aeiouwy]+", "", word.lower())
+    if len(consonants) < 3 or not consonants.isalpha():
+        return re.escape(word)
+    tokens = re.findall("[aeiouwy]+|[^aeiouwy]", word.lower())
+    pattern = []
+    for i, token in enumerate(tokens):
+        if token[0] in "aeiouwy":
+            pattern.append("[aeiouwy]*" if i == len(tokens) - 1 else "[aeiouwy]+")
+        else:
+            pattern.append(f"[{EQUIVALENTS.get(token, token)}]")
+    return "".join(pattern)
+
 
 def _letters(text: str) -> str:
     return "".join(WORD.findall(text)).lower()

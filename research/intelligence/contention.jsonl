@@ -1,0 +1,16 @@
+{"pair":0,"i":4,"overlap":false,"text":"Open Orion in the terminal.","ms":931.732}
+{"pair":0,"i":4,"overlap":true,"text":"Open Orion in the terminal.","ms":6183.541,"still_active":true,"llm":{"ms":7466.135,"first_ms":1304.474,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":27.41,"prompt_eval_ms":1238.18,"eval_ms":6158.42,"total_ms":7457.55}}
+{"pair":1,"i":17,"overlap":true,"text":"Stop the server.","ms":7676.055,"still_active":true,"llm":{"ms":16709.924,"first_ms":10746.766,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":264.65,"prompt_eval_ms":2875.41,"eval_ms":5965.05,"total_ms":16680.54}}
+{"pair":1,"i":17,"overlap":false,"text":"Stop the server.","ms":317.242}
+{"pair":2,"i":21,"overlap":false,"text":"How many of those are Python?","ms":457.841}
+{"pair":2,"i":21,"overlap":true,"text":"How many of those are Python?","ms":6799.866,"still_active":true,"llm":{"ms":7172.379,"first_ms":1283.215,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":23.09,"prompt_eval_ms":1214.86,"eval_ms":5899.81,"total_ms":7166.16}}
+{"pair":3,"i":8,"overlap":true,"text":"How many terminals are open?","ms":2186.745,"still_active":true,"llm":{"ms":7199.288,"first_ms":1265.334,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":32.07,"prompt_eval_ms":1193.8,"eval_ms":5917.4,"total_ms":7189.97}}
+{"pair":3,"i":8,"overlap":false,"text":"How many terminals are open?","ms":627.405}
+{"pair":4,"i":25,"overlap":false,"text":"What's my GitHub login?","ms":800.525}
+{"pair":4,"i":25,"overlap":true,"text":"What's my GitHub login?","ms":8496.009,"still_active":false,"llm":{"ms":7547.203,"first_ms":1347.968,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":26.03,"prompt_eval_ms":1261.69,"eval_ms":6200.2,"total_ms":7537.6}}
+{"pair":5,"i":6,"overlap":true,"text":"Close all terminals.","ms":5148.882,"still_active":true,"llm":{"ms":7451.735,"first_ms":1262.577,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":31.56,"prompt_eval_ms":1192.91,"eval_ms":6189.41,"total_ms":7442.86}}
+{"pair":5,"i":6,"overlap":false,"text":"Close all terminals.","ms":924.491}
+{"pair":6,"i":4,"overlap":false,"text":"Open Orion in the terminal.","ms":555.944}
+{"pair":6,"i":4,"overlap":true,"text":"Open Orion in the terminal.","ms":5483.25,"still_active":true,"llm":{"ms":7392.406,"first_ms":1275.952,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":25.21,"prompt_eval_ms":1211.86,"eval_ms":6119.43,"total_ms":7387.72}}
+{"pair":7,"i":17,"overlap":true,"text":"Stop the server.","ms":7430.676,"still_active":false,"llm":{"ms":7369.796,"first_ms":1445.365,"in_tokens":1226,"out_tokens":22,"finish":"stop","load_ms":72.5,"prompt_eval_ms":1267.43,"eval_ms":5923.57,"total_ms":7359.38}}
+{"pair":7,"i":17,"overlap":false,"text":"Stop the server.","ms":364.77}

@@ -29,7 +29,10 @@ APPROVE = {"Bash": "approve a command", "PowerShell": "approve a command", "Edit
            "WebFetch": "approve using the web", "WebSearch": "approve using the web",
            "AskUserQuestion": "answer a question", "ExitPlanMode": "approve its plan"}
 FAILED = {"rate_limit": "it reached its usage limit", "authentication_failed": "it isn't signed in",
-          "billing_error": "there is a billing problem", "server_error": "the service had a problem"}
+          "billing_error": "there is a billing problem", "server_error": "the service had a problem",
+          "account_on_hold": "the account is on hold", "oauth_org_not_allowed": "the organization denied access",
+          "model_not_found": "the selected model is unavailable", "invalid_request": "the request was rejected",
+          "cloud_credential_error": "the cloud credentials failed", "max_output_tokens": "it hit its output limit"}
 # Set when Cipher itself was started from Claude Code. They would tie the agent to that session.
 INHERITED = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_SOCKET",
              "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_CHILD_NOTES_DIR",
@@ -39,11 +42,12 @@ INHERITED = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID", "
 class ClaudeCode:
     name = "Claude"
 
-    def launch(self, url: str) -> list[str]:
+    def launch(self, url: str, *, interactive=False) -> list[str]:
         program = shutil.which("claude.exe") or shutil.which("claude")
         if program is None:
             raise FileNotFoundError("claude")
-        return [program, "--settings", str(_settings_file(url)), PROMPT]
+        command = [program, "--settings", str(_settings_file(url))]
+        return command if interactive else [*command, PROMPT]
 
     def environment(self, token: str) -> dict[str, str | None]:
         return {**dict.fromkeys(INHERITED), "CIPHER_TOKEN": token}
@@ -53,7 +57,7 @@ class ClaudeCode:
         if event == "UserPromptSubmit":
             first = agent.state == "starting"
             agent.working()
-            if first:
+            if first and agent.task:
                 return {"hookSpecificOutput": {
                     "hookEventName": event, "additionalContext": TASK.format(task=agent.task)}}
         elif event == "PermissionRequest":
@@ -66,15 +70,25 @@ class ClaudeCode:
             else:
                 agent.finished(report.get("last_assistant_message") or "")
         elif event == "StopFailure":
-            agent.failed(FAILED.get(report.get("error"), "it had an error"))
+            reason = FAILED.get(report.get("error"))
+            if not reason:
+                # Classify locally. Never speak untrusted error text or add it to chat.
+                message = str(report.get("last_assistant_message", ""))[:1500].casefold()
+                if any(term in message for term in ("subscription", "billing", "payment is past due")):
+                    reason = "there is a subscription or billing problem"
+            agent.failed(reason or "the service reported an error")
         return {}
+
+
+def settings_path() -> Path:
+    return Path(tempfile.gettempdir()) / f"cipher-claude-{os.getpid()}.json"
 
 
 def _settings_file(url: str) -> Path:
     """The token is not in it: Claude Code reads that from the environment."""
     hook = {"type": "http", "url": url, "timeout": 10,
             "headers": {"Authorization": "Bearer $CIPHER_TOKEN"}, "allowedEnvVars": ["CIPHER_TOKEN"]}
-    path = Path(tempfile.gettempdir()) / f"cipher-claude-{os.getpid()}.json"
+    path = settings_path()
     if not path.exists():
         atexit.register(path.unlink, missing_ok=True)
     path.write_text(json.dumps({"hooks": {event: [{"hooks": [hook]}] for event in EVENTS}}), encoding="utf-8")

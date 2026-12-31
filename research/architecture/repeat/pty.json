@@ -1,0 +1,11 @@
+{
+  "prompt_ms": 632.1,
+  "round_trips_ms": [
+    170.8,
+    35.2,
+    34.3,
+    34.3
+  ],
+  "same_pid_and_incrementing_value": true,
+  "exited": true
+}

@@ -1,0 +1,32 @@
+{"case": 1, "state": "no prior project", "speech": "Open the project Orion. Determine.", "expected": "clarify", "warmup_ms": 26095.2, "error": "JSONDecodeError", "ms": 3266.7}
+{"case": 2, "state": "just discussed Orion", "speech": "Open it in the terminal.", "expected": "open", "error": "JSONDecodeError", "ms": 2921.6}
+{"case": 3, "state": "one idle shell", "speech": "Initialize Claude in it.", "expected": "idle", "error": "JSONDecodeError", "ms": 2811.4}
+{"case": 4, "state": "confirming interactive launch without work", "speech": "Yes, without a task.", "expected": "approve", "error": "JSONDecodeError", "ms": 3022.5}
+{"case": 5, "state": "Claude in PowerShell", "speech": "Exist Claude without closing the terminal.", "expected": "exit", "pred": "greet", "prompt": 269, "tokens": 8, "load_ms": 23.4, "ms": 2874.8}
+{"case": 6, "state": "awaiting coding assignment; Claude in one shell", "speech": "Close the terminal where Claude is in.", "expected": "close", "error": "JSONDecodeError", "ms": 3936.2}
+{"case": 7, "state": "waiting for project name; Claude in one shell", "speech": "Close terminal. Which Claude is in? Close the terminal. Close the damn fucking terminal.", "expected": "close", "pred": "close", "prompt": 286, "tokens": 8, "load_ms": 34.8, "ms": 3956.7}
+{"case": 8, "state": "waiting for project name", "speech": "Close all the terminals that you've opened.", "expected": "all", "error": "JSONDecodeError", "ms": 2944.0}
+{"case": 9, "state": "waiting for project name", "speech": "How many terminals is open?", "expected": "status", "error": "JSONDecodeError", "ms": 2709.3}
+{"case": 10, "state": "waiting for project name", "speech": "Hello.", "expected": "greet", "pred": "greet", "prompt": 265, "tokens": 4, "load_ms": 25.3, "ms": 1231.8}
+{"case": 11, "state": "one repository called Orion", "speech": "I want to know how many files are in the Orion project?", "expected": "files", "error": "JSONDecodeError", "ms": 3233.2}
+{"case": 12, "state": "Claude in PowerShell", "speech": "Exit Claude from the current terminal", "expected": "exit", "pred": "exit", "prompt": 268, "tokens": 8, "load_ms": 20.2, "ms": 2645.2}
+{"case": 13, "state": "last shell idle in Atlas", "speech": "Run the server in the most recent terminal", "expected": "serve", "error": "JSONDecodeError", "ms": 3090.4}
+{"case": 14, "state": "Atlas backend indexed, no shells", "speech": "Open Atlas backend and start the server", "expected": "serve", "error": "JSONDecodeError", "ms": 3163.1}
+{"case": 15, "state": "no repository selected", "speech": "What is the GitHub origin username on this machine?", "expected": "clarify", "error": "JSONDecodeError", "ms": 3048.3}
+{"case": 16, "state": "awaiting coding assignment", "speech": "Open notepad.py and fix the save bug.", "expected": "task", "error": "JSONDecodeError", "ms": 3220.9}
+{"case": 17, "state": "awaiting coding assignment", "speech": "Refactor terminal close handling and add a test.", "expected": "task", "error": "JSONDecodeError", "ms": 2815.2}
+{"case": 18, "state": "one repo selected", "speech": "Which owner is upstream under on the origin URL?", "expected": "remote", "pred": "remote", "prompt": 272, "tokens": 8, "load_ms": 19.9, "ms": 2929.0}
+{"case": 19, "state": "two accounts configured", "speech": "Who am I signed in as in the GitHub CLI?", "expected": "account", "pred": "account", "prompt": 273, "tokens": 8, "load_ms": 24.2, "ms": 3528.2}
+{"case": 20, "state": "inside Atlas", "speech": "What name will Git put on the next commit?", "expected": "author", "error": "JSONDecodeError", "ms": 3715.6}
+{"case": 21, "state": "awaiting coding assignment", "speech": "Forget it, don't do anything.", "expected": "cancel", "error": "JSONDecodeError", "ms": 3774.4}
+{"case": 22, "state": "confirming launch with a task", "speech": "Yes, without a task.", "expected": "clarify", "error": "JSONDecodeError", "ms": 3218.9}
+{"case": 23, "state": "no pending action", "speech": "Yeah.", "expected": "clarify", "pred": "greet", "prompt": 264, "tokens": 4, "load_ms": 23.5, "ms": 1642.8}
+{"case": 24, "state": "only agent owns the window; no parent shell", "speech": "Stop the agent but keep the shell open.", "expected": "clarify", "pred": "exit", "prompt": 277, "tokens": 8, "load_ms": 24.3, "ms": 3280.2}
+{"case": 25, "state": "confirming terminal closure", "speech": "No, leave that window alone.", "expected": "cancel", "error": "JSONDecodeError", "ms": 2953.8}
+{"case": 26, "state": "awaiting a project choice", "speech": "Are any of the consoles you opened still around?", "expected": "status", "error": "JSONDecodeError", "ms": 3197.8}
+{"case": 27, "state": "last result was Atlas source files", "speech": "How many of those are Python?", "expected": "files", "error": "JSONDecodeError", "ms": 3239.1}
+{"case": 28, "state": "three running terminals", "speech": "Get rid of every console you started.", "expected": "all", "error": "JSONDecodeError", "ms": 3282.7}
+{"case": 29, "state": "no pending request", "speech": "Bring up a command prompt for Nova.", "expected": "open", "error": "JSONDecodeError", "ms": 3112.8}
+{"case": 30, "state": "one agent in PowerShell", "speech": "Leave my prompt up and quit the coding assistant.", "expected": "exit", "pred": "exit", "prompt": 273, "tokens": 8, "load_ms": 25.4, "ms": 3343.5}
+{"case": 31, "state": "choosing a repository; one shell hosting Claude", "speech": "Shut the window that's running Claude.", "expected": "close", "pred": "close", "prompt": 275, "tokens": 8, "load_ms": 25.1, "ms": 3298.5}
+{"case": 32, "state": "idle in the web project", "speech": "Could you get the dev site running here?", "expected": "serve", "error": "JSONDecodeError", "ms": 4466.0}

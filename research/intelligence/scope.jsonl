@@ -1,0 +1,420 @@
+{"history":"all","words":"How many are Python files?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":["Cedar","python",3],"ms":0.119}
+{"history":"subset","words":"How many are Python files?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":["Cedar","python",3],"ms":0.032}
+{"history":"all","words":"And the Python ones?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.029}
+{"history":"subset","words":"And the Python ones?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.026}
+{"history":"all","words":"Just Python.","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Just Python.","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.026}
+{"history":"subset","words":"What about Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.024}
+{"history":"all","words":"How many of those are Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":["Cedar","python",3],"ms":0.03}
+{"history":"subset","words":"How many of those are Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":["Cedar","python",3],"ms":0.028}
+{"history":"all","words":"Of these how many are Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":["Cedar","python",3],"ms":0.029}
+{"history":"subset","words":"Of these how many are Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":["Cedar","python",3],"ms":0.027}
+{"history":"all","words":"Could you break out Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Could you break out Python?","expected":["Cedar","python",3],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.021}
+{"history":"all","words":"Only Python please","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.028}
+{"history":"subset","words":"Only Python please","expected":["Cedar","python",3],"subject":"Cedar","shadow":["Cedar","python",3],"baseline":null,"ms":0.027}
+{"history":"all","words":"Give me the Python figure","expected":["Cedar","python",3],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Give me the Python figure","expected":["Cedar","python",3],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"missing","words":"And the Python ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the Python ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the Python ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the Python ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the Python ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count Python","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Why does Python exist?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Change Python files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"And Python or csv?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about Python in another project?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.014}
+{"history":"all","words":"And Python tomorrow","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"all","words":"Count Python and open the terminal","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.015}
+{"history":"all","words":"Does Python run here?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"Is Python better?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Do those Python files have tests?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Delete Python files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are Python files?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"How many are TypeScript files?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":["Cedar","typescript",2],"ms":0.022}
+{"history":"subset","words":"How many are TypeScript files?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":["Cedar","typescript",0],"ms":0.026}
+{"history":"all","words":"And the TypeScript ones?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.027}
+{"history":"subset","words":"And the TypeScript ones?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.025}
+{"history":"all","words":"Just TypeScript.","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Just TypeScript.","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about TypeScript?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.026}
+{"history":"subset","words":"What about TypeScript?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.035}
+{"history":"all","words":"How many of those are TypeScript?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":["Cedar","typescript",2],"ms":0.038}
+{"history":"subset","words":"How many of those are TypeScript?","expected":["Cedar","typescript",0],"subject":"Cedar","shadow":["Cedar","typescript",0],"baseline":["Cedar","typescript",0],"ms":0.03}
+{"history":"all","words":"Of these how many are TypeScript?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":["Cedar","typescript",2],"ms":0.031}
+{"history":"subset","words":"Of these how many are TypeScript?","expected":["Cedar","typescript",0],"subject":"Cedar","shadow":["Cedar","typescript",0],"baseline":["Cedar","typescript",0],"ms":0.028}
+{"history":"all","words":"Could you break out TypeScript?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Could you break out TypeScript?","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.031}
+{"history":"all","words":"Only TypeScript please","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.028}
+{"history":"subset","words":"Only TypeScript please","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":["Cedar","typescript",2],"baseline":null,"ms":0.024}
+{"history":"all","words":"Give me the TypeScript figure","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Give me the TypeScript figure","expected":["Cedar","typescript",2],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"missing","words":"And the TypeScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the TypeScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the TypeScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the TypeScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the TypeScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count TypeScript","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.016}
+{"history":"all","words":"Why does TypeScript exist?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change TypeScript files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And TypeScript or csv?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about TypeScript in another project?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And TypeScript tomorrow","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count TypeScript and open the terminal","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Does TypeScript run here?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is TypeScript better?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those TypeScript files have tests?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Delete TypeScript files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are TypeScript files?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are txt files?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":["Cedar","txt",5],"ms":0.111}
+{"history":"subset","words":"How many are txt files?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":["Cedar","txt",0],"ms":0.027}
+{"history":"all","words":"And the txt ones?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.027}
+{"history":"subset","words":"And the txt ones?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.026}
+{"history":"all","words":"Just txt.","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Just txt.","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.023}
+{"history":"all","words":"What about txt?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.027}
+{"history":"subset","words":"What about txt?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.025}
+{"history":"all","words":"How many of those are txt?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":["Cedar","txt",5],"ms":0.031}
+{"history":"subset","words":"How many of those are txt?","expected":["Cedar","txt",0],"subject":"Cedar","shadow":["Cedar","txt",0],"baseline":["Cedar","txt",0],"ms":0.029}
+{"history":"all","words":"Of these how many are txt?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":["Cedar","txt",5],"ms":0.029}
+{"history":"subset","words":"Of these how many are txt?","expected":["Cedar","txt",0],"subject":"Cedar","shadow":["Cedar","txt",0],"baseline":["Cedar","txt",0],"ms":0.029}
+{"history":"all","words":"Could you break out txt?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Could you break out txt?","expected":["Cedar","txt",5],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Only txt please","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.026}
+{"history":"subset","words":"Only txt please","expected":["Cedar","txt",5],"subject":"Cedar","shadow":["Cedar","txt",5],"baseline":null,"ms":0.024}
+{"history":"all","words":"Give me the txt figure","expected":["Cedar","txt",5],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.024}
+{"history":"subset","words":"Give me the txt figure","expected":["Cedar","txt",5],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.019}
+{"history":"missing","words":"And the txt ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the txt ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the txt ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the txt ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the txt ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count txt","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Why does txt exist?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change txt files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And txt or csv?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.027}
+{"history":"all","words":"What about txt in another project?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.016}
+{"history":"all","words":"And txt tomorrow","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"Count txt and open the terminal","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Does txt run here?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is txt better?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those txt files have tests?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Delete txt files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are txt files?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"How many are JavaScript files?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":["Cedar","javascript",0],"ms":0.023}
+{"history":"subset","words":"How many are JavaScript files?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":["Cedar","javascript",0],"ms":0.026}
+{"history":"all","words":"And the JavaScript ones?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.026}
+{"history":"subset","words":"And the JavaScript ones?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.025}
+{"history":"all","words":"Just JavaScript.","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Just JavaScript.","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.027}
+{"history":"subset","words":"What about JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.026}
+{"history":"all","words":"How many of those are JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":["Cedar","javascript",0],"ms":0.03}
+{"history":"subset","words":"How many of those are JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":["Cedar","javascript",0],"ms":0.027}
+{"history":"all","words":"Of these how many are JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":["Cedar","javascript",0],"ms":0.028}
+{"history":"subset","words":"Of these how many are JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":["Cedar","javascript",0],"ms":0.056}
+{"history":"all","words":"Could you break out JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Could you break out JavaScript?","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Only JavaScript please","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.03}
+{"history":"subset","words":"Only JavaScript please","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":["Cedar","javascript",0],"baseline":null,"ms":0.029}
+{"history":"all","words":"Give me the JavaScript figure","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Give me the JavaScript figure","expected":["Cedar","javascript",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"missing","words":"And the JavaScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the JavaScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the JavaScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the JavaScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the JavaScript ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count JavaScript","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Why does JavaScript exist?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change JavaScript files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And JavaScript or csv?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about JavaScript in another project?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.014}
+{"history":"all","words":"And JavaScript tomorrow","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count JavaScript and open the terminal","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Does JavaScript run here?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is JavaScript better?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those JavaScript files have tests?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Delete JavaScript files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are JavaScript files?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are Markdown files?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":["Cedar","markdown",0],"ms":0.068}
+{"history":"subset","words":"How many are Markdown files?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":["Cedar","markdown",0],"ms":0.025}
+{"history":"all","words":"And the Markdown ones?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.027}
+{"history":"subset","words":"And the Markdown ones?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.024}
+{"history":"all","words":"Just Markdown.","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.023}
+{"history":"subset","words":"Just Markdown.","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"What about Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.023}
+{"history":"all","words":"How many of those are Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":["Cedar","markdown",0],"ms":0.029}
+{"history":"subset","words":"How many of those are Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":["Cedar","markdown",0],"ms":0.026}
+{"history":"all","words":"Of these how many are Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":["Cedar","markdown",0],"ms":0.029}
+{"history":"subset","words":"Of these how many are Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":["Cedar","markdown",0],"ms":0.027}
+{"history":"all","words":"Could you break out Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.019}
+{"history":"subset","words":"Could you break out Markdown?","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.036}
+{"history":"all","words":"Only Markdown please","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.026}
+{"history":"subset","words":"Only Markdown please","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":["Cedar","markdown",0],"baseline":null,"ms":0.023}
+{"history":"all","words":"Give me the Markdown figure","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Give me the Markdown figure","expected":["Cedar","markdown",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"missing","words":"And the Markdown ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the Markdown ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the Markdown ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the Markdown ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the Markdown ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.0}
+{"history":"all","words":"Don't count Markdown","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.016}
+{"history":"all","words":"Why does Markdown exist?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change Markdown files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And Markdown or csv?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about Markdown in another project?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And Markdown tomorrow","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count Markdown and open the terminal","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Does Markdown run here?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is Markdown better?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those Markdown files have tests?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Delete Markdown files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are Markdown files?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are Rust files?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":["Cedar","rust",0],"ms":0.02}
+{"history":"subset","words":"How many are Rust files?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":["Cedar","rust",0],"ms":0.025}
+{"history":"all","words":"And the Rust ones?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"And the Rust ones?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.024}
+{"history":"all","words":"Just Rust.","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Just Rust.","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"What about Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.034}
+{"history":"all","words":"How many of those are Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":["Cedar","rust",0],"ms":0.029}
+{"history":"subset","words":"How many of those are Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":["Cedar","rust",0],"ms":0.026}
+{"history":"all","words":"Of these how many are Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":["Cedar","rust",0],"ms":0.027}
+{"history":"subset","words":"Of these how many are Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":["Cedar","rust",0],"ms":0.026}
+{"history":"all","words":"Could you break out Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Could you break out Rust?","expected":["Cedar","rust",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"all","words":"Only Rust please","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Only Rust please","expected":["Cedar","rust",0],"subject":"Cedar","shadow":["Cedar","rust",0],"baseline":null,"ms":0.024}
+{"history":"all","words":"Give me the Rust figure","expected":["Cedar","rust",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.019}
+{"history":"subset","words":"Give me the Rust figure","expected":["Cedar","rust",0],"subject":"Cedar","shadow":null,"baseline":null,"ms":0.018}
+{"history":"missing","words":"And the Rust ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the Rust ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the Rust ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.002}
+{"history":"unavailable","words":"And the Rust ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the Rust ones?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count Rust","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Why does Rust exist?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Change Rust files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And Rust or csv?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about Rust in another project?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And Rust tomorrow","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count Rust and open the terminal","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Does Rust run here?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is Rust better?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those Rust files have tests?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Delete Rust files","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.008}
+{"history":"all","words":"How old are Rust files?","expected":null,"subject":"Cedar","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"How many are Python files?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":["Nova","python",3],"ms":0.021}
+{"history":"subset","words":"How many are Python files?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":["Nova","python",3],"ms":0.025}
+{"history":"all","words":"And the Python ones?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.026}
+{"history":"subset","words":"And the Python ones?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.023}
+{"history":"all","words":"Just Python.","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.023}
+{"history":"subset","words":"Just Python.","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.021}
+{"history":"all","words":"What about Python?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.025}
+{"history":"subset","words":"What about Python?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.024}
+{"history":"all","words":"How many of those are Python?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":["Nova","python",3],"ms":0.03}
+{"history":"subset","words":"How many of those are Python?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":["Nova","python",3],"ms":0.026}
+{"history":"all","words":"Of these how many are Python?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":["Nova","python",3],"ms":0.03}
+{"history":"subset","words":"Of these how many are Python?","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":["Nova","python",3],"ms":0.026}
+{"history":"all","words":"Could you break out Python?","expected":["Nova","python",3],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Could you break out Python?","expected":["Nova","python",3],"subject":"Nova","shadow":null,"baseline":null,"ms":0.018}
+{"history":"all","words":"Only Python please","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Only Python please","expected":["Nova","python",3],"subject":"Nova","shadow":["Nova","python",3],"baseline":null,"ms":0.023}
+{"history":"all","words":"Give me the Python figure","expected":["Nova","python",3],"subject":"Nova","shadow":null,"baseline":null,"ms":0.018}
+{"history":"subset","words":"Give me the Python figure","expected":["Nova","python",3],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"missing","words":"And the Python ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the Python ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the Python ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the Python ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the Python ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count Python","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.018}
+{"history":"all","words":"Why does Python exist?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Change Python files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And Python or csv?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about Python in another project?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And Python tomorrow","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count Python and open the terminal","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Does Python run here?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is Python better?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those Python files have tests?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"Delete Python files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are Python files?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are TypeScript files?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":["Nova","typescript",2],"ms":0.022}
+{"history":"subset","words":"How many are TypeScript files?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":["Nova","typescript",0],"ms":0.027}
+{"history":"all","words":"And the TypeScript ones?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.026}
+{"history":"subset","words":"And the TypeScript ones?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.025}
+{"history":"all","words":"Just TypeScript.","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Just TypeScript.","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about TypeScript?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.025}
+{"history":"subset","words":"What about TypeScript?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.024}
+{"history":"all","words":"How many of those are TypeScript?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":["Nova","typescript",2],"ms":0.03}
+{"history":"subset","words":"How many of those are TypeScript?","expected":["Nova","typescript",0],"subject":"Nova","shadow":["Nova","typescript",0],"baseline":["Nova","typescript",0],"ms":0.027}
+{"history":"all","words":"Of these how many are TypeScript?","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":["Nova","typescript",2],"ms":0.039}
+{"history":"subset","words":"Of these how many are TypeScript?","expected":["Nova","typescript",0],"subject":"Nova","shadow":["Nova","typescript",0],"baseline":["Nova","typescript",0],"ms":0.027}
+{"history":"all","words":"Could you break out TypeScript?","expected":["Nova","typescript",2],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Could you break out TypeScript?","expected":["Nova","typescript",2],"subject":"Nova","shadow":null,"baseline":null,"ms":0.018}
+{"history":"all","words":"Only TypeScript please","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.026}
+{"history":"subset","words":"Only TypeScript please","expected":["Nova","typescript",2],"subject":"Nova","shadow":["Nova","typescript",2],"baseline":null,"ms":0.022}
+{"history":"all","words":"Give me the TypeScript figure","expected":["Nova","typescript",2],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Give me the TypeScript figure","expected":["Nova","typescript",2],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"missing","words":"And the TypeScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the TypeScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the TypeScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the TypeScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the TypeScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count TypeScript","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"all","words":"Why does TypeScript exist?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change TypeScript files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And TypeScript or csv?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about TypeScript in another project?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And TypeScript tomorrow","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count TypeScript and open the terminal","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Does TypeScript run here?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is TypeScript better?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those TypeScript files have tests?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Delete TypeScript files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.008}
+{"history":"all","words":"How old are TypeScript files?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are txt files?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":["Nova","txt",5],"ms":0.021}
+{"history":"subset","words":"How many are txt files?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":["Nova","txt",0],"ms":0.026}
+{"history":"all","words":"And the txt ones?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.028}
+{"history":"subset","words":"And the txt ones?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.026}
+{"history":"all","words":"Just txt.","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Just txt.","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.022}
+{"history":"all","words":"What about txt?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.047}
+{"history":"subset","words":"What about txt?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.024}
+{"history":"all","words":"How many of those are txt?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":["Nova","txt",5],"ms":0.03}
+{"history":"subset","words":"How many of those are txt?","expected":["Nova","txt",0],"subject":"Nova","shadow":["Nova","txt",0],"baseline":["Nova","txt",0],"ms":0.027}
+{"history":"all","words":"Of these how many are txt?","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":["Nova","txt",5],"ms":0.029}
+{"history":"subset","words":"Of these how many are txt?","expected":["Nova","txt",0],"subject":"Nova","shadow":["Nova","txt",0],"baseline":["Nova","txt",0],"ms":0.026}
+{"history":"all","words":"Could you break out txt?","expected":["Nova","txt",5],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"subset","words":"Could you break out txt?","expected":["Nova","txt",5],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Only txt please","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Only txt please","expected":["Nova","txt",5],"subject":"Nova","shadow":["Nova","txt",5],"baseline":null,"ms":0.023}
+{"history":"all","words":"Give me the txt figure","expected":["Nova","txt",5],"subject":"Nova","shadow":null,"baseline":null,"ms":0.028}
+{"history":"subset","words":"Give me the txt figure","expected":["Nova","txt",5],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"missing","words":"And the txt ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the txt ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the txt ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the txt ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the txt ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count txt","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.015}
+{"history":"all","words":"Why does txt exist?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change txt files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And txt or csv?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about txt in another project?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And txt tomorrow","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count txt and open the terminal","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Does txt run here?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is txt better?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those txt files have tests?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.022}
+{"history":"all","words":"Delete txt files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are txt files?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"How many are JavaScript files?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":["Nova","javascript",0],"ms":0.021}
+{"history":"subset","words":"How many are JavaScript files?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":["Nova","javascript",0],"ms":0.026}
+{"history":"all","words":"And the JavaScript ones?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.026}
+{"history":"subset","words":"And the JavaScript ones?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.025}
+{"history":"all","words":"Just JavaScript.","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Just JavaScript.","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.042}
+{"history":"all","words":"What about JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.028}
+{"history":"subset","words":"What about JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.025}
+{"history":"all","words":"How many of those are JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":["Nova","javascript",0],"ms":0.032}
+{"history":"subset","words":"How many of those are JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":["Nova","javascript",0],"ms":0.029}
+{"history":"all","words":"Of these how many are JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":["Nova","javascript",0],"ms":0.03}
+{"history":"subset","words":"Of these how many are JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":["Nova","javascript",0],"ms":0.027}
+{"history":"all","words":"Could you break out JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Could you break out JavaScript?","expected":["Nova","javascript",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"all","words":"Only JavaScript please","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Only JavaScript please","expected":["Nova","javascript",0],"subject":"Nova","shadow":["Nova","javascript",0],"baseline":null,"ms":0.024}
+{"history":"all","words":"Give me the JavaScript figure","expected":["Nova","javascript",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"subset","words":"Give me the JavaScript figure","expected":["Nova","javascript",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"missing","words":"And the JavaScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the JavaScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the JavaScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the JavaScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the JavaScript ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count JavaScript","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.015}
+{"history":"all","words":"Why does JavaScript exist?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change JavaScript files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And JavaScript or csv?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"What about JavaScript in another project?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And JavaScript tomorrow","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.008}
+{"history":"all","words":"Count JavaScript and open the terminal","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Does JavaScript run here?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is JavaScript better?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those JavaScript files have tests?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Delete JavaScript files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are JavaScript files?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are Markdown files?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":["Nova","markdown",0],"ms":0.021}
+{"history":"subset","words":"How many are Markdown files?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":["Nova","markdown",0],"ms":0.026}
+{"history":"all","words":"And the Markdown ones?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"And the Markdown ones?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.025}
+{"history":"all","words":"Just Markdown.","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.023}
+{"history":"subset","words":"Just Markdown.","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.021}
+{"history":"all","words":"What about Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"What about Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.024}
+{"history":"all","words":"How many of those are Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":["Nova","markdown",0],"ms":0.029}
+{"history":"subset","words":"How many of those are Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":["Nova","markdown",0],"ms":0.028}
+{"history":"all","words":"Of these how many are Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":["Nova","markdown",0],"ms":0.028}
+{"history":"subset","words":"Of these how many are Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":["Nova","markdown",0],"ms":0.026}
+{"history":"all","words":"Could you break out Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"subset","words":"Could you break out Markdown?","expected":["Nova","markdown",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Only Markdown please","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"Only Markdown please","expected":["Nova","markdown",0],"subject":"Nova","shadow":["Nova","markdown",0],"baseline":null,"ms":0.023}
+{"history":"all","words":"Give me the Markdown figure","expected":["Nova","markdown",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Give me the Markdown figure","expected":["Nova","markdown",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"missing","words":"And the Markdown ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the Markdown ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the Markdown ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the Markdown ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the Markdown ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count Markdown","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.015}
+{"history":"all","words":"Why does Markdown exist?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Change Markdown files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"And Markdown or csv?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about Markdown in another project?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And Markdown tomorrow","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count Markdown and open the terminal","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Does Markdown run here?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is Markdown better?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those Markdown files have tests?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Delete Markdown files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.008}
+{"history":"all","words":"How old are Markdown files?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"How many are Rust files?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":["Nova","rust",0],"ms":0.02}
+{"history":"subset","words":"How many are Rust files?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":["Nova","rust",0],"ms":0.024}
+{"history":"all","words":"And the Rust ones?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"And the Rust ones?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.023}
+{"history":"all","words":"Just Rust.","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.023}
+{"history":"subset","words":"Just Rust.","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.021}
+{"history":"all","words":"What about Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.025}
+{"history":"subset","words":"What about Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.022}
+{"history":"all","words":"How many of those are Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":["Nova","rust",0],"ms":0.029}
+{"history":"subset","words":"How many of those are Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":["Nova","rust",0],"ms":0.026}
+{"history":"all","words":"Of these how many are Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":["Nova","rust",0],"ms":0.028}
+{"history":"subset","words":"Of these how many are Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":["Nova","rust",0],"ms":0.029}
+{"history":"all","words":"Could you break out Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"subset","words":"Could you break out Rust?","expected":["Nova","rust",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.017}
+{"history":"all","words":"Only Rust please","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.024}
+{"history":"subset","words":"Only Rust please","expected":["Nova","rust",0],"subject":"Nova","shadow":["Nova","rust",0],"baseline":null,"ms":0.022}
+{"history":"all","words":"Give me the Rust figure","expected":["Nova","rust",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"subset","words":"Give me the Rust figure","expected":["Nova","rust",0],"subject":"Nova","shadow":null,"baseline":null,"ms":0.018}
+{"history":"missing","words":"And the Rust ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"pending","words":"And the Rust ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different","words":"And the Rust ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"unavailable","words":"And the Rust ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"different_topic","words":"And the Rust ones?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.001}
+{"history":"all","words":"Don't count Rust","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.016}
+{"history":"all","words":"Why does Rust exist?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.021}
+{"history":"all","words":"Change Rust files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"And Rust or csv?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}
+{"history":"all","words":"What about Rust in another project?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.013}
+{"history":"all","words":"And Rust tomorrow","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Count Rust and open the terminal","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Does Rust run here?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.01}
+{"history":"all","words":"Is Rust better?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"Do those Rust files have tests?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.012}
+{"history":"all","words":"Delete Rust files","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.009}
+{"history":"all","words":"How old are Rust files?","expected":null,"subject":"Nova","shadow":null,"baseline":null,"ms":0.011}

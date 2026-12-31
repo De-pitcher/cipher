@@ -1,0 +1,156 @@
+{
+  "open_terminal": [
+    "open a terminal in River",
+    "launch my Atlas project in PowerShell",
+    "give me a command prompt here",
+    "open this repo in a shell",
+    "start a new terminal"
+  ],
+  "close_terminal": [
+    "close the terminal",
+    "shut my PowerShell window",
+    "close every terminal you opened",
+    "close just the last shell",
+    "close the agent console"
+  ],
+  "terminal_status": [
+    "which terminals are still open",
+    "how many windows did you open",
+    "list your shells",
+    "is that terminal closed",
+    "what was the last terminal"
+  ],
+  "initialize_agent": [
+    "initialize Claude in this terminal",
+    "open Claude without an assignment",
+    "start an interactive agent",
+    "launch Claude with no task",
+    "just load the assistant in River"
+  ],
+  "start_agent": [
+    "ask Claude to fix the build",
+    "start a coding agent to review the tests",
+    "have an agent work on Atlas",
+    "get Claude to investigate the crash",
+    "give my assistant a coding task"
+  ],
+  "stop_in_shell": [
+    "exit Claude without closing the terminal",
+    "quit the agent and leave PowerShell open",
+    "end just the coding assistant",
+    "stop Claude but keep the shell",
+    "return from Claude to the same prompt"
+  ],
+  "check_agent": [
+    "what is Claude doing",
+    "check the coding agent",
+    "is it done yet",
+    "does the agent have a question",
+    "give me a progress update on Claude"
+  ],
+  "start_server": [
+    "run the dev server",
+    "start my backend in this terminal",
+    "open River and start the server",
+    "launch the web service here",
+    "spin up the development site"
+  ],
+  "stop_server": [
+    "stop the server",
+    "terminate the dev process",
+    "shut down the backend",
+    "turn off the web server",
+    "stop this running service"
+  ],
+  "server_status": [
+    "is the server listening",
+    "check the server status",
+    "is the dev site up",
+    "what port is the service using",
+    "has the backend stopped"
+  ],
+  "file_count": [
+    "count the files in Atlas",
+    "how many Python files are there",
+    "how many of those are TypeScript",
+    "number of files in this project",
+    "total the files under River"
+  ],
+  "git_identity.owner": [
+    "who owns the GitHub repository",
+    "what organization owns origin",
+    "tell me the Git remote owner",
+    "whose repo is this on GitHub",
+    "show me the owner of origin"
+  ],
+  "git_identity.author": [
+    "what is my Git author",
+    "who is the commit author",
+    "show the local Git user name",
+    "what name do I commit under",
+    "which author will Git use"
+  ],
+  "git_identity.account": [
+    "which GitHub account am I using",
+    "show my GitHub CLI login",
+    "who am I signed into GitHub as",
+    "what is my gh account",
+    "which user is authenticated with the GitHub CLI"
+  ],
+  "find_projects": [
+    "find projects that use Python",
+    "which app has voice control",
+    "search my workspaces for payments",
+    "locate the backend repository",
+    "find my desktop assistant"
+  ],
+  "project_facts": [
+    "what does Atlas do",
+    "does the project have a README",
+    "which languages does it use",
+    "explain that repository",
+    "what kind of project is this"
+  ],
+  "set_timer": [
+    "start a five minute timer",
+    "set an alarm in ten seconds",
+    "count down for one hour",
+    "give me a timer for a minute",
+    "remind me in twenty minutes"
+  ],
+  "cancel_timer": [
+    "cancel the alarm",
+    "stop all timers",
+    "delete my countdown",
+    "cancel my five minute timer",
+    "turn off the timer"
+  ],
+  "set_volume": [
+    "set volume to twenty",
+    "mute the speakers",
+    "make the sound quieter",
+    "put the volume up",
+    "unmute my audio"
+  ],
+  "set_brightness": [
+    "turn brightness down",
+    "dim the screen",
+    "make the display brighter",
+    "set brightness to fifty percent",
+    "adjust my screen light"
+  ],
+  "get_system_info": [
+    "how much free disk space is left",
+    "what is my battery level",
+    "check CPU usage",
+    "show system info",
+    "how much memory is in use"
+  ],
+  "open_app": [
+    "open calculator",
+    "launch notepad",
+    "start the browser",
+    "bring up my email app",
+    "open a desktop app"
+  ]
+}

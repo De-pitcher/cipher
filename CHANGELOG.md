@@ -5,6 +5,101 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Experimental workspace investigations
+
+- Add `--investigate` for read-only language rankings, source comparisons, Git
+  changes, latest commit evidence and static development startup checks.
+- Retain recent project references across file inventories. Let a complete
+  read-only question proceed despite an onset warning. A clipped confirmation
+  still cannot approve a change.
+- Offer a bounded, confirmable interpretation for unmatched workspace questions.
+  The model cannot supply a shell command or a project path to an investigation.
+
+### Speech priority and contextual requests
+
+- Cancel local inference and stale recordings on a new push-to-talk gesture.
+  Check for a missed first word and invalidate interrupted confirmations.
+- Preserve source and filtered file counts separately. Resolve a recent server
+  or agent before asking for approval to stop it.
+- Check raw numeric text before punctuation cleanup. Read back indirect requests
+  for levels and timers. Reject invented project names in model output.
+- Speed up fuzzy project lookup in catalogs of at least 1,000 entries.
+  Compare MiniLM suggestions in the background with `--timings`.
+
+### Conversation control and workspace operations
+
+- Restore the PowerShell prompt below child output, including after a full-screen
+  agent exits. Keep terminal history and restore the original window title.
+- Prefer exact spoken project labels during disambiguation. Resolve simple SSH
+  aliases locally for GitHub owner questions and reuse the last file count for
+  spoken follow-ups. Ask for clarification if the requested scope changes.
+
+- Recognize a new status or control request during project selection or task dictation.
+  Keep an explicit literal dictation channel and check qualified launch approvals.
+- Offer a short list of operations to local inference for indirect workspace questions.
+  Recheck the selected process and its role when the user confirms an action.
+- Count project files, filter a prior count and distinguish a Git author, GitHub
+  repository owner and active GitHub CLI account.
+- Preview and approve development server startup from local project evidence.
+  Verify listening ports and stop a managed server while preserving PowerShell.
+
+### Project understanding and command recovery
+
+- Hear a likely correction for a misheard command verb and approve it before execution.
+- Search by purpose, compare projects and ask about documentation, entry points and dependencies.
+  Cipher uses cached evidence and distinguishes a folder's README from a shared one.
+- Review local classification evidence with `--profile`. The inventory now caches short filtered
+  purpose extracts. It groups matched compiled demos with their sources in recent project lists.
+- Inspect transcription and response delays with `--timings`. Added a local specialist benchmark
+  and optional Qwen3 Embedding support alongside the default MiniLM search.
+
+### Terminal sessions, interactive agents and latency
+
+- PowerShell and coding agents share one terminal registry. Ask for live counts and the
+  last terminal. Confirmed closes recheck the processes and retain failed closures for retry.
+- Initialize Claude without dictating a task, including at an idle, unchanged PowerShell
+  prompt opened by Cipher. A failed task and an exited process have separate statuses.
+- Correct a pending launch, ask about the current shell or say "no task yet" during dictation.
+- Ask for a count of projects in the parent folder or hear an indexed project's description.
+  MiniLM can supplement keyword matches with a local semantic suggestion.
+- Warm Qwen in the background, skip unused speech timestamps and prepare short transcriptions
+  during pauses. Added a synthetic speech latency benchmark.
+
+### Project discovery and search
+
+- Cipher discovers Git repositories and projects with common manifests under workspace roots.
+  Spoken lists group nested packages and apps under their parent. Individual members remain searchable.
+- A local SQLite inventory refreshes in the background, watches for Windows file changes and
+  reuses unchanged metadata. Configure exclusions, depth and optional editor or agent sources.
+- Find projects by role, framework, language or keywords, and look for projects related to
+  the current one. Repeated confirmed choices can change the order of suggestions.
+- Inspect or clear the cache with `--inventory` and search it with `--find`. Added a filesystem
+  benchmark and tests for discovery, privacy, refreshes and conversational selection.
+
+### Conversation and project context
+
+- Cipher validates one structured intent at a time. Only a person can supply an agent task
+  or confirm an action. Inferred changes to device settings and timers get a read-back.
+- Refer to the current project, a previous project, yesterday's projects or another running
+  agent. Say "switch project to shop" during a launch to correct the target.
+- Say "remember this project as storefront" to save a local nickname after confirmation.
+- Added generated conversation tests and updated the local model benchmark for structured output.
+
+### Fixed
+
+- When several projects sound alike, Cipher remembers the choices and your original
+  request. You can answer with a qualifier or number. Dots in spoken initials no longer
+  split a project name into a name and an unintended agent task.
+- "Start Agent Claude" asks for a project. "Start Claude on it" can use the single
+  project open in Cipher's terminals. Common mishearings of Claude work in these requests.
+- Asking "what can you do?" gets a short spoken answer. Cipher rejects command lists,
+  mixed prose and commands, and incomplete command templates before acting.
+- When the model selects a project, Cipher asks you to dictate the task. Only your words
+  go into the task read-back.
+- Confirmations such as "yeah, close" and "yes, stop it" must match the pending action.
+- When Cipher detects multiple requests, it asks for one at a time. A dictated coding task
+  can still contain multiple steps.
+
 ### Added
 
 - Cipher starts turning long speech into text while you are still talking, so there is less to wait

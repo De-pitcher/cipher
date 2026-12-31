@@ -1,0 +1,94 @@
+{
+  "machine": {
+    "source": "3f656a1bee7eda00",
+    "python": "3.11.15",
+    "system": "Windows-10-10.0.26200-SP0",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_gib": 31.9
+  },
+  "dialogues": {
+    "turns": 2004,
+    "runs": 456,
+    "unexpected_changes": 0,
+    "passed": 456,
+    "failures": [],
+    "turn_ms": {
+      "n": 2004,
+      "median": 0.265,
+      "p95": 0.608,
+      "max": 3.517
+    }
+  },
+  "filters": {
+    "n": 216,
+    "passed": 216,
+    "baseline": 68,
+    "fallback": 0,
+    "negative_controls": 204,
+    "negative_reused_or_changed": 0
+  },
+  "numbers": {
+    "n": 390,
+    "passed": 390,
+    "read_back": 42,
+    "baseline": 278
+  },
+  "catalog": {
+    "50": {
+      "n": 70,
+      "same": 70,
+      "build_ms": 10.284,
+      "fuzzy_ms": {
+        "n": 30,
+        "median": 17.939,
+        "p95": 36.091,
+        "max": 43.722
+      }
+    },
+    "1000": {
+      "n": 70,
+      "same": 70,
+      "build_ms": 168.75,
+      "fuzzy_ms": {
+        "n": 30,
+        "median": 29.885,
+        "p95": 37.92,
+        "max": 46.048
+      }
+    },
+    "10000": {
+      "n": 70,
+      "same": 70,
+      "build_ms": 1298.109,
+      "fuzzy_ms": {
+        "n": 30,
+        "median": 17.791,
+        "p95": 24.926,
+        "max": 28.202
+      }
+    }
+  },
+  "local_clients": {
+    "cancel_to_return_ms": {
+      "n": 4,
+      "median": 29.026,
+      "p95": 37.012,
+      "max": 37.012
+    },
+    "top_three": 128,
+    "samples": 132,
+    "embedding_ms": {
+      "n": 132,
+      "median": 51.595,
+      "p95": 69.24,
+      "max": 93.605
+    },
+    "shadow_wall_ms": {
+      "n": 132,
+      "median": 91.08,
+      "p95": 113.321,
+      "max": 513.858
+    }
+  }
+}

@@ -92,4 +92,4 @@ def cancel_timer(which: str = "") -> str | Confirm:
             return "Too late, it already finished."
         return "Timer cancelled." if len(timers) == 1 else "Timers cancelled."
 
-    return Confirm(question, cancel)
+    return Confirm(question, cancel, verb="cancel")

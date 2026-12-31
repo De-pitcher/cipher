@@ -1,0 +1,247 @@
+{
+  "model": "all-minilm:22m",
+  "digest": "1b226e2802db",
+  "signature": "387b1e80ec39",
+  "warm": 29.275,
+  "shape": [
+    522,
+    384
+  ],
+  "batches_ms": [
+    202.883,
+    220.295,
+    306.669,
+    264.278,
+    224.948,
+    234.195,
+    224.868,
+    281.78,
+    309.897,
+    248.642,
+    242.062,
+    242.167,
+    254.911,
+    348.599,
+    214.299,
+    222.034,
+    287.638,
+    227.659,
+    298.631,
+    241.569,
+    207.524,
+    235.907,
+    245.612,
+    264.615,
+    296.742,
+    258.371,
+    308.263,
+    255.059,
+    293.51,
+    294.266,
+    236.92,
+    222.475,
+    153.473
+  ],
+  "single": [
+    {
+      "index": 177,
+      "ms": 33.393,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 308,
+      "ms": 39.602,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 292,
+      "ms": 34.947,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 301,
+      "ms": 32.054,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 193,
+      "ms": 34.318,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 216,
+      "ms": 37.679,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 311,
+      "ms": 40.37,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 270,
+      "ms": 42.785,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 303,
+      "ms": 38.173,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 257,
+      "ms": 45.755,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 310,
+      "ms": 52.566,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 253,
+      "ms": 46.588,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 332,
+      "ms": 48.62,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 307,
+      "ms": 35.284,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 268,
+      "ms": 33.342,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 309,
+      "ms": 32.438,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 316,
+      "ms": 32.391,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 203,
+      "ms": 32.431,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 260,
+      "ms": 32.462,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 289,
+      "ms": 40.693,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 251,
+      "ms": 33.538,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 327,
+      "ms": 50.49,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 227,
+      "ms": 35.465,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 275,
+      "ms": 33.052,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 195,
+      "ms": 38.779,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 299,
+      "ms": 37.946,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 192,
+      "ms": 37.462,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 200,
+      "ms": 39.79,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 187,
+      "ms": 35.541,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 298,
+      "ms": 38.655,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 293,
+      "ms": 38.368,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 286,
+      "ms": 39.032,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 214,
+      "ms": 36.154,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 252,
+      "ms": 33.65,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 229,
+      "ms": 35.786,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 182,
+      "ms": 32.275,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 211,
+      "ms": 49.148,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 247,
+      "ms": 50.023,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 241,
+      "ms": 40.789,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 205,
+      "ms": 39.461,
+      "cosine_vs_batch": 1.0
+    }
+  ]
+}

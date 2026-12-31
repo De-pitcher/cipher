@@ -1,0 +1,13 @@
+{
+  "source": "c372600eea08fc2b",
+  "python": "3.11.15",
+  "system": "Windows-10-10.0.26200-SP0",
+  "physical_cores": 4,
+  "logical_cores": 8,
+  "ram_gib": 31.9,
+  "model": "qwen3:4b-instruct",
+  "digest": "0edcdef34593",
+  "system_chars": 5124,
+  "tools": 23,
+  "ollama_threads": 4
+}

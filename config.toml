@@ -3,6 +3,7 @@ key = "ctrl_r"            # hold to talk; any pynput Key name (ctrl_r, f9, pause
 
 [stt]
 model = "cohere-nano"     # or a Whisper model: tiny.en | base.en | small.en
+preview = true            # prepare a transcript during silence, verify it at key release
 fallback = "base.en"      # the Whisper model to use if cohere-nano is missing or too slow
 threads = 4               # physical cores; more is slower
 # Technical words you say often, spelled as you want them written. Keep it to about fifteen:
@@ -16,6 +17,18 @@ context = 4096
 max_tokens = 160          # spoken replies should be short
 keep_alive = "30m"        # how long the model stays in RAM after Cipher closes
 max_history = 18          # messages kept before the oldest half is dropped
+context_messages = 7      # bound the prompt independently of conversation state
+timeout_seconds = 15      # hard deadline for local conversational generation
+choice_timeout_seconds = 5 # shorter limit for a bounded list of options
+
+[retrieval]
+enabled = true             # optional, uses only the local Ollama instance
+model = "all-minilm:22m"   # falls back to keyword search when absent
+min_score = 0.28           # minimum similarity for an additional suggestion
+
+[routing]
+shadow = true              # compare local MiniLM suggestions after an unmatched turn with --timings
+                           # these suggestions can never call tools
 
 [tts]
 engine = "piper"          # piper | kokoro
@@ -26,12 +39,17 @@ kokoro_voice = "af_heart"
 
 # Put your own settings in config.local.toml, which git ignores. They win over the ones here.
 
-# Cipher only works in projects inside these folders: every git repository, up to three levels
-# down. Folders that don't exist are skipped. Put Windows paths in 'single quotes'.
+# Workspace roots. Use single quotes for Windows paths, including explicit WSL UNC paths.
 [projects]
 folders = [
     '~\source\repos', '~\Documents\GitHub', '~\Projects', '~\repos', '~\code', '~\dev', '~\src',
+    '~\Documents\Projects', '~\Documents\code', '~\workspace', '~\Developer',
 ]
+max_depth = 8
+refresh_seconds = 90
+metadata = true           # read bounded manifests and README terms locally
+exclude = []              # folder names, absolute paths or globs, e.g. ['archive', '*-backup']
+sources = []              # opt in to any of 'vscode', 'jetbrains', 'claude', 'codex'
 
 # Optional: spoken name = folder. For names that are hard to say, or that fit several projects.
 [projects.nicknames]
@@ -40,6 +58,7 @@ folders = [
 # Coding agents use the cloud and your account with them, so they are off by default.
 [agents]
 program = ""              # "claude" for Claude Code, which must be installed and signed in
+reuse_shell = true        # interactive launches can use an idle PowerShell opened by Cipher
 
 # The ONLY things open_app may launch. Spoken name = target.
 [apps]
