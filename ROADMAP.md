@@ -93,6 +93,26 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 - [ ] Validate live microphone sessions, additional application stacks and agent lifecycle failures.
 - [ ] Benchmark unseen conversations with ambiguous targets before adding more multi-step plans.
 
+### Findings from the first live voice session (2027-01-01)
+
+Volume, opening and closing apps, opening a project and a reminder worked. These did not, most disruptive first:
+
+- [ ] **A clear "Yes" is rejected as clipped.** It happened twice in a row, and each time the request had to start
+      again. Ask for the "yes" again and keep the question, and check whether the clipping test suits short words.
+- [ ] **A busy cloud model makes Cipher very slow.** One 503 error hands everything to the local model for a minute.
+      Replies took 17 to 66 seconds. Try again once first, rest for less time, and say so sooner.
+- [ ] **Cipher doesn't know what it did.** "How many applications did you open?" failed, and it denied opening Spotify
+      after opening it. Keep a log of the actions it ran, and answer from that.
+- [ ] **Playing music isn't understood without the cloud model.** "Play the current music on Spotify" should press
+      the play key at once. Only shorter forms such as "play the music" match today.
+- [ ] **Unclear and repeated confirmations.** "Did you want me to close app?" doesn't name the app, and a yes that
+      repeats the request ("Yes, close VS Code") is asked about again.
+- [ ] **Closing an app is slow.** "Close Spotify" took 1.6 to 4.4 seconds before the question. Match it directly,
+      as opening an app already is.
+- [ ] **A yes or no question gets a list.** "Is Spotify open now?" named every open app.
+- [ ] **VS Code writes its log into Cipher's window** when Cipher opens it. Discard that output.
+- [ ] **Misheard command words.** "Open Cipher in VS Code" was heard as "Open SciPhone VS Code".
+
 See the [implementation measurements](research/architecture/IMPLEMENTATION.md).
 
 ## Later - Agents that talk to each other
@@ -136,6 +156,29 @@ See the [implementation measurements](research/architecture/IMPLEMENTATION.md).
 
 - [ ] Wake word (candidate: openWakeWord), with push-to-talk kept as an option
 - [ ] Detect the end of speech automatically
+
+## Later - Operate any app
+
+> "Play my workout playlist on Spotify." "Pause the video in the browser and open my email in a new tab."
+
+Opening an app is not enough. Cipher should use apps the way a person does, including ones that are already open. Start
+this once the versions above are finished. It builds on 0.5.0 and 0.6.0.
+
+- [ ] One way to describe what an app can do, so that adding an app doesn't change the core loop. Use an app's own
+      interface when it has one, then Windows UI Automation, and reading the screen last
+- [ ] Any open app: bring it to the front, minimize, arrange or close it, and choose between its windows
+- [ ] Any media player: say what is playing and control that player, not only whichever one answers the media keys.
+      Look at Windows' media session interface first
+- [ ] Spotify: search for a song, artist, album or playlist and play it, list and start the user's own playlists, queue
+      a song, shuffle and repeat. First check what its API allows: controlling playback needs a Premium account, and
+      signing in must keep the token out of this repository
+- [ ] The browser: list, switch, open and close tabs, play or pause a video, search inside a site, follow links and fill
+      in fields. Compare a small browser extension with UI Automation
+- [ ] Other apps: press buttons and menus and type into fields by name, and say what is on the screen
+- [ ] Requests with several steps: show the plan, run one step at a time, check that each worked and stop when one fails
+- [ ] Safety: reading an app or a page can't trigger an action by itself. Anything that sends, buys, posts or deletes
+      is read back first. Never type into password or payment fields
+- [ ] Measure it: a fixed list of everyday tasks for each app, with success rate and time
 
 ## Later
 
