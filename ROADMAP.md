@@ -114,13 +114,16 @@ See the [implementation measurements](research/architecture/IMPLEMENTATION.md).
 
 ## 0.5.0 - Desktop control
 
-- [ ] Say which windows are open, and switch, minimize, arrange and close them
+- [x] Say which apps are open, close one after confirmation and open anything in the Start menu
+- [x] Control media playback, take a screenshot, lock the screen and set spoken reminders
+- [x] Open a project in Visual Studio Code or File Explorer
+- [ ] Switch to, minimize and arrange windows, and tell apart several windows of one app
 - [ ] Dictate text into the active window
 - [ ] Press buttons and menus by name through Windows UI Automation
 
 ## 0.6.0 - Browser
 
-- [ ] Open sites and search the web by voice
+- [x] Open sites and search Google, YouTube or Maps by voice, through the cloud model
 - [ ] Switch, open and close tabs, read a page aloud and follow links
 - [ ] Anything that submits, buys or sends is read back and confirmed first
 
