@@ -1,0 +1,202 @@
+{
+  "machine": {
+    "source": "7a843540331247ae",
+    "python": "3.11.15",
+    "system": "Windows-10-10.0.26200-SP0",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_gib": 31.9
+  },
+  "failures": [
+    {
+      "case": 10,
+      "kind": "current",
+      "words": "Number of source files in this project",
+      "got": "tool dispatch",
+      "want": [
+        "Beacon",
+        "11 recognized source"
+      ]
+    },
+    {
+      "case": 11,
+      "kind": "named",
+      "words": "Number of source files in Beacon",
+      "got": "tool dispatch",
+      "want": [
+        "Beacon",
+        "11 recognized source"
+      ]
+    },
+    {
+      "case": 37,
+      "kind": "named",
+      "words": "Are there any blockers to launching Beacon",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "npm run dev1",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 130,
+      "kind": "current",
+      "words": "Number of source files in this project",
+      "got": "tool dispatch",
+      "want": [
+        "Marigold",
+        "22 recognized source"
+      ]
+    },
+    {
+      "case": 131,
+      "kind": "named",
+      "words": "Number of source files in Marigold",
+      "got": "tool dispatch",
+      "want": [
+        "Marigold",
+        "22 recognized source"
+      ]
+    },
+    {
+      "case": 157,
+      "kind": "named",
+      "words": "Are there any blockers to launching Marigold",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "npm run dev2",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 250,
+      "kind": "current",
+      "words": "Number of source files in this project",
+      "got": "tool dispatch",
+      "want": [
+        "Drift API",
+        "33 recognized source"
+      ]
+    },
+    {
+      "case": 251,
+      "kind": "named",
+      "words": "Number of source files in Drift API",
+      "got": "tool dispatch",
+      "want": [
+        "Drift API",
+        "33 recognized source"
+      ]
+    },
+    {
+      "case": 370,
+      "kind": "current",
+      "words": "Number of source files in this project",
+      "got": "tool dispatch",
+      "want": [
+        "Slate Desktop",
+        "44 recognized source"
+      ]
+    },
+    {
+      "case": 371,
+      "kind": "named",
+      "words": "Number of source files in Slate Desktop",
+      "got": "tool dispatch",
+      "want": [
+        "Slate Desktop",
+        "44 recognized source"
+      ]
+    },
+    {
+      "case": 397,
+      "kind": "named",
+      "words": "Are there any blockers to launching Slate Desktop",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "npm run dev4",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 490,
+      "kind": "current",
+      "words": "Number of source files in this project",
+      "got": "tool dispatch",
+      "want": [
+        "Crane Mobile",
+        "55 recognized source"
+      ]
+    },
+    {
+      "case": 491,
+      "kind": "named",
+      "words": "Number of source files in Crane Mobile",
+      "got": "tool dispatch",
+      "want": [
+        "Crane Mobile",
+        "55 recognized source"
+      ]
+    },
+    {
+      "case": 517,
+      "kind": "named",
+      "words": "Are there any blockers to launching Crane Mobile",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "npm run dev5",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 610,
+      "kind": "current",
+      "words": "Number of source files in this project",
+      "got": "tool dispatch",
+      "want": [
+        "Helix backend",
+        "66 recognized source"
+      ]
+    },
+    {
+      "case": 611,
+      "kind": "named",
+      "words": "Number of source files in Helix backend",
+      "got": "tool dispatch",
+      "want": [
+        "Helix backend",
+        "66 recognized source"
+      ]
+    }
+  ],
+  "scores": {
+    "current": {
+      "total": 144,
+      "passed": 138
+    },
+    "named": {
+      "total": 144,
+      "passed": 134
+    },
+    "combined": {
+      "total": 72,
+      "passed": 72
+    },
+    "comparison": {
+      "total": 120,
+      "passed": 120
+    },
+    "reference": {
+      "total": 120,
+      "passed": 120
+    },
+    "control": {
+      "total": 120,
+      "passed": 120
+    }
+  }
+}

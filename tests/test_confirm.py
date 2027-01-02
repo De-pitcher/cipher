@@ -109,13 +109,13 @@ def test_dictation_can_be_refused(note):
 
 def test_late_dictation_is_a_new_request(note, monkeypatch):
     monkeypatch.setattr(brain_module, "CONFIRM_SECONDS", -99)
-    brain = Brain(FakeClient(["Hm?"]))
+    brain = Brain(FakeClient(['{"intent":"answer","text":"Hm?"}']))
     say(brain, "write a note")
     assert say(brain, "buy milk") == ["Hm?"]
 
 
 def test_a_command_that_was_cut_off_is_not_run(wiped):
-    client = FakeClient(["/wipe the disk but not"])
+    client = FakeClient(['{"intent":"wipe","name":"disk"}'])
     chat = client.chat
 
     def cut_off(**kwargs):
@@ -123,7 +123,7 @@ def test_a_command_that_was_cut_off_is_not_run(wiped):
             chunk.done_reason = "length"
             yield chunk
     client.chat = cut_off
-    assert "too long" in say(Brain(client), "a very long request")[0]
+    assert "didn't run" in say(Brain(client), "a very long request")[0]
     assert wiped == []
 
 
@@ -150,10 +150,22 @@ def test_llm_cannot_confirm_for_the_user(wiped):
     client = FakeClient(["/wipe disk\n/wipe desk\n/get_time"])
     brain = Brain(client)
     replies = say(brain, "clean everything up")
-    assert replies[-1] == "Wipe disk?" and "one thing at a time" in replies[0]
-    assert len(replies) == 3 and wiped == [] and len(client.requests) == 1
-    assert say(brain, "yes") == ["Wiped disk."]
-    assert wiped == ["disk"]
+    assert "didn't run anything" in " ".join(replies)
+    assert brain.conversation.pending is None and wiped == [] and len(client.requests) == 1
+
+
+@pytest.mark.parametrize("verb,answer,approved", [
+    ("close", "Yeah, close.", True), ("stop", "Yes, stop it.", True),
+    ("close", "Okay, close it.", True),
+    ("start", "Yes, stop it.", False), ("close", "Yeah, stop.", False),
+])
+def test_confirmation_verb_must_match(verb, answer, approved):
+    brain = Brain(FakeClient())
+    done = []
+    list(brain._ask(Confirm("Proceed?", lambda: done.append(verb) or "Done.", verb)))
+    say(brain, answer)
+    assert done == ([verb] if approved else [])
+    assert brain.conversation.pending is None
 
 
 def test_failing_action_is_reported():

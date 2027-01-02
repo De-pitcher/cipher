@@ -4,6 +4,26 @@ Everything here is strict: text that is not fully understood gives None, never a
 """
 import re
 
+
+def intact(raw: str, cleaned: str, *, duration: bool = False) -> bool:
+    """Check numeric evidence before punctuation removal can change its meaning.
+
+    Used only for quantity-bearing operations. A decimal or a hyphen before a
+    time unit is meaningful, as is a percent unit separated by a space.
+    """
+    suffix = r"(?:-?(?:hours?|hrs?|minutes?|mins?|seconds?|secs?))?" if duration else r"%?"
+    values = []
+    for token in raw.split():
+        if re.search(r"\d", token):
+            match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)" + suffix + r"[.!?,]?", token, re.I)
+            if not match:
+                return False
+            values.append(match[1])
+        elif re.fullmatch(r"[^\w\s]+", token):
+            if duration or not re.fullmatch(r"%[.!?,]?", token):
+                return False
+    return values == re.findall(r"\d+(?:\.\d+)?", cleaned)
+
 ONES = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
     "fifteen sixteen seventeen eighteen nineteen".split())} | {"a": 1, "an": 1}

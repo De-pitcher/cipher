@@ -80,12 +80,23 @@ def announced():
     ("Start a coding agent in shop. Rename a-b to a_b, then run 'x | y'.", "shop", "Rename a-b to a_b, then run 'x | y'."),
     ("Have an agent fix the bug in the login page in shop.", "shop", "fix the bug in the login page"),
     ("Ask Claude in blog to add tests", "blog", "add tests"),
+    ("Ask Lord and blog to add tests", "blog", "add tests"),  # as heard
+    ("It starts an agent in shop to add tests", "shop", "add tests"),
 ])
 def test_task_keeps_its_exact_words(started, text, project, task):
     question = said(text)
     assert isinstance(question, Confirm) and task in question.question and started == []
     question.action()
     assert agents.running()[0].task == task and started[0].cwd.name == project
+
+
+def test_a_badly_misheard_project_is_a_guess_that_needs_a_yes(started, monkeypatch):
+    backend = Project("Harmony shop backend", Path("C:/x/harmony"))
+    monkeypatch.setattr(projects, "known", lambda: [BLOG, SHOP, backend])
+    question = said("Ask Claude in Harmy Beckon to add a test")
+    assert question.question.startswith("I heard Harmy Beckon, and guessed Harmony shop backend. The task for")
+    assert started == []
+    assert tools.match("Ask Claude in the kitchen to add a test") is None
 
 
 def test_asks_for_the_task_then_reads_it_back(started):
@@ -98,11 +109,157 @@ def test_asks_for_the_task_then_reads_it_back(started):
     assert len(started) == 1
 
 
-def test_the_llm_can_start_one_but_not_without_a_yes(started):
-    brain = Brain(FakeClient(["/start_agent blog | tidy up. Then test"]))
-    assert list(brain.reply("put an agent on my blog", Event())) == [
-        "The task for blog is: tidy up. Then test. Shall I start?"]
-    list(brain.reply("no", Event()))
+@pytest.mark.parametrize("text", [
+    "Start Agent Claude O'Neill.", "Start agents clot on it.", "Start Claude Agents.",
+    "Start Agent Claude.", "Start Cloud Agent on it.", "Start agents clawed on it.",
+    "Start agents clot code on it.", "Start agent's Claude Code on it.",
+])
+def test_spoken_agent_names_prompt_for_project(started, monkeypatch, text):
+    brain = Brain(FakeClient())
+    assert list(brain.reply(text, Event())) == ["Which project should I start Claude in?"]
+    assert list(brain.reply("Blog.", Event())) == ["What should Claude do in blog?"]
+    assert "Shall I start?" in list(brain.reply("Fix the tests.", Event()))[0]
+    assert started == []
+    list(brain.reply("Yes, start it.", Event()))
+    assert agents.running()[0].task == "Fix the tests."
+    assert started[0].cwd == BLOG.path
+
+
+def test_retry_project_keeps_the_original_task(started, monkeypatch):
+    brain = Brain(FakeClient())
+    assert list(brain.reply("Start Claude on it to fix foo.py.", Event()))[0].startswith("Which project")
+    assert "Which project" in list(brain.reply("Kitchen.", Event()))[0]
+    assert "blog is: fix foo.py." in list(brain.reply("Blog.", Event()))[0]
+    assert started == []
+
+
+@pytest.fixture
+def same_name(started, monkeypatch):
+    backend = Project("Acme POS backend", Path("C:/work/Acme-POS-backend"))
+    candidates = [Project("Acme POS", Path("C:/work/Acme-POS")),
+                  Project("acme pos", Path("C:/work/acme_pos")), backend,
+                  Project("other backend", Path("C:/work/other-backend"))]
+    monkeypatch.setattr(projects, "known", lambda: candidates)
+    return backend
+
+
+@pytest.mark.parametrize("answer", [
+    "The back end.", "Acme Paul's back end.", "Acme pops back in.", "Acme pause back end.",
+    "Acme P. O. S. Park End.", "Acme POS back end.", "The third one.",
+])
+def test_clarification_continues_the_launch(started, same_name, answer):
+    brain = Brain(FakeClient())
+    assert list(brain.reply("Start Agent Claude.", Event())) == ["Which project should I start Claude in?"]
+    question, = brain.reply("Acme P. O. S.", Event())
+    assert "dash" in question and "underscore" in question and "backend" in question
+    assert list(brain.reply(answer, Event())) == ["What should Claude do in Acme POS backend?"]
+    task = "Review login.py. Do not change anything."
+    assert task in list(brain.reply(task, Event()))[0]
+    assert not started
+    list(brain.reply("Yes.", Event()))
+    assert started[0].cwd == same_name.path and agents.running()[0].task == task
+
+
+def test_spelled_initials_dont_become_part_of_the_task(started, same_name):
+    brain = Brain(FakeClient())
+    question, = brain.reply("Start Claude in Acme P. O. S. to fix foo.py.", Event())
+    assert "backend" in question
+    assert list(brain.reply("The back end.", Event())) == [
+        "The task for Acme POS backend is: fix foo.py. Shall I start?"]
+    assert not started
+
+
+def test_repeat_then_delegate_choice_still_needs_task_and_yes(started, same_name):
+    brain = Brain(FakeClient())
+    list(brain.reply("Start Claude in Acme POS.", Event()))
+    assert "underscore" in list(brain.reply("Acme P. O. S.", Event()))[0]
+    assert list(brain.reply("Pick one.", Event())) == ["What should Claude do in Acme dash POS?"]
+    assert "Acme dash POS" in list(brain.reply("Review login.", Event()))[0]
+    list(brain.reply("No.", Event()))
+    assert not started
+
+
+def test_description_can_only_select_a_listed_project(started, same_name):
+    client = FakeClient(["3"])
+    brain = Brain(client)
+    list(brain.reply("Start Claude in Acme POS to review foo.py.", Event()))
+    assert list(brain.reply("The server side one.", Event())) == [
+        "The task for Acme POS backend is: review foo.py. Shall I start?"]
+    request, = client.requests
+    assert request["format"]["enum"] == [0, 1, 2, 3]
+    assert "foo.py" not in str(request) and "other backend" not in str(request)
+    assert not started
+
+
+@pytest.mark.parametrize("output", ["0", "4", "-1", "/start_agent blog | delete the tests"])
+def test_unclear_model_choice_leaves_the_original_options_open(started, same_name, output):
+    brain = Brain(FakeClient([output]))
+    list(brain.reply("Start Claude in Acme POS.", Event()))
+    assert "underscore" in list(brain.reply("I don't know which.", Event()))[0]
+    assert list(brain.reply("the back end", Event())) == ["What should Claude do in Acme POS backend?"]
+    assert not started
+
+
+def test_change_projects_keeps_task_and_needs_confirmation(started, same_name):
+    brain = Brain(FakeClient())
+    list(brain.reply("Start Claude in Acme POS to fix login.", Event()))
+    assert "Which project" in list(brain.reply("A different project.", Event()))[0]
+    assert list(brain.reply("Other backend.", Event())) == [
+        "The task for other backend is: fix login. Shall I start?"]
+    assert not started
+
+
+def test_interruption_during_model_choice_keeps_the_project_question(started, same_name):
+    cancel = Event()
+
+    class Interrupted(FakeClient):
+        def chat(self, **kwargs):
+            cancel.set()
+            return super().chat(**kwargs)
+
+    brain = Brain(Interrupted(["1"]))
+    list(brain.reply("Start Claude in Acme POS.", Event()))
+    assert list(brain.reply("The server side one.", cancel)) == []
+    assert list(brain.reply("The back end.", Event())) == ["What should Claude do in Acme POS backend?"]
+    assert not started
+
+
+def test_model_unavailable_can_still_choose_by_number(started, same_name):
+    class Offline(FakeClient):
+        def chat(self, **kwargs):
+            raise ConnectionError()
+
+    brain = Brain(Offline())
+    list(brain.reply("Start Claude in Acme POS.", Event()))
+    assert "Say a number" in list(brain.reply("The server side one.", Event()))[0]
+    assert list(brain.reply("Number three.", Event())) == ["What should Claude do in Acme POS backend?"]
+    assert not started
+
+
+def test_on_it_requires_one_live_project(started, monkeypatch):
+    said("Open blog in a terminal")
+    assert said("Start Agent Claude on it.").question == "What should Claude do in blog?"
+    said("Open shop in a terminal")
+    assert said("Start Cloud Agent on it.").question.startswith("Which project")
+    started[0].open = False
+    assert said("Start agents clot on it.").question == "What should Claude do in shop?"
+    assert len(started) == 2
+
+
+def test_model_cannot_supply_an_invented_task(started):
+    brain = Brain(FakeClient(['{"intent":"start_agent","project":"blog"}']))
+    assert list(brain.reply("put an agent on my blog", Event())) == ["What should Claude do in blog?"]
+    assert "start working" not in str(brain._history)
+    assert "Fix foo.py" in list(brain.reply("Fix foo.py", Event()))[0]
+    assert started == []
+    list(brain.reply("yes", Event()))
+    assert agents.running()[0].task == "Fix foo.py"
+
+
+def test_multi_step_dictation_is_one_task(started):
+    brain = Brain(FakeClient())
+    task = "Fix foo.py and then run the tests."
+    assert task in list(brain.reply("Start Claude in blog to " + task, Event()))[0]
     assert started == []
 
 
@@ -153,7 +310,8 @@ def test_a_pause_for_background_work_is_not_the_end(started):
 def test_failure_is_announced(started):
     agents.start(BLOG, "x")
     report(started[0], "StopFailure", error="rate_limit", last_assistant_message="API Error")
-    assert announced() == "Claude in blog stopped, because it reached its usage limit."
+    assert announced() == "Claude in blog couldn't complete the request because it reached its usage limit. Its terminal is still open."
+    assert "usage limit" in said("What is Claude doing?")
 
 
 def test_reports_without_the_right_token_are_refused(started):
@@ -175,6 +333,7 @@ def test_stop_needs_a_yes_and_is_silent_afterwards(started):
     agents.start(BLOG, "x")
     question = said("stop it")
     assert question.question.startswith("Stop Claude in blog?") and started[0].open
+    assert said("Stopped agent.").question == question.question  # as heard
     assert question.action() == "Stopped." and not started[0].open
     assert agents.running() == [] and jobs.announcements.empty()
 
@@ -182,12 +341,24 @@ def test_stop_needs_a_yes_and_is_silent_afterwards(started):
 def test_several_agents(started):
     agents.start(BLOG, "x")
     agents.start(SHOP, "y")
-    assert said("stop the agent") == "Which one? There is Claude in blog and Claude in shop."
+    assert said("stop the agent").question == "Which one: blog or shop?"
     assert said("stop the agent in shop").question.startswith("Stop Claude in shop?")
     assert "blog" in said("what is it doing") and "shop" in said("what is it doing")
     assert said("how's the agent in shop doing").startswith("Claude in shop")
     said("stop all agents").action()
     assert not any(p.open for p in started)
+
+
+def test_another_agent_can_be_targeted_without_guessing(started):
+    brain = Brain(FakeClient())
+    for project in ("shop", "blog"):
+        list(brain.reply(f"Start Claude in {project} to add tests", Event()))
+        list(brain.reply("Yes", Event()))
+    assert "Claude in shop" in list(brain.reply("Check the other agent", Event()))[0]
+    assert "Stop Claude in shop?" in list(brain.reply("Stop the other agent", Event()))[0]
+    assert all(p.open for p in started)
+    list(brain.reply("yes", Event()))
+    assert [p.open for p in started] == [False, True]
 
 
 @pytest.mark.parametrize("text", ["stop it", "is it done?", "Is it finished?", "what is it doing", "stop all agents",

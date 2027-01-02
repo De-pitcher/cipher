@@ -76,7 +76,7 @@ def test_timer_limits():
 
 def test_timer_announces_when_done():
     start = time.monotonic()
-    result_of("set a timer for 1 second")
+    result_of("Set timer for the 1 second.")  # as heard
     assert jobs.announcements.get(timeout=5) == "Your timer for 1 second is done."
     assert time.monotonic() - start >= 0.95
     assert names() == []
@@ -122,6 +122,8 @@ def test_timer_that_finishes_before_the_yes():
 
 
 def test_llm_sees_every_tool_described():
-    text = tools.describe()
-    assert len(text.splitlines()) == len(tools._registry)
-    assert "/set_timer <duration>  Start a countdown timer" in text and "Args" not in text
+    from cipher.intent import schema, system_prompt
+    text = system_prompt()
+    for name in schema()["properties"]["intent"]["enum"]:
+        assert name == "answer" or f"{name}: " in text
+    assert "set_timer: Start a countdown timer" in text and "Args:" not in text

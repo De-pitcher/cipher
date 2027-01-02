@@ -26,19 +26,38 @@ def start(command: list[str], folder: Path, env: dict[str, str] | None = None) -
                             creationflags=subprocess.CREATE_NEW_CONSOLE)
 
 
+def open_shell(folder: Path) -> subprocess.Popen:
+    if os.name == "nt":
+        from . import shell
+        return shell.open_shell(folder)
+    return start(["powershell.exe", "-NoLogo"], folder)
+
+
 def end(process: subprocess.Popen) -> bool:
     """Close a window and whatever runs in it. False if it is still there."""
-    try:
-        tree = [*psutil.Process(process.pid).children(recursive=True), process]
-    except psutil.NoSuchProcess:
+    if process.poll() is not None:
         return True
-    for p in tree:
+    try:
+        children = psutil.Process(process.pid).children(recursive=True)
+    except psutil.NoSuchProcess:
+        return process.poll() is not None
+    except psutil.Error:
+        return False
+    if process.poll() is not None:
+        return True
+    for p in reversed(children):
         try:
             p.terminate()
+        except psutil.NoSuchProcess:
+            continue
         except (psutil.Error, OSError):
-            pass  # it ended by itself
-    try:
-        process.wait(3)
-    except subprocess.TimeoutExpired:
+            return False
+    if children and psutil.wait_procs(children, timeout=1)[1]:
         return False
-    return True
+    try:
+        if process.poll() is None:
+            process.terminate()
+        process.wait(3)
+    except (subprocess.TimeoutExpired, OSError, psutil.Error):
+        return process.poll() is not None
+    return process.poll() is not None

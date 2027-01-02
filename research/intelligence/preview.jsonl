@@ -1,0 +1,24 @@
+{"i":0,"tail":0,"preview":false,"ms":110.821,"text":"Yes.","exact":true}
+{"i":0,"tail":0.35,"preview":true,"ms":2.46,"text":"Yes.","exact":true}
+{"i":1,"tail":0.35,"preview":true,"ms":2.821,"text":"No.","exact":true}
+{"i":1,"tail":0,"preview":false,"ms":105.58,"text":"No.","exact":true}
+{"i":4,"tail":0,"preview":true,"ms":239.571,"text":"Open Orion in the terminal.","exact":true}
+{"i":4,"tail":0.35,"preview":true,"ms":4.942,"text":"Open Orion in the terminal.","exact":true}
+{"i":10,"tail":0.35,"preview":true,"ms":21.04,"text":"Initialize Claude init.","exact":false}
+{"i":10,"tail":0,"preview":true,"ms":392.38,"text":"Initialize Claude init.","exact":false}
+{"i":12,"tail":0,"preview":false,"ms":249.129,"text":"Start Claude and Atlas.","exact":false}
+{"i":12,"tail":0.35,"preview":true,"ms":24.748,"text":"Start Claude and Atlas.","exact":false}
+{"i":17,"tail":0.35,"preview":true,"ms":4.931,"text":"Stop the server.","exact":true}
+{"i":17,"tail":0,"preview":true,"ms":162.908,"text":"Stop the server.","exact":true}
+{"i":21,"tail":0,"preview":false,"ms":417.094,"text":"How many of those are Python?","exact":true}
+{"i":21,"tail":0.35,"preview":true,"ms":308.893,"text":"How many of those are Python?","exact":true}
+{"i":22,"tail":0.35,"preview":true,"ms":101.396,"text":"How many are TypeScript files?","exact":true}
+{"i":22,"tail":0,"preview":false,"ms":434.589,"text":"How many are TypeScript files?","exact":true}
+{"i":30,"tail":0,"preview":false,"ms":312.009,"text":"Don't close the terminal.","exact":true}
+{"i":30,"tail":0.35,"preview":true,"ms":7.901,"text":"Don't close the terminal.","exact":true}
+{"i":31,"tail":0.35,"preview":true,"ms":239.769,"text":"Don't start the server.","exact":true}
+{"i":31,"tail":0,"preview":false,"ms":278.425,"text":"Don't start the server.","exact":true}
+{"i":34,"tail":0,"preview":false,"ms":989.862,"text":"Do not close all terminals.","exact":true}
+{"i":34,"tail":0.35,"preview":true,"ms":112.797,"text":"Do not close all terminals.","exact":true}
+{"i":38,"tail":0.35,"preview":true,"ms":13.467,"text":"No, don't start it.","exact":true}
+{"i":38,"tail":0,"preview":false,"ms":249.674,"text":"No, don't start it.","exact":true}

@@ -1,0 +1,247 @@
+{
+  "model": "qwen3-embedding:0.6b",
+  "digest": "ac6da0dfba84",
+  "signature": "387b1e80ec39",
+  "warm": 6147.039,
+  "shape": [
+    522,
+    1024
+  ],
+  "batches_ms": [
+    3166.079,
+    2840.714,
+    3394.349,
+    3309.294,
+    3073.113,
+    2974.266,
+    2775.718,
+    2821.203,
+    3036.439,
+    3517.12,
+    3022.753,
+    3063.951,
+    3171.201,
+    2695.715,
+    2991.061,
+    2987.931,
+    3247.019,
+    2420.145,
+    2856.213,
+    2828.933,
+    2287.924,
+    3264.842,
+    4181.637,
+    4137.443,
+    4315.394,
+    4533.404,
+    5079.179,
+    5179.451,
+    4170.757,
+    4207.261,
+    4290.012,
+    4579.495,
+    2768.4
+  ],
+  "single": [
+    {
+      "index": 177,
+      "ms": 202.84,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 308,
+      "ms": 264.108,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 292,
+      "ms": 167.856,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 301,
+      "ms": 207.814,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 193,
+      "ms": 360.926,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 216,
+      "ms": 292.278,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 311,
+      "ms": 196.588,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 270,
+      "ms": 233.442,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 303,
+      "ms": 190.323,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 257,
+      "ms": 243.948,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 310,
+      "ms": 269.504,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 253,
+      "ms": 160.768,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 332,
+      "ms": 150.236,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 307,
+      "ms": 233.449,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 268,
+      "ms": 253.232,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 309,
+      "ms": 249.713,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 316,
+      "ms": 229.97,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 203,
+      "ms": 241.266,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 260,
+      "ms": 250.868,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 289,
+      "ms": 178.742,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 251,
+      "ms": 222.936,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 327,
+      "ms": 210.914,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 227,
+      "ms": 240.854,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 275,
+      "ms": 195.22,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 195,
+      "ms": 208.634,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 299,
+      "ms": 200.867,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 192,
+      "ms": 245.494,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 200,
+      "ms": 266.244,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 187,
+      "ms": 235.532,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 298,
+      "ms": 261.766,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 293,
+      "ms": 120.178,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 286,
+      "ms": 205.603,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 214,
+      "ms": 263.439,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 252,
+      "ms": 231.216,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 229,
+      "ms": 298.392,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 182,
+      "ms": 234.286,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 211,
+      "ms": 266.708,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 247,
+      "ms": 156.549,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 241,
+      "ms": 209.017,
+      "cosine_vs_batch": 1.0
+    },
+    {
+      "index": 205,
+      "ms": 285.364,
+      "cosine_vs_batch": 1.0
+    }
+  ]
+}

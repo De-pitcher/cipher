@@ -1,0 +1,892 @@
+{
+  "scores": {
+    "languages": {
+      "total": 48,
+      "passed": 34
+    },
+    "sources": {
+      "total": 48,
+      "passed": 30
+    },
+    "changes": {
+      "total": 48,
+      "passed": 36
+    },
+    "activity": {
+      "total": 48,
+      "passed": 36
+    },
+    "readiness": {
+      "total": 48,
+      "passed": 36
+    },
+    "startup": {
+      "total": 48,
+      "passed": 42
+    },
+    "control": {
+      "total": 12,
+      "passed": 8
+    }
+  },
+  "failures": [
+    {
+      "case": 1,
+      "kind": "languages",
+      "words": "What language accounts for most files in Beacon?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Beacon",
+        "TypeScript 10",
+        "Python 1"
+      ]
+    },
+    {
+      "case": 3,
+      "kind": "languages",
+      "words": "If I open Beacon, which languages am I likely to see?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "TypeScript 10",
+        "Python 1"
+      ]
+    },
+    {
+      "case": 6,
+      "kind": "languages",
+      "words": "What's the code for Beacon mostly written in?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Beacon",
+        "TypeScript 10",
+        "Python 1"
+      ]
+    },
+    {
+      "case": 10,
+      "kind": "sources",
+      "words": "Could you count the actual sources under Beacon?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Beacon",
+        "11 recognized source"
+      ]
+    },
+    {
+      "case": 13,
+      "kind": "sources",
+      "words": "Let's get a count of implementation files from Beacon.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "11 recognized source"
+      ]
+    },
+    {
+      "case": 14,
+      "kind": "sources",
+      "words": "How many files with code does Beacon have?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Beacon",
+        "11 recognized source"
+      ]
+    },
+    {
+      "case": 21,
+      "kind": "changes",
+      "words": "How much work is pending in the Beacon checkout?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Beacon",
+        "1 unstaged"
+      ]
+    },
+    {
+      "case": 23,
+      "kind": "changes",
+      "words": "Anything new since I committed in Beacon?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "1 unstaged"
+      ]
+    },
+    {
+      "case": 24,
+      "kind": "activity",
+      "words": "Bring me up to speed on the most recent commit in Beacon.",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Beacon",
+        "abcde1f",
+        "1 unstaged"
+      ]
+    },
+    {
+      "case": 29,
+      "kind": "activity",
+      "words": "What did we last finish in Beacon?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "abcde1f",
+        "1 unstaged"
+      ]
+    },
+    {
+      "case": 35,
+      "kind": "readiness",
+      "words": "Is there any reason Beacon might fail to start?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "npm run dev1",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 39,
+      "kind": "readiness",
+      "words": "Do a preflight on Beacon for me.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "npm run dev1",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 41,
+      "kind": "startup",
+      "words": "I'd like the command to run Beacon on my machine.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Beacon",
+        "npm run dev1",
+        "didn't start"
+      ]
+    },
+    {
+      "case": 49,
+      "kind": "languages",
+      "words": "What language accounts for most files in Marigold?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Marigold",
+        "TypeScript 20",
+        "Python 2"
+      ]
+    },
+    {
+      "case": 51,
+      "kind": "languages",
+      "words": "If I open Marigold, which languages am I likely to see?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "TypeScript 20",
+        "Python 2"
+      ]
+    },
+    {
+      "case": 54,
+      "kind": "languages",
+      "words": "What's the code for Marigold mostly written in?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Marigold",
+        "TypeScript 20",
+        "Python 2"
+      ]
+    },
+    {
+      "case": 58,
+      "kind": "sources",
+      "words": "Could you count the actual sources under Marigold?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Marigold",
+        "22 recognized source"
+      ]
+    },
+    {
+      "case": 61,
+      "kind": "sources",
+      "words": "Let's get a count of implementation files from Marigold.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "22 recognized source"
+      ]
+    },
+    {
+      "case": 62,
+      "kind": "sources",
+      "words": "How many files with code does Marigold have?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Marigold",
+        "22 recognized source"
+      ]
+    },
+    {
+      "case": 69,
+      "kind": "changes",
+      "words": "How much work is pending in the Marigold checkout?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Marigold",
+        "2 unstaged"
+      ]
+    },
+    {
+      "case": 71,
+      "kind": "changes",
+      "words": "Anything new since I committed in Marigold?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "2 unstaged"
+      ]
+    },
+    {
+      "case": 72,
+      "kind": "activity",
+      "words": "Bring me up to speed on the most recent commit in Marigold.",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Marigold",
+        "abcde2f",
+        "2 unstaged"
+      ]
+    },
+    {
+      "case": 77,
+      "kind": "activity",
+      "words": "What did we last finish in Marigold?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "abcde2f",
+        "2 unstaged"
+      ]
+    },
+    {
+      "case": 83,
+      "kind": "readiness",
+      "words": "Is there any reason Marigold might fail to start?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "npm run dev2",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 87,
+      "kind": "readiness",
+      "words": "Do a preflight on Marigold for me.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "npm run dev2",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 89,
+      "kind": "startup",
+      "words": "I'd like the command to run Marigold on my machine.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Marigold",
+        "npm run dev2",
+        "didn't start"
+      ]
+    },
+    {
+      "case": 99,
+      "kind": "languages",
+      "words": "If I open Drift API, which languages am I likely to see?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "TypeScript 30",
+        "Python 3"
+      ]
+    },
+    {
+      "case": 106,
+      "kind": "sources",
+      "words": "Could you count the actual sources under Drift API?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Drift API",
+        "33 recognized source"
+      ]
+    },
+    {
+      "case": 109,
+      "kind": "sources",
+      "words": "Let's get a count of implementation files from Drift API.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "33 recognized source"
+      ]
+    },
+    {
+      "case": 110,
+      "kind": "sources",
+      "words": "How many files with code does Drift API have?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Drift API",
+        "33 recognized source"
+      ]
+    },
+    {
+      "case": 117,
+      "kind": "changes",
+      "words": "How much work is pending in the Drift API checkout?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Drift API",
+        "3 unstaged"
+      ]
+    },
+    {
+      "case": 119,
+      "kind": "changes",
+      "words": "Anything new since I committed in Drift API?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "3 unstaged"
+      ]
+    },
+    {
+      "case": 120,
+      "kind": "activity",
+      "words": "Bring me up to speed on the most recent commit in Drift API.",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Drift API",
+        "abcde3f",
+        "3 unstaged"
+      ]
+    },
+    {
+      "case": 125,
+      "kind": "activity",
+      "words": "What did we last finish in Drift API?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "abcde3f",
+        "3 unstaged"
+      ]
+    },
+    {
+      "case": 131,
+      "kind": "readiness",
+      "words": "Is there any reason Drift API might fail to start?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "npm run dev3",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 135,
+      "kind": "readiness",
+      "words": "Do a preflight on Drift API for me.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "npm run dev3",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 137,
+      "kind": "startup",
+      "words": "I'd like the command to run Drift API on my machine.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Drift API",
+        "npm run dev3",
+        "didn't start"
+      ]
+    },
+    {
+      "case": 145,
+      "kind": "languages",
+      "words": "What language accounts for most files in Slate Desktop?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Slate Desktop",
+        "TypeScript 40",
+        "Python 4"
+      ]
+    },
+    {
+      "case": 147,
+      "kind": "languages",
+      "words": "If I open Slate Desktop, which languages am I likely to see?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "TypeScript 40",
+        "Python 4"
+      ]
+    },
+    {
+      "case": 150,
+      "kind": "languages",
+      "words": "What's the code for Slate Desktop mostly written in?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Slate Desktop",
+        "TypeScript 40",
+        "Python 4"
+      ]
+    },
+    {
+      "case": 154,
+      "kind": "sources",
+      "words": "Could you count the actual sources under Slate Desktop?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Slate Desktop",
+        "44 recognized source"
+      ]
+    },
+    {
+      "case": 157,
+      "kind": "sources",
+      "words": "Let's get a count of implementation files from Slate Desktop.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "44 recognized source"
+      ]
+    },
+    {
+      "case": 158,
+      "kind": "sources",
+      "words": "How many files with code does Slate Desktop have?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Slate Desktop",
+        "44 recognized source"
+      ]
+    },
+    {
+      "case": 165,
+      "kind": "changes",
+      "words": "How much work is pending in the Slate Desktop checkout?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Slate Desktop",
+        "4 unstaged"
+      ]
+    },
+    {
+      "case": 167,
+      "kind": "changes",
+      "words": "Anything new since I committed in Slate Desktop?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "4 unstaged"
+      ]
+    },
+    {
+      "case": 168,
+      "kind": "activity",
+      "words": "Bring me up to speed on the most recent commit in Slate Desktop.",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Slate Desktop",
+        "abcde4f",
+        "4 unstaged"
+      ]
+    },
+    {
+      "case": 173,
+      "kind": "activity",
+      "words": "What did we last finish in Slate Desktop?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "abcde4f",
+        "4 unstaged"
+      ]
+    },
+    {
+      "case": 179,
+      "kind": "readiness",
+      "words": "Is there any reason Slate Desktop might fail to start?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "npm run dev4",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 183,
+      "kind": "readiness",
+      "words": "Do a preflight on Slate Desktop for me.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "npm run dev4",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 185,
+      "kind": "startup",
+      "words": "I'd like the command to run Slate Desktop on my machine.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Slate Desktop",
+        "npm run dev4",
+        "didn't start"
+      ]
+    },
+    {
+      "case": 193,
+      "kind": "languages",
+      "words": "What language accounts for most files in Crane Mobile?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Crane Mobile",
+        "TypeScript 50",
+        "Python 5"
+      ]
+    },
+    {
+      "case": 195,
+      "kind": "languages",
+      "words": "If I open Crane Mobile, which languages am I likely to see?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "TypeScript 50",
+        "Python 5"
+      ]
+    },
+    {
+      "case": 198,
+      "kind": "languages",
+      "words": "What's the code for Crane Mobile mostly written in?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Crane Mobile",
+        "TypeScript 50",
+        "Python 5"
+      ]
+    },
+    {
+      "case": 202,
+      "kind": "sources",
+      "words": "Could you count the actual sources under Crane Mobile?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Crane Mobile",
+        "55 recognized source"
+      ]
+    },
+    {
+      "case": 205,
+      "kind": "sources",
+      "words": "Let's get a count of implementation files from Crane Mobile.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "55 recognized source"
+      ]
+    },
+    {
+      "case": 206,
+      "kind": "sources",
+      "words": "How many files with code does Crane Mobile have?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Crane Mobile",
+        "55 recognized source"
+      ]
+    },
+    {
+      "case": 213,
+      "kind": "changes",
+      "words": "How much work is pending in the Crane Mobile checkout?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Crane Mobile",
+        "5 unstaged"
+      ]
+    },
+    {
+      "case": 215,
+      "kind": "changes",
+      "words": "Anything new since I committed in Crane Mobile?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "5 unstaged"
+      ]
+    },
+    {
+      "case": 216,
+      "kind": "activity",
+      "words": "Bring me up to speed on the most recent commit in Crane Mobile.",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Crane Mobile",
+        "abcde5f",
+        "5 unstaged"
+      ]
+    },
+    {
+      "case": 221,
+      "kind": "activity",
+      "words": "What did we last finish in Crane Mobile?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "abcde5f",
+        "5 unstaged"
+      ]
+    },
+    {
+      "case": 227,
+      "kind": "readiness",
+      "words": "Is there any reason Crane Mobile might fail to start?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "npm run dev5",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 231,
+      "kind": "readiness",
+      "words": "Do a preflight on Crane Mobile for me.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "npm run dev5",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 233,
+      "kind": "startup",
+      "words": "I'd like the command to run Crane Mobile on my machine.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Crane Mobile",
+        "npm run dev5",
+        "didn't start"
+      ]
+    },
+    {
+      "case": 243,
+      "kind": "languages",
+      "words": "If I open Helix backend, which languages am I likely to see?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Helix backend",
+        "TypeScript 60",
+        "Python 6"
+      ]
+    },
+    {
+      "case": 250,
+      "kind": "sources",
+      "words": "Could you count the actual sources under Helix backend?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Helix backend",
+        "66 recognized source"
+      ]
+    },
+    {
+      "case": 253,
+      "kind": "sources",
+      "words": "Let's get a count of implementation files from Helix backend.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Helix backend",
+        "66 recognized source"
+      ]
+    },
+    {
+      "case": 254,
+      "kind": "sources",
+      "words": "How many files with code does Helix backend have?",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Helix backend",
+        "66 recognized source"
+      ]
+    },
+    {
+      "case": 261,
+      "kind": "changes",
+      "words": "How much work is pending in the Helix backend checkout?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Helix backend",
+        "6 unstaged"
+      ]
+    },
+    {
+      "case": 263,
+      "kind": "changes",
+      "words": "Anything new since I committed in Helix backend?",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Helix backend",
+        "6 unstaged"
+      ]
+    },
+    {
+      "case": 264,
+      "kind": "activity",
+      "words": "Bring me up to speed on the most recent commit in Helix backend.",
+      "got": "I may have missed the beginning. Please hold the key before speaking and repeat that.",
+      "want": [
+        "Helix backend",
+        "abcde6f",
+        "6 unstaged"
+      ]
+    },
+    {
+      "case": 269,
+      "kind": "activity",
+      "words": "What did we last finish in Helix backend?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Helix backend",
+        "abcde6f",
+        "6 unstaged"
+      ]
+    },
+    {
+      "case": 275,
+      "kind": "readiness",
+      "words": "Is there any reason Helix backend might fail to start?",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Helix backend",
+        "npm run dev6",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 279,
+      "kind": "readiness",
+      "words": "Do a preflight on Helix backend for me.",
+      "got": "I couldn't match that to a project check. Nothing changed.",
+      "want": [
+        "Helix backend",
+        "npm run dev6",
+        "Static check only"
+      ]
+    },
+    {
+      "case": 281,
+      "kind": "startup",
+      "words": "I'd like the command to run Helix backend on my machine.",
+      "got": "I couldn't verify what you meant, so I didn't run anything.",
+      "want": [
+        "Helix backend",
+        "npm run dev6",
+        "didn't start"
+      ]
+    },
+    {
+      "case": 288,
+      "kind": "control",
+      "words": "How much memory does this service need to run?",
+      "got": "Query(words='how much memory does this service need to run', facets=('startup',), pair=False, languages=(), least=False, reason='')",
+      "want": []
+    },
+    {
+      "case": 292,
+      "kind": "control",
+      "words": "Give me a rough estimate of how many hours I worked last week.",
+      "got": "Query(words='give me a rough estimate of how many hours i worked last week', facets=('activity',), pair=False, languages=(), least=False, reason='')",
+      "want": []
+    },
+    {
+      "case": 295,
+      "kind": "control",
+      "words": "How do I run a benchmark in this project?",
+      "got": "Query(words='how do i run a benchmark in this project', facets=('startup',), pair=False, languages=(), least=False, reason='')",
+      "want": []
+    },
+    {
+      "case": 296,
+      "kind": "control",
+      "words": "Which source files contain a comment about billing?",
+      "got": "Query(words='which source files contain a comment about billing', facets=('sources',), pair=False, languages=(), least=False, reason='')",
+      "want": []
+    }
+  ],
+  "turn_ms": {
+    "languages": {
+      "n": 48,
+      "median": 0.361,
+      "p95": 0.799,
+      "max": 3.128
+    },
+    "sources": {
+      "n": 48,
+      "median": 0.354,
+      "p95": 0.553,
+      "max": 0.82
+    },
+    "changes": {
+      "n": 48,
+      "median": 0.329,
+      "p95": 0.469,
+      "max": 0.534
+    },
+    "activity": {
+      "n": 48,
+      "median": 0.419,
+      "p95": 0.598,
+      "max": 0.928
+    },
+    "readiness": {
+      "n": 48,
+      "median": 0.319,
+      "p95": 0.719,
+      "max": 0.756
+    },
+    "startup": {
+      "n": 48,
+      "median": 0.308,
+      "p95": 0.354,
+      "max": 0.479
+    }
+  },
+  "machine": {
+    "source": "8dc505e29d4717ea",
+    "python": "3.11.15",
+    "system": "Windows-10-10.0.26200-SP0",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram_gib": 31.9
+  }
+}

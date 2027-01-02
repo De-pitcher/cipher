@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from cipher import tools
+from cipher import intent, tools
 from cipher.brain import Brain
 from cipher.config import CONFIG
 from cipher.voice import Speaker
@@ -57,7 +57,7 @@ def test_fast_path_info(text):
 
 @pytest.mark.parametrize("name", ["powershell", "notepad.exe & calc", "C:\\Windows\\System32\\cmd.exe"])
 def test_open_app_rejects_anything_off_the_allowlist(launched, name):
-    assert "allowed apps" in tools.run("open_app", {"name": name})
+    assert "can't find an app" in tools.run("open_app", {"name": name})
     assert launched == []
 
 
@@ -71,56 +71,96 @@ def test_bad_tool_calls_do_not_crash():
 
 
 def test_reply_streams_whole_sentences():
-    brain = Brain(FakeClient(["Hello the", "re. How are", " you?"]))
+    brain = Brain(FakeClient(['{"intent":"answer","text":"Hello the', 're. How are', ' you?"}']))
     assert list(brain.reply("greet me", Event())) == ["Hello there.", "How are you?"]
 
 
 def test_tool_result_is_spoken_without_second_llm_call(launched):
-    client = FakeClient(["/open", "_app calcu", "lator"])
-    assert list(Brain(client).reply("I need to add some numbers", Event())) == ["Opening calculator."]
+    client = FakeClient(['{"intent":"open', '_app","name":"calcu', 'lator"}'])
+    assert list(Brain(client).reply("I need a calculator for these numbers", Event())) == ["Opening calculator."]
     assert len(client.requests) == 1 and launched == ["calc.exe"]
 
 
-@pytest.mark.parametrize("line, name, args", [
-    ("/open_app notepad", "open_app", {"name": "notepad"}),
-    ("/set_timer 1 hour 30 minutes", "set_timer", {"duration": "1 hour 30 minutes"}),
-    ("/set_volume", "set_volume", {}),
-    ("/get_time now", "get_time", {}),
-    ("/format_disk c:", "format_disk", {}),
-    ("/", "", {}),
+def test_guessed_app_needs_approval(launched):
+    client = FakeClient(['{"intent":"open_app","name":"calculator"}'])
+    brain = Brain(client)
+    assert list(brain.reply("I have to split a bill", Event())) == ["Open calculator?"]
+    assert not launched
+    assert list(brain.reply("yes", Event())) == ["Opening calculator."]
+    assert launched == ["calc.exe"] and len(client.requests) == 1
+
+
+@pytest.mark.parametrize("line", [
+    '{"intent":"open_app","name":"notepad"}',
+    '{"intent":"set_timer","duration":"1 hour 30 minutes"}',
+    '{"intent":"set_volume"}', '{"intent":"get_time"}',
+    '{"intent":"start_agent","project":"shop"}',
 ])
-def test_parse_command(line, name, args):
-    assert tools.parse(line) == (name, args)
+def test_parse_intent(line):
+    plan = intent.decode(line)
+    assert plan and intent.decode(plan.encode()) == plan
 
 
-def test_command_with_several_arguments(monkeypatch):
-    def start_agent(project: str, task: str) -> str:
-        """Start an agent."""
-    monkeypatch.setitem(tools._registry, "start_agent", tools.Tool(start_agent, [], True, {}))
-    line = "/start_agent cipher | fix the test. Then run a | b"
-    assert tools.parse(line) == ("start_agent", {"project": "cipher", "task": "fix the test. Then run a | b"})
-    assert "/start_agent <project> | <task>  Start an agent." in tools.describe()
+def test_new_tool_is_available_without_engine_changes(monkeypatch):
+    def compare(left: str, right: str) -> str:
+        """Compare two things."""
+    monkeypatch.setitem(tools._registry, "compare", tools.Tool(compare, [], True, {}))
+    assert "compare" in intent.schema()["properties"]["intent"]["enum"]
+    assert intent.decode('{"intent":"compare","left":"A","right":"B"}').args == {"left": "A", "right": "B"}
+    assert intent.decode('{"intent":"compare","left":"A"}') is None
 
 
-def test_command_after_other_words_still_runs_and_is_never_spoken(launched):
+def test_command_after_other_words_is_rejected(launched):
     brain = Brain(FakeClient(["Sure. Let me", " see.\n/open_app note", "pad\n"]))
-    assert list(brain.reply("I want to write", Event())) == ["Sure.", "Let me see.", "Opening notepad."]
+    assert "didn't run" in list(brain.reply("I want to write", Event()))[0]
+    assert launched == []
 
 
-def test_command_argument_may_contain_sentences():
-    from cipher.brain import _split
-    assert _split("/start fix it. Then test it.") == ([], "/start fix it. Then test it.")
-    assert _split("Hi. /a b. c\nBye. Now") == (["Hi.", "/a b. c", "Bye."], "Now")
+@pytest.mark.parametrize("line", ["/open_app", "/open_app <name>", "/get_time <name>", "/",
+                                  "/open_app calculator\n/open_app notepad", "/open_app calculator /get_time"])
+def test_bad_model_commands_never_reach_tools(monkeypatch, line):
+    monkeypatch.setattr(tools, "run", lambda *_: pytest.fail("unexpected dispatch"))
+    assert "didn't run" in list(Brain(FakeClient([line])).reply("do something", Event()))[0]
 
 
-def test_unknown_command_is_refused():
-    assert "don't have" in list(Brain(FakeClient(["/format_disk c:"])).reply("wipe it", Event()))[0]
+@pytest.mark.parametrize("text", ["What can you do?", "List your commands",
+                                  "What are the list of the capabilities which you can do?"])
+def test_capabilities_need_no_model_or_tools(monkeypatch, text):
+    monkeypatch.setattr(tools, "match", lambda *_: pytest.fail("unexpected fast path"))
+    assert "timers" in list(Brain(FakeClient()).reply(text, Event()))[0]
+
+
+@pytest.mark.parametrize("text", ["Stop the agent and close the terminal",
+                                  "Close the agent and the terminal",
+                                  "Open notepad and then open calculator",
+                                  "Start Claude in blog and open a terminal to run tests"])
+def test_compound_requests_do_nothing(launched, text):
+    assert "one action" in " ".join(Brain(FakeClient()).reply(text, Event()))
+    assert launched == []
+
+
+@pytest.mark.parametrize("content", [
+    '{"intent":"open_app","name":"notepad","name":"calculator"}',
+    '{"intent":"open_app","name":"powershell"}', '{"intent":"open_app","name":3}',
+    '{"intent":"start_agent","task":"do something"}', '{"intent":"start_agent","_session":"override"}',
+    '{"intent":"get_time","extra":"value"}', '{"intent":"get_time"}{"intent":"get_time"}',
+    '{"intent":"open_app","name":"<name>"}', '{"intent":"open_app"}',
+    '{"intent":"set_volume","change":"150"}', '{"intent":"set_timer","duration":"tomorrow"}',
+    '{"intent":"answer","text":"Hi","name":"notepad"}', '{"intent":"format_disk"}',
+    '[{"intent":"get_time"}]', '{"intent":"start_agent","project":"shop|whoami"}',
+    '{"intent":"remember_project","alias":"bad"}',
+])
+def test_model_cannot_bypass_schema(content, monkeypatch):
+    monkeypatch.setattr(tools, "run", lambda *_: pytest.fail("unexpected dispatch"))
+    assert intent.decode(content) is None
+    assert "didn't run" in list(Brain(FakeClient([content])).reply("try that", Event()))[0]
 
 
 def test_history_shows_the_llm_commands_not_claims(launched):
     brain = Brain(FakeClient())
     list(brain.reply("open notepad", Event()))
-    assert [m["content"] for m in brain._history] == ["open notepad", "/open_app notepad", "Opening notepad."]
+    assert [m["content"] for m in brain._history] == [
+        "open notepad", intent.Intent("open_app", {"name": "notepad"}).encode(), "Opening notepad."]
     assert [m["role"] for m in brain._history] == ["user", "assistant", "tool"]
 
 
@@ -129,12 +169,13 @@ def test_every_example_is_a_valid_call_the_fast_path_misses(monkeypatch):
         for request, value in t.examples.items():
             for other in tools._registry.values():
                 assert not any(p.fullmatch(tools.clean(request)) for p in other.patterns), request
-            assert tools.parse(tools.command(name, value))[0] == name
+            example = next(line for line in intent.system_prompt().splitlines() if line.startswith(request + " -> "))
+            assert intent.decode(example.split(" -> ")[1]).name == name
 
 
 def test_cancel_stops_reply():
     cancel = Event()
-    replies = Brain(FakeClient(["One. ", "Two. ", "Three."])).reply("count", cancel)
+    replies = Brain(FakeClient(['{"intent":"answer","text":"One. ', 'Two. ', 'Three."}'])).reply("count", cancel)
     assert next(replies) == "One."
     cancel.set()
     assert list(replies) == []
@@ -142,7 +183,8 @@ def test_cancel_stops_reply():
 
 def test_history_is_trimmed_to_start_at_a_user_message():
     limit = CONFIG["llm"]["max_history"]
-    brain = Brain(FakeClient(*[["Ok."] for _ in range(limit * 2)]))
+    reply = intent.Intent("answer", {"text": "Ok."}).encode()
+    brain = Brain(FakeClient(*[[reply] for _ in range(limit * 2)]))
     for i in range(limit * 2):
         list(brain.reply(f"message {i}", Event()))
         brain.trim()

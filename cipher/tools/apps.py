@@ -1,6 +1,6 @@
 import os
 
-from ..config import CONFIG
+from .. import apps
 from . import ToolError, tool
 
 
@@ -12,11 +12,11 @@ def open_app(name: str) -> str:
     Args:
         name: The app's name, for example "notepad"
     """
-    # The model only ever picks a key from the allowlist. Its text never reaches a shell.
-    key = name.replace("_", " ").strip().lower()
-    target = CONFIG["apps"].get(key)
-    if target is None:
-        raise ToolError(f"{name} isn't in my list of allowed apps.")
+    # The name only selects an entry from the allowlist or the Start menu. It never reaches a shell.
+    found = apps.find(name)
+    if found is None:
+        raise ToolError(f"I can't find an app called {name}.")
+    key, target = found
     try:
         os.startfile(target)
     except OSError:

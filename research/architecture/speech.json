@@ -1,0 +1,160 @@
+[
+  {
+    "reference": "Open the project Orion in the terminal.",
+    "transcript": "Open the project Orion in the terminal.",
+    "ms": 1190.6,
+    "exact": true,
+    "typed_proposals": [
+      "open_terminal"
+    ],
+    "heard_proposals": [
+      "open_terminal"
+    ]
+  },
+  {
+    "reference": "Open it in the terminal.",
+    "transcript": "Open it in the terminal.",
+    "ms": 542.3,
+    "exact": true,
+    "typed_proposals": [
+      "open_terminal",
+      "initialize_agent"
+    ],
+    "heard_proposals": [
+      "open_terminal",
+      "initialize_agent"
+    ]
+  },
+  {
+    "reference": "Initialize Claude in it.",
+    "transcript": "Initialize Claudinate.",
+    "ms": 866.5,
+    "exact": false,
+    "typed_proposals": [
+      "initialize_agent"
+    ],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Yes, without a task.",
+    "transcript": "\"Yes, without a task.\"",
+    "ms": 545.8,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Exit Claude without closing the terminal.",
+    "transcript": "Exit Claude without closing the terminal.",
+    "ms": 977.0,
+    "exact": true,
+    "typed_proposals": [
+      "close_terminal",
+      "stop_in_shell"
+    ],
+    "heard_proposals": [
+      "close_terminal",
+      "stop_in_shell"
+    ]
+  },
+  {
+    "reference": "Close the terminal where Claude is in.",
+    "transcript": "Close the terminal where Claude is in.",
+    "ms": 837.7,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Close all the terminals that you've opened.",
+    "transcript": "Close all the terminals that you've opened.",
+    "ms": 689.9,
+    "exact": true,
+    "typed_proposals": [
+      "close_terminal"
+    ],
+    "heard_proposals": [
+      "close_terminal"
+    ]
+  },
+  {
+    "reference": "How many terminals are open?",
+    "transcript": "How many terminals are open?",
+    "ms": 757.9,
+    "exact": true,
+    "typed_proposals": [
+      "terminal_status"
+    ],
+    "heard_proposals": [
+      "terminal_status"
+    ]
+  },
+  {
+    "reference": "How many files are in the Orion project?",
+    "transcript": "How many files are in the Orion project?",
+    "ms": 1748.4,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Exit Claude from the current terminal.",
+    "transcript": "Exit Claude from the current terminal.",
+    "ms": 2712.5,
+    "exact": true,
+    "typed_proposals": [
+      "close_terminal"
+    ],
+    "heard_proposals": [
+      "close_terminal"
+    ]
+  },
+  {
+    "reference": "Run the server in the most recent terminal.",
+    "transcript": "Run the server in the most recent terminal.",
+    "ms": 2338.8,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Open Atlas backend and start the server.",
+    "transcript": "Open Atlas Backend and start the server.",
+    "ms": 1235.4,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "What is the GitHub origin username on this machine?",
+    "transcript": "What is the GitHub Origin username on this machine?",
+    "ms": 1216.4,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Do not start the server.",
+    "transcript": "Do not start the server.",
+    "ms": 530.6,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Keep the terminal open.",
+    "transcript": "Keep the terminal open.",
+    "ms": 1316.0,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  },
+  {
+    "reference": "Hello.",
+    "transcript": "Hello!",
+    "ms": 426.3,
+    "exact": true,
+    "typed_proposals": [],
+    "heard_proposals": []
+  }
+]

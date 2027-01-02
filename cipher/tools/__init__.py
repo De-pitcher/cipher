@@ -7,8 +7,7 @@
         '''Flip a coin.'''
         return "Heads."
 
-The docstring becomes the command list the LLM sees, and it calls a tool by writing
-"/flip_coin". Modules are imported automatically, so nothing else needs to change.
+The docstring describes the intent to the model. Modules are imported automatically.
 
 If misheard speech could do harm, return a Confirm instead of acting:
 
@@ -22,8 +21,11 @@ import importlib
 import inspect
 import pkgutil
 import re
-from dataclasses import dataclass
-from typing import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Callable, Mapping, Sequence
+
+if TYPE_CHECKING:
+    from ..projects import Project
 
 
 class ToolError(Exception):
@@ -33,6 +35,8 @@ class ToolError(Exception):
 @dataclass
 class Question:
     question: str
+    project: str | None = field(default=None, kw_only=True)
+    target: "Project | None" = field(default=None, kw_only=True)
 
 
 @dataclass
@@ -41,13 +45,31 @@ class Confirm(Question):
     action runs only if the user's next words are a clear yes. Check the target
     again inside the action: things may have changed while the user was deciding."""
     action: Callable[[], str]
+    verb: str = ""
+    qualifier: str = ""  # optional words allowed after yes for this specific action
 
 
 @dataclass
 class Ask(Question):
-    """Returned by a tool that needs dictated words. They skip the fast path and the LLM,
-    so nothing rewords them. Return a Confirm from use() before acting on them."""
+    """Request a field. Project, task and identity slots accept interruptions.
+    Other dictation stays literal. Return a Confirm before acting on task text."""
     use: Callable[[str], str | Question]
+    slot: str = "dictation"
+
+
+@dataclass
+class Choice(Question):
+    """A follow-up with a fixed set of answers. An optional model suggestion
+    can only select an index, and must still go through the tool's confirmation."""
+    options: tuple[str, ...]
+    match: Callable[[str], list[int]]
+    select: Callable[[int], str | Question]
+    restart: Ask
+    suggest: bool = False
+    description: str = ""
+    offset: int = 0
+    hints: tuple[str, ...] = ()
+    on_explicit: Callable[[int], None] | None = None
 
 
 @dataclass
@@ -57,13 +79,14 @@ class Tool:
     direct: bool
     examples: Mapping[str, str]
     verbatim: bool = False
+    dictated: tuple[str, ...] = ()
 
 
 _registry: dict[str, Tool] = {}
 
 
 def tool(patterns: Sequence[str] = (), direct: bool = True, examples: Mapping[str, str] = {},
-         verbatim: bool = False):
+         verbatim: bool = False, dictated: tuple[str, ...] = ()):
     """Register a function as a tool.
 
     patterns: regexes that must match the whole request; they run the tool without
@@ -72,87 +95,98 @@ def tool(patterns: Sequence[str] = (), direct: bool = True, examples: Mapping[st
     examples: {request: argument} shown to the LLM. One is usually enough. Use wording
               the patterns don't cover, since that is what the LLM has to deal with.
     verbatim: match the patterns against the words with their punctuation, for dictation.
+    dictated: arguments that only a human can supply, excluded from the model schema.
     """
     def register(func):
-        _registry[func.__name__] = Tool(func, [re.compile(p, re.I | re.S) for p in patterns], direct, examples, verbatim)
+        _registry[func.__name__] = Tool(func, [re.compile(p, re.I | re.S) for p in patterns],
+                                        direct, examples, verbatim, dictated)
         return func
     return register
 
 
-def command(name: str, *values: str) -> str:
-    """How a call is written, by the LLM and in the conversation history."""
-    return f"/{name} {' | '.join(values)}".strip()
+PREFIX = r"^(?:(?:hey|okay|ok|please|cipher|can you|could you|cool|all right|alright|now)\b[\s,.!]*)+"
 
 
-def describe() -> str:
-    """The commands, for the system prompt."""
-    lines = []
-    for name, t in _registry.items():
-        summary, _, args = inspect.getdoc(t.func).partition("\n\nArgs:\n")
-        about = " ".join(line.strip().rstrip(".") + "." for line in args.splitlines())
-        lines.append(f"{command(name, *(f'<{p}>' for p in _params(name)))}  {summary} {about}".strip())
-    return "\n".join(lines)
-
-
-def examples() -> str:
-    return "\n".join(f"{request} -> {command(name, value)}"
-                     for name, t in _registry.items() for request, value in t.examples.items())
-
-
-def parse(line: str) -> tuple[str, dict]:
-    """Split a command written by the LLM into a tool name and its arguments."""
-    name, _, rest = line.strip().lstrip("/").partition(" ")
-    params = _params(name) if name in _registry else []
-    values = [v.strip() for v in rest.split("|", max(0, len(params) - 1))]
-    return name, {p: v for p, v in zip(params, values) if v}
-
-
-def _params(name: str) -> list[str]:
-    return list(inspect.signature(_registry[name].func).parameters)
-
-
-def is_direct(name: str) -> bool:
-    return name not in _registry or _registry[name].direct
-
-
-def clean(text: str) -> str:
+def clean(text: str, *, keep_prefix: bool = False) -> str:
     """Strip punctuation and politeness, but keep numbers such as 1.5 and 10:30 intact."""
     text = re.sub(r"(?<=[a-z0-9])-(?=[a-z])", " ", text.replace("\u2019", "'"), flags=re.I)
     text = re.sub(r"(?!(?<=\d)[.:](?=\d))[^\w\s']", "", text).strip()
-    text = re.sub(r"^(?:(?:hey|okay|ok|please|cipher|can you|could you)\s+)+", "", text, flags=re.I)
+    if not keep_prefix:
+        text = re.sub(PREFIX, "", text, flags=re.I) or text
     return re.sub(r"\s+(?:please|for me)$", "", text, flags=re.I)
 
 
 def _exact(text: str) -> str:
     """The user's own words, without a leading "hey Cipher, please"."""
-    return re.sub(r"^(?:(?:hey|okay|ok|please|cipher|can you|could you)\b[\s,.!]*)+", "", text.strip(), flags=re.I)
+    return re.sub(PREFIX, "", text.strip(), flags=re.I)
 
 
-def match(text: str) -> tuple[str, str | Question] | None:
-    """Try the fast path. Returns the command it ran and the result, or None if the
-    LLM should handle the request."""
-    cleaned = clean(text)
+def without_task(text: str) -> str:
+    """Exclude only the dictated task when looking for multiple user requests."""
+    exact = _exact(text)
+    for pattern in _registry["start_agent"].patterns:
+        match = pattern.fullmatch(exact)
+        if match and match.groupdict().get("task"):
+            return exact[:match.start("task")] + exact[match.end("task"):]
+    return text
+
+
+def proposals(text: str):
+    """Pattern matching is pure. A proposed tool has no access to a device yet."""
+    from ..intent import Intent
+
+    cleaned, exact = clean(text), _exact(text)
     for name, t in _registry.items():
         for pattern in t.patterns:
-            m = pattern.fullmatch(_exact(text) if t.verbatim else cleaned)
+            m = pattern.fullmatch(exact if t.verbatim else cleaned)
             if m:
-                used = command(name, *(m[p] for p in _params(name) if p in m.groupdict()))
-                try:
-                    return used, t.func(**m.groupdict())
-                except ToolError:
-                    continue  # another tool may fit: "start a timer" also looks like an app
-                except Exception as e:
-                    return used, _failed(name, m.groupdict(), e)
+                yield Intent(name, {k: v for k, v in m.groupdict().items() if v is not None})
+
+
+def match(text: str, session=None):
+    """Programmatic entry point using the same ranking as a spoken turn."""
+    from ..controller import inspect as inspect_turn
+
+    turn = inspect_turn(text)
+    return dispatch_turn(turn, session)
+
+
+def dispatch_turn(turn, session):
+    if not turn.read_back:
+        return dispatch(turn.candidates, session)
+    from ..intent import review
+    plan, = turn.candidates
+    # Force the spoken read-back even when the text names an allowed app.
+    prompt = review(plan, "")
+    if not prompt:
+        return plan, "Please restate the command."
+    return plan, Confirm(prompt, lambda: run(plan.name, plan.args, session))
+
+
+def dispatch(candidates, session):
+    """A read-only lookup can decline a candidate before any side effect."""
+    for plan in candidates:
+        try:
+            return plan, run(plan.name, plan.args, session, defer=True)
+        except ToolError:
+            continue
     return None
 
 
-def run(name: str, args: dict) -> str | Question:
-    """Run a tool the LLM asked for. Always returns something speakable, or a question."""
+def run(name: str, args: dict, session=None, *, defer: bool = False) -> str | Question:
+    """Execute a validated action. Only application code may inject a session."""
+    if session and session.cancel and session.cancel.is_set():
+        return "Interrupted."
     if name not in _registry:
         return f"I don't have a tool called {name}."
+    func = _registry[name].func
+    if "_session" in inspect.signature(func).parameters:
+        args = {**args, "_session": session}
     try:
-        return _registry[name].func(**args)
+        return func(**args)
     except ToolError as e:
+        if defer:
+            raise
         return str(e)
     except Exception as e:
         return _failed(name, args, e)
@@ -166,6 +200,10 @@ def run_confirmed(confirm: Confirm) -> str:
 def run_answered(ask: Ask, words: str) -> str | Question:
     """Hand over the words the user has just dictated."""
     return _settle(ask, lambda: ask.use(words))
+
+
+def run_choice(question: Choice, index: int) -> str | Question:
+    return _settle(question, lambda: question.select(index))
 
 
 def _settle(question: Question, action: Callable[[], str | Question]) -> str | Question:

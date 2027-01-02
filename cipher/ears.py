@@ -1,14 +1,21 @@
-"""Microphone capture and speech-to-text."""
+"""The microphone, and turning speech into text while the user is still talking."""
+import threading
+import time
+from threading import Event
+from typing import Callable
+
 import numpy as np
 
-from .config import CONFIG, MODELS
+from . import spelling
+from .config import CONFIG
 
 SAMPLE_RATE = 16000
 MIN_SECONDS = 0.3
-# Whisper pads every clip to 30 s, and the padding is most of the work. A shorter window
-# is several times faster with the same words, but at 5 s it breaks down and loops.
-WINDOWS = (10, 20)
-MARGIN = 2  # seconds of the window that must stay silent
+TOO_SLOW = 1.5   # seconds to transcribe a two-second clip; slower than this, use the fallback
+POLL = 0.5       # seconds between looks for a pause
+PAUSE = 0.6      # seconds of silence that end a piece
+MIN_PIECE = 8.0  # seconds; short pieces lose the context that helps with hard words
+EDGE = 0.25
 
 
 class Recorder:
@@ -18,15 +25,17 @@ class Recorder:
         self._stream = None
         self._chunks: list[np.ndarray] = []
 
-    def start(self) -> None:
+    def start(self) -> Callable[[], np.ndarray]:
+        """Start recording. Returns a function that gives the audio recorded so far."""
         import sounddevice as sd
 
-        self._chunks = []
+        chunks = self._chunks = []
         self._stream = sd.InputStream(
             samplerate=SAMPLE_RATE, channels=1, dtype="float32",
-            callback=lambda data, *_: self._chunks.append(data[:, 0].copy()),
+            callback=lambda data, *_: chunks.append(data[:, 0].copy()),
         )
         self._stream.start()
+        return lambda: np.concatenate(chunks.copy()) if chunks else np.empty(0, np.float32)
 
     def stop(self) -> np.ndarray | None:
         """Return the recording, or None if it was too short to be speech."""
@@ -39,58 +48,147 @@ class Recorder:
         return audio if len(audio) >= MIN_SECONDS * SAMPLE_RATE else None
 
 
-class Transcriber:
+class Recording:
+    """What the user is saying. Each stretch between pauses is transcribed while they go on,
+    so after a long task only the last stretch is left to wait for."""
+
+    def __init__(self, transcribe: Callable[[np.ndarray], str], so_far: Callable[[], np.ndarray], live: bool,
+                 span=None, decode=None):
+        self._transcribe, self._so_far, self._live = transcribe, so_far, live
+        self._span, self._decode = span, decode
+        self.preview_used = False
+        self.uncertain_onset = False
+        self._ended, self._audio, self._text, self._error = Event(), None, "", None
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def finish(self, audio: np.ndarray | None) -> None:
+        if audio is not None and len(audio):
+            # Audio already active in the first 20 ms can mean a lost first word.
+            # This is only a warning. Never infer the missing words or record off-key.
+            first = audio[:SAMPLE_RATE // 50]
+            sample = audio[:SAMPLE_RATE * 8]
+            self.uncertain_onset = bool(np.mean(first * first) >= max(.005**2, .15**2 * np.mean(sample * sample)))
+        self._audio = audio
+        self._ended.set()
+
+    @property
+    def audio(self) -> np.ndarray | None:
+        return self._audio
+
+    def text(self) -> str:
+        """Wait for the rest of the words."""
+        self._thread.join()
+        if self._error:
+            raise self._error
+        return self._text
+
+    def _run(self) -> None:
+        try:
+            pieces, done, draft = [], 0, None
+            interval = 0.08 if self._span else POLL
+            last_checked = 0
+            while not self._ended.wait(interval):
+                if not self._live:
+                    continue
+                audio = self._so_far()[done:]
+                # Bound the cost of scanning a long unbroken dictation.
+                if self._span and len(audio) >= MIN_PIECE * SAMPLE_RATE:
+                    if len(audio) - last_checked < POLL * SAMPLE_RATE:
+                        continue
+                    last_checked = len(audio)
+                cut = pause(audio)
+                if cut:
+                    pieces.append(self._transcribe(audio[:cut]))
+                    done += cut
+                    draft = None
+                    last_checked = 0
+                elif self._span and MIN_SECONDS * SAMPLE_RATE < len(audio) < MIN_PIECE * SAMPLE_RATE:
+                    # Only speculate on a quiet tail. Never hand a partial
+                    # transcript to the assistant or execute before release.
+                    tail = audio[-SAMPLE_RATE // 8:]
+                    if np.mean(tail * tail) > max(.000025, .04 * np.mean(audio * audio)):
+                        continue
+                    if draft and not np.any(tail):
+                        continue
+                    span = self._span(audio)
+                    if span and span[1] < len(audio) and (not draft or draft[0] != span):
+                        draft = span, self._decode(audio[slice(*span)])
+            if self._audio is not None and len(self._audio) > done:
+                audio = self._audio[done:]
+                if draft and self._span(audio) == draft[0]:
+                    pieces.append(draft[1])
+                    self.preview_used = True
+                else:
+                    pieces.append(self._transcribe(audio))
+            if self._audio is not None:
+                self._text = spelling.fix(" ".join(p for p in pieces if p), ["Cipher", *CONFIG["stt"]["words"]])
+        except Exception as e:
+            self._error = e
+
+
+def pause(audio: np.ndarray) -> int:
+    """Where to cut: in the last long pause that leaves a big enough piece. 0 if there is none."""
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    if len(audio) < (MIN_PIECE + PAUSE) * SAMPLE_RATE:
+        return 0
+    speech = get_speech_timestamps(audio, VadOptions(min_silence_duration_ms=int(PAUSE * 1000), speech_pad_ms=0))
+    ends = [s["end"] for s in speech]
+    resumes = [s["start"] for s in speech[1:]] + [len(audio)]
+    cuts = [end for end, resume in zip(ends, resumes)
+            if end >= MIN_PIECE * SAMPLE_RATE and resume - end >= PAUSE * SAMPLE_RATE]
+    return int(cuts[-1] + EDGE * SAMPLE_RATE) if cuts else 0
+
+
+class Ears:
     def __init__(self):
-        from faster_whisper import WhisperModel
-        from faster_whisper.tokenizer import Tokenizer
+        self._recorder, self._engine = Recorder(), load()
+        self._lock = threading.Lock()  # an engine handles one clip at a time
+        self._recording: Recording | None = None
 
-        cfg = CONFIG["stt"]
-        self._model = WhisperModel(
-            cfg["model"], device="cpu", compute_type="int8", cpu_threads=cfg["threads"],
-            download_root=str(MODELS / "whisper"), local_files_only=True,
-        )
-        self._tokenizer = Tokenizer(
-            self._model.hf_tokenizer, self._model.model.is_multilingual, task="transcribe", language="en")
-        self._hints = ", ".join(cfg["words"]) + "." if cfg["words"] else None
-        self._prompt = self._model.get_prompt(
-            self._tokenizer, [], without_timestamps=True, hotwords=self._hints)
-        silence = np.zeros(SAMPLE_RATE, np.float32)
-        self.transcribe(silence)  # warm up the speech detector, then the model
-        self._transcribe_short(silence, WINDOWS[0])
+    def start(self) -> None:
+        span = getattr(self._engine, "span", None) if CONFIG["stt"].get("preview", True) else None
+        self._recording = Recording(self._transcribe, self._recorder.start(), self._engine.live, span, self._decode)
 
-    def transcribe(self, audio: np.ndarray) -> str:
-        from faster_whisper.vad import get_speech_timestamps
+    def _decode(self, audio):
+        with self._lock:
+            return self._engine._run(np.ascontiguousarray(audio))
 
-        if len(audio) > WINDOWS[-1] * SAMPLE_RATE:
-            return self._transcribe_long(audio)
-        speech = get_speech_timestamps(audio)
-        if not speech:
-            return ""
-        audio = audio[speech[0]["start"]:speech[-1]["end"]]
-        for window in WINDOWS:
-            if len(audio) <= (window - MARGIN) * SAMPLE_RATE:
-                text = self._transcribe_short(audio, window)
-                if text is not None:
-                    return text
-                break
-        return self._transcribe_long(audio)
+    def stop(self) -> Recording | None:
+        """The finished recording, or None if it was too short to be speech."""
+        recording, self._recording = self._recording, None
+        if recording is None:
+            return None
+        audio = None
+        try:
+            audio = self._recorder.stop()
+        finally:
+            recording.finish(audio)
+        return recording if audio is not None else None
 
-    def _transcribe_short(self, audio: np.ndarray, window: int) -> str | None:
-        """None if the result can't be trusted."""
-        import ctranslate2
+    def _transcribe(self, audio: np.ndarray) -> str:
+        with self._lock:
+            return self._engine.transcribe(audio)
 
-        mel = self._model.feature_extractor(audio)[:, :window * 100]
-        mel = np.pad(mel, ((0, 0), (0, window * 100 - mel.shape[1]))).astype(np.float32)
-        limit = 20 + 8 * len(audio) // SAMPLE_RATE  # tokens; nobody talks faster than this
-        result = self._model.model.generate(
-            ctranslate2.StorageView.from_array(np.ascontiguousarray(mel[None])), [self._prompt],
-            beam_size=1, max_length=len(self._prompt) + limit)[0]
-        tokens = result.sequences_ids[0]
-        return None if len(tokens) >= limit - 1 else self._tokenizer.decode(tokens).strip()
 
-    def _transcribe_long(self, audio: np.ndarray) -> str:
-        segments, _ = self._model.transcribe(
-            audio, language="en", beam_size=1, vad_filter=True, condition_on_previous_text=False,
-            hotwords=self._hints,
-        )
-        return " ".join(s.text.strip() for s in segments).strip()
+def load():
+    """The speech engine from the config, or Whisper if it is missing or too slow on this computer."""
+    from .whisper import Whisper
+
+    model, fallback = CONFIG["stt"]["model"], CONFIG["stt"]["fallback"]
+    if model != "cohere-nano":
+        return Whisper(model)
+    try:
+        from .cohere import CohereNano
+        engine = CohereNano()
+        start = time.perf_counter()
+        engine._run(np.zeros(2 * SAMPLE_RATE, np.float32))
+        seconds = time.perf_counter() - start
+        if seconds <= TOO_SLOW:
+            return engine
+        reason = f"it is too slow on this computer ({seconds:.1f} s for a short clip)"
+    except Exception as e:
+        reason = str(e)
+    print(f"Using Whisper {fallback} instead of {model}: {reason}.")
+    return Whisper(fallback)

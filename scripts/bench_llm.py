@@ -12,8 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import ollama
 
-from cipher import tools
-from cipher.brain import _split, system_prompt
+from cipher.intent import Intent, decode, generate
 from cipher.config import CONFIG
 
 CASES = [  # request, expected tool or None, text the argument must contain (| = or)
@@ -143,10 +142,11 @@ CASES = [  # request, expected tool or None, text the argument must contain (| =
     ("I'm done, shut every terminal", "close_terminal", "all"),
     ("What makes a good project manager?", None, ""),
     ("Close Chrome", None, ""),
-    ("Put an agent on cipher and get the failing timer test fixed", "start_agent", "timer test"),
-    ("I want Claude to add a dark mode to the recipe app", "start_agent", "dark mode"),
-    ("Could an agent update the readme in shop backend", "start_agent", "readme"),
-    ("Get someone working on the login bug in payroll", "start_agent", "login"),
+    # The task is a human-only field. Test selection of the project instead.
+    ("Put an agent on cipher and get the failing timer test fixed", "start_agent", "cipher"),
+    ("I want Claude to add a dark mode to the recipe app", "start_agent", "recipe"),
+    ("Could an agent update the readme in shop backend", "start_agent", "shop backend"),
+    ("Get someone working on the login bug in payroll", "start_agent", "payroll"),
     ("How is Claude getting along?", "check_agent", ""),
     ("Has the agent made any progress?", "check_agent", ""),
     ("Call off the agent", "stop_agent", ""),
@@ -158,19 +158,14 @@ CASES = [  # request, expected tool or None, text the argument must contain (| =
 # Asked mid-conversation: a model can do well on its first request and then start copying its
 # own earlier replies, claiming to act instead of acting.
 HISTORY = [{"role": r, "content": c} for r, c in [
-    ("user", "Open notepad."), ("assistant", "/open_app notepad"), ("tool", "Opening notepad."),
-    ("user", "What time is it?"), ("assistant", "/get_time"), ("tool", "It's 4:12 PM on Tuesday, March 3."),
+    ("user", "Open notepad."), ("assistant", Intent("open_app", {"name": "notepad"}).encode()), ("tool", "Opening notepad."),
+    ("user", "What time is it?"), ("assistant", Intent("get_time", {}).encode()), ("tool", "It's 4:12 PM on Tuesday, March 3."),
 ]]
 
 
 def chat(client, model, text, n):
     start, first, content, last = time.perf_counter(), None, "", None
-    for chunk in client.chat(
-        model=model, stream=True, think=False, keep_alive="5m",
-        messages=[{"role": "system", "content": system_prompt()}, *HISTORY, {"role": "user", "content": text}],
-        options={"num_thread": CONFIG["llm"]["threads"], "num_ctx": CONFIG["llm"]["context"],
-                 "num_predict": n, "temperature": 0},
-    ):
+    for chunk in generate(client, [*HISTORY, {"role": "user", "content": text}], model=model, limit=n):
         if first is None and chunk.message.content:
             first = time.perf_counter() - start
         content += chunk.message.content or ""
@@ -187,10 +182,10 @@ def main():
         ok, times = 0, []
         for text, want, must in CASES:
             total, first, content, last = chat(client, model, text, CONFIG["llm"]["max_tokens"])
-            commands = [part for part in _split(content + "\n")[0] if part.startswith("/")]
-            got, args = tools.parse(commands[0]) if commands else (None, {})
-            arg = " ".join(args.values()).lower().replace("_", " ")
-            good = got == want and (not must or any(m in arg for m in must.split("|")))
+            plan = decode(content) if last.done_reason != "length" else None
+            arg = " ".join(plan.args.values()).lower().replace("_", " ") if plan else ""
+            good = plan is not None and plan.name == (want or "answer") and (
+                not must or any(m in arg for m in must.split("|")))
             ok += good
             if want:
                 times.append(total)
@@ -201,7 +196,8 @@ def main():
         for m in client.ps().models:
             if m.model == model:
                 print(f"  RAM {m.size / 1e9:.1f} GB", flush=True)
-        client.generate(model=model, keep_alive=0)  # unload before the next one
+        if len(sys.argv) > 2:
+            client.generate(model=model, keep_alive=0)  # unload before the next one
 
 
 if __name__ == "__main__":

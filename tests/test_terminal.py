@@ -2,12 +2,15 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from threading import Event
 
 import pytest
 
 from cipher import console, projects, tools
+from cipher.brain import Brain
 from cipher.projects import Project
 from cipher.tools import Confirm, terminal
+from test_cipher import FakeClient
 
 BLOG = Project("blog", Path("C:/x/blog"))
 SHOP = Project("acme shop", Path("C:/x/shop"))
@@ -37,7 +40,6 @@ def started(monkeypatch):
 
     monkeypatch.setattr(subprocess, "Popen", popen)
     monkeypatch.setattr(console, "end", close)
-    monkeypatch.setattr(terminal, "_opened", [])
     monkeypatch.setattr(projects, "known", lambda: [BLOG, SHOP, API])
     return shells
 
@@ -57,9 +59,12 @@ def test_fast_path_opens_the_project(started, text):
 
 
 def test_asks_when_the_project_is_missing_or_unclear(started):
-    assert said("open a terminal") == "In which project?"
-    assert said("open a terminal in acme") == "Which one: acme shop or acme API?"
+    brain = Brain(FakeClient())
+    assert list(brain.reply("open a terminal", Event())) == ["In which project?"]
+    assert list(brain.reply("acme", Event())) == ["Which one: acme shop or acme API?"]
     assert started == []
+    assert list(brain.reply("the API", Event())) == ["Opening a terminal in acme API."]
+    assert [s.cwd for s in started] == [API.path]
 
 
 def test_unknown_project_is_left_to_the_llm_and_then_refused(started):
