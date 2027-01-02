@@ -423,6 +423,23 @@ def running_apps():
     return f"{len(names)} apps with a window: " + ", ".join(names)
 
 
+def recent_actions():
+    """What you, Cipher, did on this computer since you started, with the time and the result of each. For questions such
+    as "what did you open?" or "did you close Spotify?". It is the only record: never answer these from memory."""
+    return "Nothing yet."  # Explorer fills this in: only it has the conversation
+
+
+def _actions(session, shared):
+    lines = [f"{time.strftime('%H:%M', time.localtime(when))} {name.replace('_', ' ')}: " +
+             ("(about a project that stays on this computer)" if shared and sharing.mentions_private(result) else result)
+             for when, name, result in session.actions]
+    if not lines:
+        return "You (Cipher) haven't opened, closed, changed or started anything since you started."
+    counts = Counter(name.replace("_", " ") for _, name, _ in session.actions)
+    return ("You (Cipher) did these for the user and nothing else. Say \"I\" for them. " +
+            ", ".join(f"{name}: {n} time{'s' * (n > 1)}" for name, n in counts.items()) + ".\n" + "\n".join(lines))
+
+
 def control_computer(action, value=""):
     """Change or open something on the computer, or read its battery, memory or timers. The user confirms changes.
 
@@ -433,7 +450,8 @@ def control_computer(action, value=""):
 
 
 TOOLS = {f.__name__: f for f in (find_projects, project_overview, git_history, list_files, search_files,
-                                 relevant_passages, read_file, compare_projects, running_apps)}
+                                 relevant_passages, read_file, compare_projects, running_apps,
+                                 recent_actions)}
 
 
 def _schema(func):
@@ -523,6 +541,11 @@ DETAIL = re.compile(r"\b(?:how|why|where|which|when|does|handle\w*|decid\w+|impl
 CHECKABLE = re.compile(r"\b(?:projects?|repos?|repositor\w+|code\w*|files?|folders?|commits?|git|readme|apps?|programs?|"
                        r"windows?|laptop|computer|system|running|battery|memory|brightness|volume|timers?|terminals?|servers?)\b|"
                        r"^(?:please )?(?:set|reduce|raise|lower|increase|decrease|turn|open|close|start|stop|launch|mute)s?\b", re.I)
+# A question about what Cipher did, not a request to do it.
+PAST = re.compile(
+    r"\b(?:did|have|had) you\b.*\b(?:open|clos|start|stop|launch|play|set|chang|do\b|done|run|turn|remind)|"
+    r"\b(?:told|asked) you\b.*(?:\?|\b(?:true|right|correct)\b)|\byou (?:just |recently |already )?(?:opened|closed|started)\b.*\?", re.I)
+REST = 20  # seconds before the cloud is tried again, once every model failed
 ACTION = re.compile(r"\b(?:open|launch|start|run|close|stop|remind|set|play|google|browse|show me)\b", re.I)
 REFERENCE = re.compile(r"\b(?:the|this|that|same) (?:project|repo|repository|codebase|app|one)\b|\b(?:it|its)\b")
 
@@ -583,12 +606,12 @@ class Explorer:
             self.answered_by = self.remote.model
             try:
                 yield from self._answer(question, session, cancel, self.remote)
-                self.seconds = self.remote.seconds - started
+                self.seconds, self.answered_by = self.remote.seconds - started, self.remote.used
                 return
             except Private:
                 pass
             except Failed as exc:
-                self.resting = time.monotonic() + 60
+                self.resting = time.monotonic() + REST
                 yield "say", f"{exc}, so I'm using the slower local model."
         self.answered_by = "local"
         yield from self._answer(question, session, cancel)
@@ -634,7 +657,7 @@ class Explorer:
         said, seen = [], set()
         steps = CLOUD_STEPS if remote else STEPS
         # Something to do must come before anything is read.
-        if (first := self._first(question, session)) and not (remote and ACTION.search(question)):
+        if (first := self._first(question, session)) and (not (remote and ACTION.search(question)) or first[0][0] == "recent_actions"):
             # Looking first saves a model turn and stops a small model from answering
             # about a project from its name alone.
             yield "say", "Let me look."
@@ -731,6 +754,8 @@ class Explorer:
             return UNDONE if CLAIM.search(sentence) else ""
         # Once it has read something, "has been changed" can be a fact about a project.
         refused = any(name == "control_computer" or name in CLOUD_CONTROLS for name, _, _ in self.steps)
+        if not refused and any(name == "recent_actions" for name, _, _ in self.steps):
+            return ""  # it is reading out what it really did
         claim = CLAIM.search(sentence)
         return NOT_DONE if claim and (refused or claim[0][:1] in "iI" and claim[0][1:2] in " '") else ""
 
@@ -760,6 +785,8 @@ class Explorer:
             return [("compare_projects", {"first": named[0].name, "second": named[1].name})]
         if not named and session.discussed and REFERENCE.search(words):
             named = [session.discussed]
+        if not named and PAST.search(question):
+            return [("recent_actions", {})]
         if len(named) != 1:
             return []
         name = named[0].name
@@ -788,6 +815,7 @@ class Explorer:
             result = ("You already looked there. Answer, or look somewhere else." if key in seen
                       else "Not available after reading something. Tell the user to ask for it on its own."
                       if name == "control_computer" or name in CLOUD_CONTROLS
+                      else _actions(session, bool(remote)) if name == "recent_actions"
                       else call(name, {**args, "shared": True}, CLOUD_RESULT) if remote and name == "find_projects"
                       else call(name, args, CLOUD_RESULT if remote else RESULT))
             seen.add(key)

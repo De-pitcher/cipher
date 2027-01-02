@@ -97,15 +97,15 @@ Released work moves to [CHANGELOG.md](CHANGELOG.md). Version numbers are targets
 
 Volume, opening and closing apps, opening a project and a reminder worked. These did not, most disruptive first:
 
-- [ ] **A clear "Yes" is rejected as clipped.** It happened twice in a row, and each time the request had to start
+- [x] **A clear "Yes" is rejected as clipped.** It happened twice in a row, and each time the request had to start
       again. Ask for the "yes" again and keep the question, and check whether the clipping test suits short words.
-- [ ] **A busy cloud model makes Cipher very slow.** One 503 error hands everything to the local model for a minute.
+- [x] **A busy cloud model makes Cipher very slow.** One 503 error hands everything to the local model for a minute.
       Replies took 17 to 66 seconds. Try again once first, rest for less time, and say so sooner.
-- [ ] **Cipher doesn't know what it did.** "How many applications did you open?" failed, and it denied opening Spotify
+- [x] **Cipher doesn't know what it did.** "How many applications did you open?" failed, and it denied opening Spotify
       after opening it. Keep a log of the actions it ran, and answer from that.
 - [ ] **Playing music isn't understood without the cloud model.** "Play the current music on Spotify" should press
       the play key at once. Only shorter forms such as "play the music" match today.
-- [ ] **Unclear and repeated confirmations.** "Did you want me to close app?" doesn't name the app, and a yes that
+- [x] **Unclear and repeated confirmations.** "Did you want me to close app?" doesn't name the app, and a yes that
       repeats the request ("Yes, close VS Code") is asked about again.
 - [ ] **Closing an app is slow.** "Close Spotify" took 1.6 to 4.4 seconds before the question. Match it directly,
       as opening an app already is.

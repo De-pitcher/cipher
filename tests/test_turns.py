@@ -104,8 +104,57 @@ def test_cancel_at_tool_boundary(monkeypatch):
     assert not brain.conversation.pending
 
 
-@pytest.mark.parametrize("warning", ["uncertain_onset", "interrupted_prompt"])
-def test_unheard_or_clipped_approval_expires(monkeypatch, warning):
+def asked(name, monkeypatch):
+    """A brain waiting for a yes, the answers it ran, and a turn whose start sounds cut off."""
+    brain, ran, clipped = Brain(object()), [], SpeechTurn()
+    clipped.uncertain_onset = True
+    brain.conversation.intent = Intent(name, {})
+    list(brain._tell(tools.Confirm("Go ahead?", lambda: ran.append(name) or "Done."), Event()))
+    return brain, ran, clipped
+
+
+@pytest.mark.parametrize("name, runs", [("close_app", True), ("stop_server", False), ("start_agent", False)])
+def test_a_clipped_yes_keeps_the_question(monkeypatch, name, runs):
+    brain, ran, clipped = asked(name, monkeypatch)
+    assert list(brain.reply("Yes", clipped)) == ["I may have missed part of that.", "Go ahead?"]
+    assert not ran and brain.conversation.pending
+    second = list(brain.reply("Yes", clipped))
+    assert bool(ran) is runs
+    if not runs:  # anything bigger needs a clear yes, and doesn't ask forever
+        assert second[-1] == "Go ahead?"
+        assert "didn't do it" in " ".join(brain.reply("Yes", clipped))
+        assert not ran and not brain.conversation.pending
+
+
+def test_a_clear_yes_after_a_clipped_one_is_enough(monkeypatch):
+    brain, ran, clipped = asked("stop_server", monkeypatch)
+    list(brain.reply("Yes", clipped))
+    assert list(brain.reply("Yes", Event())) == ["Done."] and ran == ["stop_server"]
+
+
+def test_two_questions_do_not_share_a_clipped_yes(monkeypatch):
+    brain, ran, clipped = asked("close_app", monkeypatch)
+    list(brain.reply("Yes", clipped))
+    brain.conversation.intent = Intent("close_app", {})
+    list(brain._tell(tools.Confirm("Another?", lambda: ran.append("other") or "Done."), Event()))
+    assert list(brain.reply("Yes", clipped))[-1] == "Another?" and not ran
+
+
+@pytest.mark.parametrize("start, suspect", [(None, False), (.3, False), (0.0, True)])
+def test_noise_at_the_start_is_not_a_lost_word(start, suspect):
+    rec = Recording(lambda _: "Yes", lambda: None, False, begins=lambda _: start)
+    rec.finish(np.full(8000, 0.2, "f"))
+    assert rec.text() == "Yes" and rec.uncertain_onset is suspect
+
+
+def test_a_failed_check_never_loses_the_recording():
+    rec = Recording(lambda _: "Yes", lambda: None, False, begins=lambda _: 1 / 0)
+    rec.finish(np.full(8000, 0.2, "f"))
+    assert rec.text() == "Yes" and rec.uncertain_onset
+
+
+@pytest.mark.parametrize("warning", ["interrupted_prompt"])
+def test_unheard_approval_expires(monkeypatch, warning):
     monkeypatch.setattr("os.startfile", lambda name: pytest.fail("unexpected action"), raising=False)
     brain = Brain(FakeClient(['{"intent":"open_app","name":"calculator"}']))
     assert "Open calculator?" in list(brain.reply("Split this bill", Event()))
@@ -126,7 +175,8 @@ def test_onset_uses_audio_only_at_release():
     signal.uncertain_onset = True
     brain = Brain(object())
     assert "Open calculator?" in " ".join(brain.reply("Open calculator", signal))
-    assert "beginning" in " ".join(brain.reply("Yes", signal))
+    assert "missed part" in " ".join(brain.reply("Yes", signal))
+    assert "won't" in " ".join(brain.reply("No", signal))
     assert not brain.conversation.pending
     assert "None of the terminals" in " ".join(brain.reply("How many terminals are open?", signal))
 

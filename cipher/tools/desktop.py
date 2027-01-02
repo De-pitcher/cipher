@@ -66,7 +66,7 @@ def close_app(name: str) -> str | Confirm:
             return f"{name} is already closed."
         apps.close(now)
         return f"Closing {name}. It may ask you to save."
-    return Confirm(f"Close {count}?", act, verb="close")
+    return Confirm(f"Close {count}?", act, verb="close", qualifier=rf"close (?:it|that|{re.escape(name)})")
 
 
 @tool()

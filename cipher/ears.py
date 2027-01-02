@@ -16,6 +16,7 @@ POLL = 0.5       # seconds between looks for a pause
 PAUSE = 0.6      # seconds of silence that end a piece
 MIN_PIECE = 8.0  # seconds; short pieces lose the context that helps with hard words
 EDGE = 0.25
+ONSET = 0.16     # seconds; speech that starts later than this wasn't cut off
 
 
 class Recorder:
@@ -53,9 +54,9 @@ class Recording:
     so after a long task only the last stretch is left to wait for."""
 
     def __init__(self, transcribe: Callable[[np.ndarray], str], so_far: Callable[[], np.ndarray], live: bool,
-                 span=None, decode=None):
+                 span=None, decode=None, begins: Callable[[np.ndarray], float | None] | None = None):
         self._transcribe, self._so_far, self._live = transcribe, so_far, live
-        self._span, self._decode = span, decode
+        self._span, self._decode, self._begins = span, decode, begins
         self.preview_used = False
         self.uncertain_onset = False
         self._ended, self._audio, self._text, self._error = Event(), None, "", None
@@ -68,7 +69,15 @@ class Recording:
             # This is only a warning. Never infer the missing words or record off-key.
             first = audio[:SAMPLE_RATE // 50]
             sample = audio[:SAMPLE_RATE * 8]
-            self.uncertain_onset = bool(np.mean(first * first) >= max(.005**2, .15**2 * np.mean(sample * sample)))
+            loud = bool(np.mean(first * first) >= max(.005**2, .15**2 * np.mean(sample * sample)))
+            if loud and self._begins:
+                # A pop from the microphone, or music in the room, is not a lost word.
+                try:
+                    begins = self._begins(sample)
+                    loud = begins is not None and begins <= ONSET
+                except Exception as e:  # text() waits for the lines below, so they must run
+                    print(f"[speech] Couldn't check how the recording starts: {e!r}")
+            self.uncertain_onset = loud
         self._audio = audio
         self._ended.set()
 
@@ -127,6 +136,14 @@ class Recording:
             self._error = e
 
 
+def begins(audio: np.ndarray) -> float | None:
+    """When speech starts, in seconds, or None if there is none."""
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    speech = get_speech_timestamps(np.ascontiguousarray(audio), VadOptions(min_silence_duration_ms=160, speech_pad_ms=0))
+    return speech[0]["start"] / SAMPLE_RATE if speech else None
+
+
 def pause(audio: np.ndarray) -> int:
     """Where to cut: in the last long pause that leaves a big enough piece. 0 if there is none."""
     from faster_whisper.vad import VadOptions, get_speech_timestamps
@@ -149,7 +166,8 @@ class Ears:
 
     def start(self) -> None:
         span = getattr(self._engine, "span", None) if CONFIG["stt"].get("preview", True) else None
-        self._recording = Recording(self._transcribe, self._recorder.start(), self._engine.live, span, self._decode)
+        self._recording = Recording(self._transcribe, self._recorder.start(), self._engine.live, span, self._decode,
+                                    begins)
 
     def _decode(self, audio):
         with self._lock:

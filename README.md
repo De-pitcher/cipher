@@ -176,6 +176,8 @@ project's name, the question itself can still be sent, but not the project's fil
 Reading never changes anything, and files that hold secrets are skipped. Easy things, such as the volume
 or opening an app, happen at once. Closing an app, terminals, servers and agents are confirmed first. After
 reading something in a turn, Cipher can't also use a control in it, so text in a file can't trigger one.
+Ask "What did you open?" and Cipher answers from a record of what it did since it started.
+If the Gemini model is busy or over its limit, a second one (`backup`) is tried before the local model.
 Weather comes from Open-Meteo, which receives only the city.
 
 Without a cloud model, `--agent` lets the local model look through projects in the same way. Expect 25 to
@@ -265,8 +267,9 @@ Pressing the hotkey again interrupts local generation, including while the model
 is preparing its first token. The new recording supersedes queued older requests.
 Actions that already started are not undone. If the beginning sounds clipped,
 Cipher can ask for confirmation or a repeat. Wait until a confirmation finishes
-playing before answering. A clipped approval or interrupted read-back cannot
-approve a change. The microphone remains push-to-talk only.
+playing before answering. If a "yes" sounds clipped, Cipher asks the question again.
+A second clipped "yes" is enough for small things such as opening or closing an app.
+Anything bigger needs a clear one. An interrupted read-back cannot approve a change. The microphone remains push-to-talk only.
 
 The local model has a 15-second reply deadline and a 5-second deadline for
 choosing from a list. Adjust `timeout_seconds` and `choice_timeout_seconds`
