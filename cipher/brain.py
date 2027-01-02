@@ -38,6 +38,10 @@ INSTANT = {"set_timer", "cancel_timer", "check_timers", "set_volume", "set_brigh
 # Easy to undo, so a clear request doesn't need a second yes.
 EASY = {"set_volume", "set_brightness", "set_timer", "remind_me", "media_control", "open_app", "open_website", "search_web",
         "open_project", "take_screenshot", "lock_computer"}
+# Small enough that two yeses in a row settle it, even if both sounded cut off.
+SMALL = EASY | {"close_app"}
+# Replies that mean a tool never ran.
+DECLINED = ("Okay, I won't", "That was a while ago", "That doesn't match", "I couldn't resolve that choice", "Interrupted.")
 NO = re.compile(r"(?:no|nope|nah|don't|cancel|stop|never ?mind)"
                 r"(?: (?:no|thanks|thank you|don't|cancel|stop|never ?mind|it|that))*", re.I)
 CANCEL = re.compile(r"(?:(?:no|nope) )?(?:please )?(?:leave (?:that|the|this) (?:window|terminal|agent|project) alone|"
@@ -149,7 +153,22 @@ class Brain:
         if getattr(cancel, "uncertain_onset", False) and not open_question and (stop_reference or not (
                 NO.fullmatch(turn.words) or CANCEL.fullmatch(turn.words) or controller.GREETING.fullmatch(turn.words))):
             policy = turn.onset_policy()
-            if pending or policy == "repeat":
+            if pending and self._approves(pending[0], text) and time.monotonic() <= pending[1]:
+                question, small = pending[0], session.intent and session.intent.name in SMALL
+                times = session.unsure[1] + 1 if session.unsure and session.unsure[0] is question else 1
+                session.unsure = question, times
+                if times < (2 if small else 3):
+                    # Nothing runs yet, but the question stays, so the user needn't start again.
+                    session.pending = None
+                    yield "I may have missed part of that."
+                    if not cancel.is_set():
+                        yield from self._ask(question)
+                    return
+                if not small:
+                    session.pending = session.intent = session.selection = None
+                    yield from self._retry("I still can't hear a clear yes, so I didn't do it.", cancel)
+                    return
+            elif pending or policy == "repeat":
                 session.pending = session.intent = session.selection = None
                 yield from self._retry("I may have missed the beginning. Please hold the key before speaking and repeat that.", cancel)
                 return
@@ -332,7 +351,7 @@ class Brain:
             prompt = None
         elif not prompt and smart and plan.name in EASY:
             prompt = f"Open {plan.args.get('project', 'that')}?"
-        if not prompt and getattr(cancel, "uncertain_onset", False) and plan.name not in controller.READ_ONLY | EASY:
+        if not prompt and getattr(cancel, "uncertain_onset", False) and plan.name not in controller.READ_ONLY | SMALL:
             prompt = f"Did you want me to {plan.name.replace('_', ' ')}?"
         run = lambda: tools.run(plan.name, plan.args, self.conversation)  # noqa: E731
         yield from self._tell(Confirm(prompt, run) if prompt else run(), cancel)
@@ -401,6 +420,14 @@ class Brain:
             if sentence:
                 yield sentence
 
+    @staticmethod
+    def _approves(question, text):
+        if not isinstance(question, Confirm):
+            return False
+        words = tools.clean(text, keep_prefix=True)
+        return bool(YES.fullmatch(words) or question.qualifier and re.fullmatch(
+            rf"(?:{YES.pattern}) (?:{question.qualifier})", words, re.I))
+
     def _tell(self, result: str | Question, cancel: Event) -> Iterator[str]:
         """Say a tool's result, or ask its question."""
         if isinstance(result, Choice) and result.description:
@@ -421,6 +448,8 @@ class Brain:
             yield from self._ask(result)
         else:
             intent = self.conversation.intent
+            if intent and intent.name not in controller.READ_ONLY | {"answer"} and not result.startswith(DECLINED):
+                self.conversation.actions = [*self.conversation.actions, (time.time(), intent.name, result)][-50:]
             self.conversation.intent = None
             self.conversation.selection = None
             # Evidence including filenames and README prose never becomes an instruction.

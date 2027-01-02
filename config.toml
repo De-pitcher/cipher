@@ -63,6 +63,7 @@ sources = []              # opt in to any of 'vscode', 'jetbrains', 'claude', 'c
 [cloud]
 provider = ""             # "gemini"
 model = "gemini-3.5-flash-lite"
+backup = "gemini-3.1-flash-lite"  # answers when the first one is busy or over its limit; "" for none
 thinking = "low"          # minimal | low | medium | high, or "" for the model's own default
 private = []              # more projects to keep on this computer
 speech = false            # also send recordings of your voice, for a better transcript. Recordings that are heard

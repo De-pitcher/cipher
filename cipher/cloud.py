@@ -24,6 +24,8 @@ URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:streamGenerate
 WHOLE = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 KEY = "GEMINI_API_KEY"
 SECONDS = 12  # for one model turn; the local model takes over after that
+AGAIN = 0.4  # seconds before trying a busy model once more
+AVOID = 60  # seconds to start with the backup model after the usual one failed
 HEAR_SECONDS = 5  # for one transcript; the local one is ready by then
 
 
@@ -96,6 +98,9 @@ class Gemini:
     def __init__(self, tools, model=None, transport=None):
         cfg = CONFIG.get("cloud", {})
         self.model = model or cfg.get("model", "gemini-3.5-flash-lite")
+        self.backup = cfg.get("backup", "gemini-3.1-flash-lite")
+        self.used = self.model  # the one that answered last
+        self._avoid = 0.0  # start with the backup until this time
         self.thinking = cfg.get("thinking", "low")
         self.tools = [{"functionDeclarations": [t["function"] for t in tools]}]
         self.transport = transport
@@ -135,7 +140,7 @@ class Gemini:
         async def read():
             reply = await client.post(WHOLE.format(model), json=body, headers={"x-goog-api-key": key()})
             if reply.status_code != 200:
-                return None, _problem(reply.status_code, reply.text)
+                return None, _problem(reply.status_code, reply.text)[0]
             parts = reply.json()["candidates"][0].get("content", {}).get("parts", ())
             return " ".join("".join(p.get("text", "") for p in parts).split()) or None, None
 
@@ -150,6 +155,37 @@ class Gemini:
             return None, "Gemini sent something I couldn't read"
 
     def __call__(self, messages, cancel, limit):
+        """One model turn. A busy model gets a second try, then the backup answers: each model has its own limit."""
+        order = [self.model, self.model, self.backup]
+        if self.backup in ("", self.model):
+            order.pop()
+        elif time.monotonic() < self._avoid:
+            order = [self.backup, self.model]
+        problem = kind_of = None
+        for number, model in enumerate(order):
+            if number and model == order[number - 1]:
+                if kind_of != "busy":
+                    continue
+                if cancel.wait(AGAIN):
+                    return
+            problem, started, self.used = None, False, model
+            for kind, value in self._turn(model, messages, cancel):
+                if kind == "failed":
+                    problem, kind_of = value
+                else:
+                    started = True
+                    yield kind, value
+            if not problem:
+                if model == self.model:
+                    self._avoid = 0.0
+                return
+            if started or kind_of == "final":
+                break  # half an answer was given already, or no model would do better
+            if model == self.model:
+                self._avoid = time.monotonic() + AVOID
+        yield "failed", problem
+
+    def _turn(self, model, messages, cancel):
         events, started = queue.Queue(), time.perf_counter()
         system, turns = contents(messages)
         body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": turns, "tools": self.tools,
@@ -162,7 +198,7 @@ class Gemini:
         async def read():
             parts = []
             async with client.stream(
-                    "POST", URL.format(self.model), json=body, headers={"x-goog-api-key": key()}) as reply:
+                    "POST", URL.format(model), json=body, headers={"x-goog-api-key": key()}) as reply:
                 if reply.status_code != 200:
                     detail = (await reply.aread()).decode("utf-8", "replace")
                     events.put(("failed", _problem(reply.status_code, detail)))
@@ -189,11 +225,11 @@ class Gemini:
             try:
                 await interruptible(read, cancel, SECONDS)
             except TimeoutError:
-                events.put(("failed", "Gemini took too long"))
+                events.put(("failed", ("Gemini took too long", "slow")))
             except (OSError, httpx.HTTPError):
-                events.put(("failed", "I can't reach Gemini"))
+                events.put(("failed", ("I can't reach Gemini", "final")))
             except (ValueError, KeyError, TypeError, AttributeError):
-                events.put(("failed", "Gemini sent something I couldn't read"))
+                events.put(("failed", ("Gemini sent something I couldn't read", "other")))
             finally:
                 events.put(None)
 
@@ -204,9 +240,10 @@ class Gemini:
 
 
 def _problem(status, detail):
+    """What to tell the user, and whether trying again could help."""
     if status == 429:
-        return "Gemini's usage limit is reached"
+        return "Gemini's usage limit is reached", "limit"
     if status in (401, 403) or "API_KEY" in detail or "API key" in detail:
-        return "Gemini didn't accept the key"
+        return "Gemini didn't accept the key", "final"
     print(f"        [Gemini error {status}: {' '.join(detail.split())[:300]}]")
-    return "Gemini isn't available"
+    return "Gemini isn't available", "busy" if status >= 500 else "other"

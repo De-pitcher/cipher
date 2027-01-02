@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixes from the first voice session
+
+- Keep the question when a "yes" sounds clipped, and ask it again. Small actions accept a second clipped "yes",
+  others need a clear one. Noise or music at the start of a recording no longer counts as a lost word.
+- Accept a "yes" that repeats the request, such as "Yes, close Spotify", and name the app when asking.
+- Try a busy Gemini model once more, then a second one (`backup` under `[cloud]`), before the local model takes over.
+- Keep a record of what Cipher did since it started, and answer questions such as "What did you open?" from it.
+
 ### Misheard names
 
 - Tell the cloud model the names of the projects it may see and the words in `[stt]`, so it can work out which one

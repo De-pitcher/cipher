@@ -11,6 +11,7 @@ from cipher import apps, cloud, explore, projects, sharing, tools
 from cipher.brain import Brain
 from cipher.config import CONFIG
 from cipher.explore import Explorer
+from cipher.intent import Intent
 from cipher.tools import Confirm
 
 
@@ -26,7 +27,8 @@ def lab(tmp_path, monkeypatch):
     monkeypatch.setitem(CONFIG["routing"], "agent", True)
     for item in items[1:]:
         (item.path / "AGENTS.md").write_text("- **Do not expose our codebase to the general or public internet.**\n")
-    monkeypatch.setitem(CONFIG, "cloud", {"provider": "gemini"})
+    monkeypatch.setitem(CONFIG, "cloud", {"provider": "gemini", "model": "first", "backup": "second"})
+    monkeypatch.setattr(cloud, "AGAIN", 0)
     monkeypatch.setattr(sharing, "_seen", None)
     sharing._aliases.clear()
     monkeypatch.setenv(cloud.KEY, "test-key")
@@ -42,20 +44,22 @@ def use(name, **args):
 
 
 def brain(*turns, status=200):
-    script, sent = list(turns), []
+    script, sent, models = list(turns), [], []
 
     def answer(request):
         assert request.headers["x-goog-api-key"] == "test-key" and "test-key" not in str(request.url)
         sent.append(request.content.decode())
-        if status != 200:
-            return httpx.Response(status, text="no")
+        models.append(request.url.path.split("/")[-1].split(":")[0])
+        code = status.pop(0) if isinstance(status, list) else status
+        if code != 200:
+            return httpx.Response(code, text="no")
         chunks = [{"candidates": [{"content": {"role": "model", "parts": [p]}}]} for p in script.pop(0)]
         return httpx.Response(200, text="".join(f"data: {json.dumps(c)}\n\n" for c in chunks))
 
     b = Brain(object())
     b.explorer = Explorer(lambda *_: iter([("text", "Local answer.")]),
                           cloud.Gemini(explore.CLOUD_SCHEMAS, transport=httpx.MockTransport(answer)))
-    b.sent = sent
+    b.sent, b.models = sent, models
     return b
 
 
@@ -208,13 +212,71 @@ def test_closing_an_app_asks_and_checks_again(monkeypatch):
     assert "terminals" in tools.run("close_app", {"name": "WindowsTerminal"})
 
 
-@pytest.mark.parametrize("status, reason", [(429, "usage limit"), (403, "key"), (500, "available")])
-def test_a_failure_is_said_and_the_local_model_takes_over(lab, status, reason):
+@pytest.mark.parametrize("status, tried", [([503, 200], ["first", "first"]), ([503, 503, 200], ["first", "first", "second"]),
+                                           ([429, 200], ["first", "second"])])
+def test_a_busy_model_is_tried_again_before_the_local_one(lab, status, tried):
+    b = brain(text("Paris."), text("Madrid."), status=status)
+    assert ask(b, "What is the capital of France?") == ["Paris."] and b.models == tried
+    assert b.explorer.answered_by == tried[-1]
+    status.append(200)
+    assert ask(b, "What is the capital of Spain?") == ["Madrid."]
+    assert b.models[-1] == tried[-1]  # a model that failed isn't asked first for a while
+
+
+def test_half_an_answer_is_not_started_again(lab, monkeypatch):
+    b = brain()
+    monkeypatch.setattr(b.explorer.remote, "_turn", lambda model, *_: b.models.append(model) or iter(
+        [("text", "It is Paris. And"), ("failed", ("Gemini took too long", "slow"))]))
+    assert "isn't finished" in " ".join(ask(b, "What is the capital of France?")) and b.models == ["first"]
+
+
+def test_it_answers_from_what_it_really_did(lab, monkeypatch):
+    monkeypatch.setattr(apps, "_found", {"spotify": ("Spotify", "t1")})
+    monkeypatch.setattr(tools, "run", lambda name, args, *_, **__: f"Opening {args['name']}.")
+    b = brain([{"functionCall": {"name": "open_app", "args": {"name": "Spotify"}}}], text("Yes, I opened Spotify."))
+    ask(b, "Please get Spotify open for me")
+    assert [a[1:] for a in b.conversation.actions] == [("open_app", "Opening Spotify.")]
+    b.conversation.actions.append((0, "open_project", "Opening Iris Ledger in VS Code."))
+    assert ask(b, "I recently told you to open Spotify. Is that true?")[-1] == "Yes, I opened Spotify."
+    assert "Opening Spotify." in b.sent[-1]
+    assert "Iris Ledger" not in b.sent[-1] and "stays on this computer" in b.sent[-1]
+
+
+@pytest.mark.parametrize("words, past", [
+    ("How many apps did you close?", True), ("How many applications did you open?", True), ("You opened Spotify, right?", True),
+    ("Did you do it?", True), ("Open Spotify", False), ("What did I change today?", False), ("Is Spotify open now?", False),
+    ("Can you close Spotify?", False)])
+def test_questions_about_what_it_did(words, past):
+    assert bool(explore.PAST.search(words)) is past
+
+
+def test_actions_are_kept_but_refusals_are_not(monkeypatch):
+    b = Brain(object())
+    for reply in ("Yes", "No"):
+        b.conversation.intent = tools_intent = Intent("close_app", {"name": "Spotify"})
+        list(b._tell(Confirm("Close Spotify?", lambda: "Closing Spotify.", verb="close", qualifier="close Spotify"), Event()))
+        assert b.conversation.intent is tools_intent
+        list(b.reply(reply, Event()))
+    assert [a[1:] for a in b.conversation.actions] == [("close_app", "Closing Spotify.")]
+
+
+def test_yes_can_repeat_the_request(monkeypatch):
+    closed = []
+    monkeypatch.setattr(apps, "windows", lambda: [apps.Window(1, "Code", "Visual Studio Code")])
+    monkeypatch.setattr(apps, "close", closed.append)
+    b = Brain(object())
+    b.conversation.intent = Intent("close_app", {"name": "Code"})
+    list(b._tell(tools.run("close_app", {"name": "Code"}), Event()))
+    assert "Closing" in " ".join(b.reply("Yes, close Code.", Event())) and closed
+
+
+@pytest.mark.parametrize("status, reason, tries", [(429, "usage limit", 2), (403, "key", 1), (500, "available", 3)])
+def test_a_failure_is_said_and_the_local_model_takes_over(lab, status, reason, tries):
     b = brain(status=status)
     said = ask(b, "What is the capital of France?")
     assert reason in said[0] and said[-1] == "Local answer."
     ask(b, "What is the capital of Spain?")
-    assert len(b.sent) == 1  # it rests before trying again
+    assert len(b.sent) == tries  # it rests before trying again
 
 
 def test_every_call_gets_a_result():

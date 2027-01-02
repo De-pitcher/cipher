@@ -167,4 +167,5 @@ def test_an_interrupted_answer_is_dropped(lab):
 
 def test_every_lookup_only_reads():
     assert set(explore.TOOLS) == {"find_projects", "project_overview", "git_history", "list_files", "search_files",
-                                  "relevant_passages", "read_file", "compare_projects", "running_apps"}
+                                  "relevant_passages", "read_file", "compare_projects", "running_apps",
+                                  "recent_actions"}

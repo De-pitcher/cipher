@@ -33,6 +33,8 @@ class Conversation:
     def __init__(self, database: Path | None = None):
         self.pending: tuple[Question, float] | None = None
         self.turn = 0
+        self.unsure: tuple[Question, int] | None = None  # a question whose yes sounded cut off, and how often
+        self.actions: list[tuple[float, str, str]] = []  # what Cipher did since it started: when, which tool, result
         self.cancel = None
         self.foreground = None
         self.misses = 0
